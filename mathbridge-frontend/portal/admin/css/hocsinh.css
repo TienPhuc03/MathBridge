@@ -1,0 +1,563 @@
+/* =========================================================
+   0. THEME VARIABLES (đồng bộ với dashboard)
+   ========================================================= */
+
+:root {
+  --mb-bg: #f3f4f6;
+  --mb-card-bg: #ffffff;
+  --mb-border: #e5e7eb;
+  --mb-border-soft: #f3f4f6;
+  --mb-text-main: #111827;
+  --mb-text-sub: #6b7280;
+  --mb-text-mute: #9ca3af;
+
+  /* Hồng giống dashboard / chuongtrinh */
+  --mb-primary: #ec4899;
+  --mb-primary-soft: #fecdd3;
+  --mb-primary-soft2: #fdf2f8;
+
+  --mb-good: #16a34a;
+  --mb-good-soft: #dcfce7;
+
+  --mb-bad: #dc2626;
+  --mb-bad-soft: #fee2e2;
+
+  --mb-warn: #d97706;
+  --mb-warn-soft: #fef3c7;
+
+  --mb-radius: 18px;
+  --mb-radius-lg: 24px;
+
+  --mb-shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.06);
+  --mb-shadow-subtle: 0 3px 10px rgba(15, 23, 42, 0.04);
+
+  --mb-transition-fast: 0.18s ease-out;
+}
+
+/* =========================================================
+   1. LAYOUT & SURFACE COLORS
+   ========================================================= */
+
+.hsht-panel {
+  background: #ffffff;
+  border-radius: var(--mb-radius-lg);
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #0f172a;
+  border: 1px solid #e5e7eb;
+  box-shadow:
+    0 18px 45px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(15, 23, 42, 0.02);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+/* =========================================================
+   2. HEADER
+   ========================================================= */
+
+.hsht-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hsht-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hsht-header-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 0 0, #fb7185, #ec4899);
+  color: #ffffff;
+  font-size: 22px;
+  box-shadow:
+    0 0 0 1px rgba(248, 113, 113, 0.25),
+    0 18px 30px rgba(236, 72, 153, 0.45);
+}
+
+.hsht-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #020617;
+}
+
+.hsht-subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.hsht-header-right .btn.ghost {
+  background: #f9fafb;
+  border-radius: 999px;
+  border: 1px solid #e5e7eb;
+  padding: 6px 12px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.hsht-header-right .btn.ghost i {
+  font-size: 15px;
+}
+
+.hsht-header-right .btn.ghost:hover {
+  border-color: #d1d5db;
+  color: #111827;
+  background: #f3f4f6;
+}
+
+/* =========================================================
+   3. MAIN VIEW TABS
+   ========================================================= */
+
+.hsht-main-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f3f4f6;
+  border-radius: 999px;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  align-self: flex-start;
+}
+
+.hsht-main-tab {
+  border: none;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.hsht-main-tab i {
+  font-size: 15px;
+}
+
+.hsht-main-tab.is-active {
+  background: #ffffff;
+  color: #111827;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(148, 163, 184, 0.4);
+}
+
+.hsht-main-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hsht-main-view {
+  display: none;
+}
+
+.hsht-main-view.is-active {
+  display: block;
+}
+
+/* =========================================================
+   4. SECTION CARD / TITLE / SUB
+   (đồng bộ style card với dashboard)
+   ========================================================= */
+
+.section-card {
+  position: relative;
+  background: radial-gradient(circle at 0 0, #fdf2f8 0, #ffffff 45%);
+  border-radius: var(--mb-radius);
+  padding: 14px 14px 12px;
+  border: 1px solid var(--mb-primary-soft);
+  box-shadow:
+    0 14px 30px rgba(15, 23, 42, 0.04),
+    0 3px 10px rgba(15, 23, 42, 0.03);
+  transition:
+    box-shadow var(--mb-transition-fast),
+    transform var(--mb-transition-fast),
+    border-color var(--mb-transition-fast),
+    background-color var(--mb-transition-fast);
+}
+
+/* Thanh nhấn nhá trên đầu card giống dashboard */
+.section-card::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 6px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #fb7185, #ec4899, transparent);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.section-card:hover {
+  box-shadow:
+    0 12px 24px rgba(236, 72, 153, 0.18),
+    0 3px 10px rgba(236, 72, 153, 0.12);
+  transform: translateY(-1px);
+  border-color: #fb7185;
+  background-color: #ffffff;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.section-head.compact {
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* dot nhỏ trước title giống panel dashboard */
+.section-title::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mb-primary);
+  opacity: 0.7;
+}
+
+.section-title.small {
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.section-sub {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.pill {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #6b7280;
+}
+
+.pill-success {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.pill-muted {
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+
+/* =========================================================
+   5. FILTERS
+   ========================================================= */
+
+.hsht-filters {
+  background: #f9fafb;
+  border-radius: 16px;
+  padding: 10px 12px;
+  border: 1px dashed #e5e7eb;
+}
+
+.hsht-filters-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.hsht-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================================
+   6. TABLES (giữ style gần giống dashboard)
+   ========================================================= */
+
+.table-wrapper {
+  width: 100%;
+  overflow: auto;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.mb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.mb-table thead {
+  background: #f9fafb;
+}
+
+.mb-table thead th {
+  text-align: left;
+  padding: 9px 10px;
+  font-weight: 500;
+  color: #6b7280;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+}
+
+.mb-table tbody tr {
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mb-table tbody td {
+  padding: 8px 10px;
+  color: #111827;
+}
+
+.mb-table tbody tr:nth-child(even) {
+  background: #f9fafb;
+}
+
+.mb-table tbody tr:hover {
+  background: #e0f2fe;
+}
+
+.empty-row td {
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* =========================================================
+   7. LAYOUT: STUDENT / RESULT
+   ========================================================= */
+
+.hsht-student-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+  gap: 12px;
+}
+
+.hsht-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hsht-student-info,
+.hsht-result-block {
+  font-size: 12px;
+}
+
+.muted {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* ô tìm kiếm có icon */
+.input-with-icon {
+  position: relative;
+}
+
+.input-with-icon i {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.input-with-icon .input-text {
+  padding-left: 28px;
+}
+
+/* =========================================================
+   8. THÔNG TIN HỌC SINH (FORM)
+   ========================================================= */
+
+.hs-info-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.hs-info-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.hs-info-id {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.hs-info-id span {
+  font-weight: 500;
+  color: #111827;
+}
+
+.hs-info-status {
+  align-self: flex-start;
+}
+
+.hs-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.hs-info-item .info-label {
+  font-size: 11px;
+  color: #6b7280;
+  margin-bottom: 2px;
+}
+
+.hs-info-item .info-value {
+  font-size: 13px;
+  color: #111827;
+}
+
+.hs-info-item .input-text,
+.hs-info-item .input-select {
+  width: 100%;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+/* Panel thêm lớp */
+.hs-add-class-panel {
+  display: none;
+  margin: 8px 0 6px;
+}
+
+.hs-add-class-panel.is-open {
+  display: block;
+}
+
+.hs-add-class-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.hs-add-class-inner .input-select {
+  min-width: 220px;
+}
+
+.btn-link-danger {
+  color: #dc2626;
+}
+
+/* Tóm tắt kết quả học tập */
+.hs-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hs-summary-item {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+}
+
+.hs-summary-label {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.hs-summary-value {
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.hs-form-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* =========================================================
+   9. RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1100px) {
+  .hsht-student-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hs-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hs-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .hsht-filters-row {
+    flex-direction: column;
+  }
+
+  .hsht-main-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .hsht-main-tab span {
+    display: none;
+  }
+
+  .hsht-main-tab {
+    justify-content: center;
+    padding-inline: 8px;
+  }
+
+  .hs-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

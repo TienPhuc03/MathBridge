@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Dashboard - MathBridge</title>
+    <link rel="stylesheet" href="./assets/css/tutor-dashboard.css">
+    <style>
+        /* Fallback styles if CSS doesn't load */
+        .sidebar { background: #1e293b; color: white; }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .nav-item { cursor: pointer; }
+        .btn { cursor: pointer; }
+    </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-user-tie"></i>
+                <span>MathBridge</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="nav-item active" data-section="dashboard">
+                    <a href="#dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="assigned-students">
+                    <a href="#assigned-students">
+                        <i class="fas fa-user-graduate"></i>
+                        <span>Học sinh được phân công</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="consultation-schedule">
+                    <a href="#consultation-schedule">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Lịch tư vấn</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="consultations">
+                    <a href="#consultations">
+                        <i class="fas fa-envelope"></i>
+                        <span>Yêu cầu tư vấn</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="payments">
+                    <a href="#payments">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Thanh toán</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="support">
+                    <a href="#support">
+                        <i class="fas fa-headset"></i>
+                        <span>Hỗ trợ</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="messages">
+                    <a href="#messages">
+                        <i class="fas fa-comments"></i>
+                        <span>Nhắn tin trực tiếp</span>
+                    </a>
+                </li>
+                <li class="nav-item" data-section="recruitment">
+                    <a href="#recruitment">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Tuyển dụng</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">Nguyễn Thị B</span>
+                    <span class="user-role">Cố vấn học tập</span>
+                </div>
+            </div>
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                <div class="current-time">
+                    <span id="currentDate"></span>
+                    <span id="currentTime"></span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="notifications">
+                    <button class="notification-btn" id="notificationBtn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">5</span>
+                    </button>
+                </div>
+                <div class="user-menu">
+                    <button class="user-menu-btn" id="userMenuBtn">
+                        <div class="user-avatar-small">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <span>Nguyễn Thị B</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="dropdown-header">
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-user-avatar">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <div class="dropdown-user-details">
+                                    <span class="dropdown-name" id="dropdownName">Nguyễn Thị B</span>
+                                    <span class="dropdown-email" id="dropdownEmail">tutor@mathbridge.vn</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="tutorDashboard.openProfile(); tutorDashboard.closeUserDropdown();">
+                                <i class="fas fa-user"></i>
+                                <span>Hồ sơ cá nhân</span>
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="tutorDashboard.openSettings(); tutorDashboard.closeUserDropdown();">
+                                <i class="fas fa-cog"></i>
+                                <span>Cài đặt</span>
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="tutorDashboard.openHelp(); tutorDashboard.closeUserDropdown();">
+                                <i class="fas fa-question-circle"></i>
+                                <span>Trợ giúp</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item logout-item" onclick="tutorDashboard.logout(); tutorDashboard.closeUserDropdown();">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content Sections -->
+        <main class="content" id="tutorSectionsHost">
+            <div class="section-placeholder" data-section-src="./sections/dashboard.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/assigned-students.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/consultation-schedule.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/consultations.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/payments.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/support.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/messages.html"></div>
+            <div class="section-placeholder" data-section-src="./sections/recruitment.html"></div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết học sinh</h3>
+                <button class="modal-close" id="closeStudentModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="student-details">
+                    <div class="student-info">
+                        <div class="student-avatar-large">
+                            <i class="fas fa-user-graduate"></i>
+                        </div>
+                        <div class="student-info-content">
+                            <h4 id="studentModalName">-</h4>
+                            <p id="studentModalPrimaryClass">Lớp: -</p>
+                            <p>Email: <span id="studentModalEmail">-</span></p>
+                            <p>SĐT: <span id="studentModalPhone">-</span></p>
+                            <p>Địa chỉ: <span id="studentModalAddress">-</span></p>
+                        </div>
+                    </div>
+                    <div class="student-stats">
+                        <div class="stat-item">
+                            <span class="stat-number" id="studentStatAvg">-</span>
+                            <span class="stat-label">Điểm TB</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="studentStatSessions">-</span>
+                            <span class="stat-label">Buổi học</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number" id="studentStatAttendance">-</span>
+                            <span class="stat-label">Tham gia</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="student-detail-sections">
+                    <h4>Danh sách lớp</h4>
+                    <ul id="studentModalClasses" class="student-detail-list"> </ul>
+
+                    <h4>Tiến trình & Bài tập</h4>
+                    <ul id="studentModalAssignments" class="student-detail-list"> </ul>
+
+                    <h4>Kết quả học tập</h4>
+                    <ul id="studentModalGrades" class="student-detail-list"> </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeStudentModalBtn">Xong</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="teacherModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết gia sư</h3>
+                <button class="modal-close" id="closeTeacherModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="teacher-details">
+                    <div class="teacher-info">
+                        <div class="teacher-avatar-large">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="teacher-info-content">
+                            <h4>Nguyễn Văn A</h4>
+                            <p>Chuyên môn: Toán học</p>
+                            <p>Email: nguyenvana@email.com</p>
+                            <p>SĐT: 0987654321</p>
+                        </div>
+                    </div>
+                    <div class="teacher-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">5</span>
+                            <span class="stat-label">Lớp học</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">120</span>
+                            <span class="stat-label">Học sinh</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">4.8</span>
+                            <span class="stat-label">Đánh giá</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeTeacherModalBtn">Đóng</button>
+                <button class="btn btn-primary">Chỉnh sửa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Details Modal -->
+    <div class="modal-overlay" id="supportDetailsModal" style="display: none;">
+        <div class="modal-container support-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-headset"></i> Chi tiết yêu cầu hỗ trợ</h3>
+                <button class="modal-close" id="closeSupportModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="supportModalBody">
+                <!-- Content will be loaded dynamically -->
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Đang tải thông tin...</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="supportModalFooter">
+                <button class="btn btn-secondary" id="closeSupportModalBtn">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div class="modal-overlay" id="updateStatusModal" style="display: none;">
+        <div class="modal-container status-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Cập nhật trạng thái</h3>
+                <button class="modal-close" id="closeStatusModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="updateStatusForm">
+                    <input type="hidden" id="statusRequestId" name="idYc">
+                    <div class="form-group">
+                        <label for="statusSelect">
+                            <i class="fas fa-tag"></i> Trạng thái
+                        </label>
+                        <select class="form-select" id="statusSelect" name="trangThai" required>
+                            <option value="">-- Chọn trạng thái --</option>
+                            <option value="Chưa xử lý">Chưa xử lý</option>
+                            <option value="Đang xử lý">Đang xử lý</option>
+                            <option value="Đã xử lý">Đã xử lý</option>
+                            <option value="Đã đóng">Đã đóng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="statusNote">
+                            <i class="fas fa-comment"></i> Ghi chú (tùy chọn)
+                        </label>
+                        <textarea class="form-control" id="statusNote" name="ghiChu" rows="3" 
+                                  placeholder="Nhập ghi chú về việc cập nhật trạng thái..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="closeStatusModalBtn">Hủy</button>
+                <button class="btn btn-primary" id="saveStatusBtn">
+                    <i class="fas fa-save"></i> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="./assets/js/sections-loader.js"></script>
+    <script src="./assets/js/api/tutor.api.js"></script>
+    <script src="./assets/js/tutor-main.js"></script>
+    <script src="./assets/js/sections/recruitment.js"></script>
+</body>
+</html>
+
