@@ -113,3 +113,5 @@ temp/
 
 # MOMO Payment credentials (if separate file)
 **/momo-credentials.properties
+# Cấu hình chung của backend (không chứa bí mật) được commit
+!mathbridge-backend/src/main/resources/application.properties

@@ -1,0 +1,20 @@
+# =====================================================================
+# MẪU CẤU HÌNH CÁ NHÂN - mỗi người tự tạo file application-local.properties
+# từ file này (cùng thư mục), rồi điền giá trị. File application-local.properties
+# đã bị .gitignore, KHÔNG được commit.
+#
+# Lệnh tạo file (PowerShell, chạy trong thư mục mathbridge-backend):
+#   Copy-Item src\main\resources\application-local.properties.example src\main\resources\application-local.properties
+# =====================================================================
+
+# Mật khẩu của tài khoản sa, đúng với MSSQL_SA_PASSWORD trong file .env ở thư mục gốc repo.
+spring.datasource.password=CHANGE_ME
+
+# Khóa JWT riêng của bạn, tối thiểu 32 ký tự.
+mathbridge.security.jwt-secret=CHANGE_ME_TO_A_RANDOM_STRING_AT_LEAST_32_CHARS
+
+# Khóa MoMo sandbox và Gemini: để trống nếu không dùng thanh toán / chatbot.
+momo.partner-code=CHANGE_ME
+momo.access-key=CHANGE_ME
+momo.secret-key=CHANGE_ME
+gemini.api.key=CHANGE_ME
