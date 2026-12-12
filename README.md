@@ -1,138 +1,214 @@
-# 🎓 MathBridge
+# MathBridge
 
-MathBridge là bộ demo full-stack mô phỏng hệ thống quản lý trung tâm Toán học. Repo chứa:
+Demo hệ thống quản lý trung tâm Toán học: backend Spring Boot, frontend HTML/CSS/JavaScript thuần, cơ sở dữ liệu SQL Server chạy trong Docker.
 
-- **Spring Boot backend** (JWT, Spring Data JPA, SQL Server/H2).
-- **HTML/CSS/JavaScript frontend** (portal giáo viên/học sinh/tutor).
-- Dữ liệu mẫu & logic thực tế: lịch dạy, bài tập, đánh giá buổi/lớp, báo cáo.
+Tài liệu này hướng dẫn chạy dự án trên Windows. Làm theo đúng thứ tự, mỗi người làm trên máy của mình.
 
 ---
 
-## 1. Tính năng chính
+## 1. Yêu cầu
 
-| Nhóm | Mô tả |
+| Phần mềm | Ghi chú |
 | --- | --- |
-| **Teacher Portal** | Dashboard realtime, lịch dạy (tự phát hiện trùng phòng/thời gian), modal chi tiết lớp/buổi, giao/chấm bài tập, xem nhận xét học sinh. |
-| **Student/Parent View** | Theo dõi lớp đăng ký, điểm số, bài tập, thông tin thanh toán (demo). |
-| **Admin Services** | Các module quản lý lớp, nhân sự, lịch dạy, tài chính (dữ liệu mẫu). |
-| **Đánh giá & báo cáo** | Bảng `DanhGiaBuoiHoc`, `DanhGiaLopHoc` lưu điểm/nhận xét, backend tổng hợp điểm trung bình và số lượng review để hiển thị trên portal. |
+| **Docker Desktop** | Phải đang chạy (biểu tượng cá voi không báo lỗi). |
+| **JDK 17 trở lên** | Đã thử với JDK 21 và 25. Kiểm tra bằng `java -version`. |
+| **Maven 3.6 trở lên** | Kiểm tra bằng `mvn -v`. |
+| **Python 3** | Dùng để phục vụ frontend. Kiểm tra bằng `python --version`. |
+| **Git** | Để clone repo. |
+
+Không cần cài SQL Server, PostgreSQL hay MySQL lên máy. SQL Server chạy trong container Docker.
 
 ---
 
-## 2. Kiến trúc tổng quan
+## 2. Chạy lần đầu
 
-```
-┌────────────────────────────────────────────────────────────────┐
-│                           MathBridge                           │
-├──────────────────────┬──────────────────────────────────────────┤
-│ Frontend             │ Backend                                  │
-│ - HTML/CSS/JS        │ - Spring Boot 3.2 (port 8080)            │
-│ - Fetch API + JWT    │ - REST Controller → Service → Repository │
-│ - LocalStorage token │ - SQL Server (hoặc H2 khi dev)           │
-└──────────────────────┴──────────────────────────────────────────┘
-Flow: Login → lưu JWT → gọi `/api/public/...` → Backend xử lý → trả JSON → render UI.
+### Bước 1: Clone repo và vào thư mục dự án
+
+```powershell
+git clone <địa-chỉ-repo> MathBridge
 ```
 
----
-
-## 3. Cấu trúc thư mục
-
-```
-MathBridge_/
-├── mathbridge-backend/
-│   ├── src/main/java/com/mathbridge/
-│   │   ├── controller/       # Auth, GiaoVien, PortalAdmin,...
-│   │   ├── dto/              # DTO chia theo module
-│   │   ├── entity/           # BuoiHocChiTiet, LopHoc, DanhGia*, ...
-│   │   ├── repository/       # Spring Data JPA
-│   │   ├── service/          # Business logic (PortalTeacherServiceImpl,...)
-│   │   └── security/config   # JWT, CORS, RestTemplateConfig
-│   └── src/main/resources/application.properties
-├── mathbridge-frontend/
-│   ├── portal/teacher/index_teacher.html
-│   ├── portal/assets/js/teacher-main.js, teacher-functions.js
-│   └── assets/css/...
-└── docs/, uploads/, run-*.bat
+```powershell
+cd MathBridge
 ```
 
----
+### Bước 2: Tạo file `.env` và đặt mật khẩu SQL Server
 
-## 4. Domain & dữ liệu
+Repo không chứa mật khẩu. Mỗi người tự tạo mật khẩu cho SQL Server của mình:
 
-| Bảng | Nội dung chính | Quan hệ |
+```powershell
+Copy-Item .env.example .env
+```
+
+Mở file `.env` bằng Notepad và điền giá trị cho `MSSQL_SA_PASSWORD`. Mật khẩu phải có:
+- ít nhất 8 ký tự,
+- chữ hoa, chữ thường, số và ký tự đặc biệt.
+
+Ví dụ dạng đúng: `MatKhau@2026`.
+
+> Bước này phải làm trước bước 3. Nếu chưa có `.env` hoặc để trống mật khẩu, `docker compose` sẽ báo lỗi `Thiếu MSSQL_SA_PASSWORD`.
+
+### Bước 3: Khởi động SQL Server và tạo database
+
+```powershell
+.\setup-db.bat
+```
+
+Script này sẽ:
+1. Khởi động SQL Server trong Docker (container `mathbridge-mssql`, cổng 1433).
+2. Tạo file `mathbridge-backend\src\main\resources\application-local.properties` từ file mẫu, điền sẵn mật khẩu DB từ `.env` và một khóa JWT ngẫu nhiên.
+3. Tạo database `MathBridge`, tạo 30 bảng và nạp dữ liệu demo.
+
+Lần đầu Docker sẽ tải image SQL Server (khoảng 1–2 GB), có thể mất vài phút. Khi thấy dòng `XONG` kèm danh sách tài khoản demo là thành công.
+
+> Nếu máy bạn đã có container `mssql` cũ đang chiếm cổng 1433, dừng nó trước:
+>
+> ```powershell
+> docker stop mssql
+> ```
+>
+> Nếu báo "No such container" thì bỏ qua.
+
+### Bước 4: Chạy backend và frontend
+
+Cách đơn giản nhất:
+
+```powershell
+.\run-all.bat
+```
+
+Script mở hai cửa sổ:
+- **Backend** tại `http://localhost:8080` (cửa sổ Spring Boot). Lần đầu sẽ tải thư viện Maven nên hơi lâu.
+- **Frontend** tại `http://localhost:8000` (cửa sổ Python).
+
+Backend sẵn sàng khi cửa sổ backend có dòng `Started MathBridgeApplication`.
+
+### Bước 5: Đăng nhập
+
+Mở trình duyệt tại:
+
+```
+http://localhost:8000/pages/login.html
+```
+
+Đăng nhập bằng một trong các tài khoản demo:
+
+| Vai trò | Email | Mật khẩu |
 | --- | --- | --- |
-| `LopHoc` | Thông tin lớp, giáo viên phụ trách, mô tả, học phí. | 1-n với `BuoiHocChiTiet`, `DangKyLH`, `DanhGiaLopHoc`. |
-| `BuoiHocChiTiet` | Lịch học cụ thể (ngày, giờ, phòng, nội dung). | n-1 `LopHoc`, 1-n `DanhGiaBuoiHoc`, `BaiTap`. |
-| `DanhGiaBuoiHoc` | Nhận xét/điểm từng buổi của học sinh. | n-1 `BuoiHocChiTiet` & `HocSinh`. |
-| `DanhGiaLopHoc` | Đánh giá tổng cho lớp (unique `ID_HS + ID_LH`). | n-1 `HocSinh`, `LopHoc`. |
-| `BaiTap`/`BaiNop` | Bài giao và bài nộp, liên kết buổi học. | Dùng trong teacher portal để giao/chấm bài. |
+| Quản trị | admin@mathbridge.local | admin123 |
+| Giáo viên | gv1@mathbridge.local | gv123 |
+| Cố vấn | covan1@mathbridge.local | cv123 |
+| Học sinh | hs1@mathbridge.local | hs123 |
+
+Cổng dành riêng cho portal: `http://localhost:8000/portal/LoginPortal.html`.
 
 ---
 
-## 5. Backend đáng chú ý
+## 3. Chạy lại những lần sau
 
-- **GiaoVienController**
-  - `GET /api/public/giaovien/{idNv}/schedule`: trả lịch dạy + thống kê (live/upcoming/completed) + cảnh báo xung đột phòng/giờ.
-  - `GET /api/public/giaovien/buoihoc/{idBh}/details`: chi tiết buổi học (thông tin buổi, danh sách nhận xét học sinh, bài tập gắn buổi, đánh giá lớp).
-  - `GET /api/public/giaovien/lophoc/{idLh}/danhgia`: trả danh sách nhận xét lớp phục vụ modal “Danh sách học sinh”.
+Sau lần đầu, không cần chạy `setup-db.bat` nữa. Chỉ cần:
 
-- **PortalTeacherServiceImpl**
-  - Tách logic build lịch dạy: gom `BuoiHocChiTiet`, join `DanhGiaBuoiHoc`, `DanhGiaLopHoc`, phát hiện overlap theo `ID_Phong`, `GioBatDau/GioKetThuc`.
-  - Tạo DTO `TeacherScheduleResponseDTO`, `TeacherSessionDetailDTO`, `TeacherClassEvaluationDTO`.
-
-- **BaiTapService**
-  - Thêm `getBaiTapByBuoiHoc` để hiển thị bài tập theo từng buổi.
-
----
-
-## 6. Frontend teacher portal
-
-File chính: `portal/teacher/index_teacher.html`.
-
-| Section | Data flow |
-| --- | --- |
-| Dashboard | `TeacherAPI` gọi `/public/giaovien/{idNv}/lophoc`, `/baitap`, `/diemso`. |
-| Lịch dạy hôm nay | `loadScheduleSection()` → `getTeacherSchedule` (hiển thị thời gian, số HS, điểm TB buổi, badge “Xung đột”). |
-| Modal “Chi tiết lớp” | Lấy học sinh, buổi học, bài tập, nhận xét lớp qua API tương ứng. |
-| Modal “Chi tiết buổi” | `viewSessionDetails(idBh)` → API chi tiết buổi, render nhận xét & homework thực tế. |
-
-Frontend dùng Fetch API + token Bearer (JWT lưu ở LocalStorage). Khi gặp 401 tự redirect về trang login.
-
----
-
-## 7. Thiết lập & chạy
-
-### Yêu cầu
-- JDK 17+
-- Maven 3.6+
-- Python 3 (hoặc dev server khác) để phục vụ frontend
-- SQL Server (nếu muốn dùng H2 dev mode thì sửa properties)
-
-### Cấu hình database
-`mathbridge-backend/src/main/resources/application.properties`
-```properties
-spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=MathBridge;encrypt=false
-spring.datasource.username=sa
-spring.datasource.password=your_password
-spring.jpa.hibernate.ddl-auto=none
-server.port=8080
+```powershell
+docker start mathbridge-mssql
 ```
-(Có thể đổi sang `jdbc:h2:mem:testdb` nếu muốn chạy nhanh.)
 
-### Chạy backend
-```bash
+```powershell
+.\run-all.bat
+```
+
+Nếu Docker Desktop đã tự khởi động cùng máy và container đã chạy sẵn, có thể bỏ qua lệnh `docker start`.
+
+---
+
+## 4. Chạy thủ công (không dùng `run-all.bat`)
+
+Mở hai cửa sổ PowerShell.
+
+Cửa sổ 1, backend:
+
+```powershell
 cd mathbridge-backend
-mvn spring-boot:run        # dev mode
-# hoặc build trước:
-mvn clean package -DskipTests
-java -jar target/mathbridge-backend-0.0.1-SNAPSHOT.jar
 ```
 
-### Chạy frontend
-```bash
+```powershell
+mvn spring-boot:run
+```
+
+Cửa sổ 2, frontend:
+
+```powershell
 cd mathbridge-frontend
+```
+
+```powershell
 python -m http.server 8000
-# mở http://localhost:8000/portal/LoginPortal.html
+```
+
+---
+
+## 5. Cấu hình
+
+| File | Nội dung | Có commit không |
+| --- | --- | --- |
+| `mathbridge-backend/src/main/resources/application.properties` | Cấu hình chung: kết nối DB, cổng 8080, cấu hình MoMo/Gemini dạng `CHANGE_ME`. Không chứa bí mật. | Có |
+| `mathbridge-backend/src/main/resources/application-local.properties.example` | Mẫu cấu hình riêng của từng người. | Có |
+| `mathbridge-backend/src/main/resources/application-local.properties` | Cấu hình thật của bạn: mật khẩu DB, khóa JWT, khóa MoMo/Gemini. Do `setup-db.bat` tạo. | **Không** (đã `.gitignore`) |
+| `.env` | Mật khẩu SQL Server cho Docker. | **Không** (đã `.gitignore`) |
+
+**Khóa MoMo và Gemini là tùy chọn.** Nếu để `CHANGE_ME`, phần còn lại của hệ thống vẫn chạy. Chỉ thanh toán online qua MoMo và chatbot Gemini không hoạt động. Muốn dùng, điền giá trị vào `application-local.properties`, rồi khởi động lại backend.
+
+Mật khẩu SQL Server trong `.env` và `application-local.properties` phải giống nhau. Nếu đổi một trong hai, hãy đổi cả hai.
+
+---
+
+## 6. Cấu trúc thư mục
+
+```
+MathBridge/
+├── .env.example                 # mẫu biến môi trường (mật khẩu SQL Server)
+├── docker-compose.yml           # SQL Server trong Docker
+├── setup-db.bat                 # chạy một lần để tạo database
+├── run-all.bat                  # khởi động backend + frontend
+├── database/
+│   ├── schema.sql               # 30 bảng (sinh từ entity JPA)
+│   ├── seed_demo.sql            # dữ liệu demo (giả)
+│   └── init-db.ps1              # script được setup-db.bat gọi
+├── mathbridge-backend/          # Spring Boot (cổng 8080)
+│   └── src/main/resources/      # application*.properties
+├── mathbridge-frontend/         # HTML/CSS/JS (cổng 8000)
+│   ├── pages/login.html
+│   └── portal/LoginPortal.html
+└── docs/payments/               # tài liệu tích hợp MoMo
+```
+
+---
+
+## 7. Lỗi thường gặp
+
+| Triệu chứng | Nguyên nhân và cách sửa |
+| --- | --- |
+| `Thiếu MSSQL_SA_PASSWORD` khi chạy `setup-db.bat` | Chưa tạo `.env` hoặc để trống mật khẩu. Làm lại Bước 2. |
+| Docker báo `port is already allocated` hoặc cổng 1433 bị chiếm | Có container SQL Server khác đang chạy. Chạy `docker stop mssql` (hoặc container khác đang giữ cổng 1433), rồi chạy lại `setup-db.bat`. |
+| Backend báo lỗi đăng nhập SQL Server (mã `18456`) | Mật khẩu trong `application-local.properties` khác với `.env`. Sửa cho khớp, rồi khởi động lại backend. |
+| Backend báo `Failed to open the explicitly specified database 'MathBridge'` | Chưa tạo database. Chạy lại `setup-db.bat`. |
+| `Could not open JPA EntityManager` khi đăng nhập | Backend không kết nối được SQL Server. Kiểm tra `docker ps` có thấy container `mathbridge-mssql` đang chạy không. |
+| Cổng 8080 đã được dùng | Có backend khác đang chạy. Tắt nó, hoặc chạy backend trên cổng khác: `mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8091`. Khi đó frontend không kết nối được vì `config.js` đang trỏ tới 8080. |
+| `mvn` hoặc `java` không được nhận dạng | Chưa cài hoặc chưa thêm vào PATH. Mở cửa sổ PowerShell mới sau khi cài. |
+| Đăng nhập báo sai mật khẩu với tài khoản demo | Dữ liệu demo chưa được nạp. Kiểm tra cửa sổ `setup-db.bat` có báo `XONG` không. |
+| Trang login hiện trắng hoặc lỗi CORS | Mở frontend qua `http://localhost:8000`, không mở file HTML trực tiếp. |
+
+### Làm lại database từ đầu
+
+Lệnh này xóa toàn bộ dữ liệu của container và volume của bạn:
+
+```powershell
+docker compose down -v
+```
+
+Sau đó chạy lại:
+
+```powershell
+.\setup-db.bat
 ```
 
 ---
@@ -141,54 +217,27 @@ python -m http.server 8000
 
 | Endpoint | Method | Ghi chú |
 | --- | --- | --- |
-| `/api/auth/signin` | POST | Đăng nhập, trả JWT. |
-| `/api/public/nhanvien/{idNv}/lophoc` | GET | Lớp học của giáo viên. |
-| `/api/public/giaovien/{idNv}/schedule` | GET | Lịch dạy (query optional `date`, `days`). |
-| `/api/public/giaovien/buoihoc/{idBh}/details` | GET | Chi tiết buổi (nhận xét, bài tập). |
-| `/api/public/giaovien/lophoc/{idLh}/danhgia` | GET | Nhận xét lớp. |
-| `/api/public/giaovien/lophoc/{idLh}/buoihoc` | GET | Danh sách buổi của lớp. |
+| `/api/public/auth/login` | POST | Đăng nhập bằng `email` + `password`, trả JWT. |
+| `/api/public/centers` | GET | Danh sách cơ sở. |
+| `/api/public/enroll/pending` | POST | Đăng ký học. |
+| `/api/public/giaovien/{idNv}/schedule` | GET | Lịch dạy của giáo viên. |
+| `/api/public/giaovien/buoihoc/{idBh}/details` | GET | Chi tiết buổi học. |
 | `/api/public/giaovien/lophoc/{idLh}/baitap` | GET | Bài tập của lớp. |
-| `/api/public/giaovien/baitap` | POST/PUT/DELETE | CRUD bài tập. |
 
-> Tất cả endpoint (trừ `auth/*`) yêu cầu header `Authorization: Bearer <token>`.
-
----
-
-## 9. Testing / build nhanh
-
-- `mvn -q test -DskipTests` — xác minh compile.
-- SQL: dùng SSMS để xem bảng `BuoiHocChiTiet`, `DanhGiaBuoiHoc` khi test logic lịch dạy.
-- Frontend: mở DevTools → tab Network/Console để theo dõi lỗi fetch.
+Các endpoint `/api/portal/...` yêu cầu header `Authorization: Bearer <token>`.
 
 ---
 
-## 10. Troubleshooting
+## 9. Lưu ý
 
-| Vấn đề | Giải pháp |
-| --- | --- |
-| Maven báo *“Could not find project in reactor”* | Chạy lệnh trong thư mục `mathbridge-backend`. |
-| 401 Unauthorized | Token hết hạn → đăng nhập lại. |
-| Lịch dạy trống | Kiểm tra `ID_NV` khớp user login + dữ liệu `BuoiHocChiTiet`/`NgayHoc`. |
-| Không hiện badge “Xung đột” | Chỉ hiện khi cùng `ID_Phong` và thời gian chồng lấn (so sánh `GioBatDau`, `GioKetThuc`). |
-| Frontend trắng | Chắc chắn đã host qua HTTP server, không mở file trực tiếp; xem console để biết lỗi JS/CORS. |
+- Đây là **bản demo**. Mật khẩu tài khoản đang lưu dạng văn bản thường, một số endpoint chưa có xác thực. Không đưa lên môi trường thật khi chưa xử lý.
+- Không commit file `.env`, `application-local.properties`, và không đưa mật khẩu, khóa API vào code hay vào chat.
+- Dữ liệu trong `database/seed_demo.sql` là giả, không dùng dữ liệu thật của học viên.
 
 ---
 
-## 11. Lộ trình phát triển gợi ý
+## 10. Đóng góp
 
-1. WebSocket/SignalR để cập nhật trạng thái buổi học realtime.
-2. Upload tài liệu vào bài tập (`uploads/` đã có sẵn).
-3. Đồng bộ module Tin nhắn với backend thay cho mock data.
-4. Viết integration test cho `PortalTeacherService`.
-5. Chuẩn hóa CI (GitHub Actions: build backend + lint frontend).
-
----
-
-## 12. Đóng góp
-
-1. Fork repo → tạo branch: `feature/...`.
-2. Commit theo convention (`feat:`, `fix:`…).
-3. Mở PR kèm mô tả & screenshot (nếu thay đổi UI).
-
-Chúc bạn học tốt và khai thác MathBridge để xây dựng sản phẩm giáo dục của riêng mình! 🚀
-
+1. Tạo branch từ `main`: `git checkout -b feature/ten-tinh-nang`.
+2. Commit theo quy ước: `feat:`, `fix:`, `docs:`...
+3. Mở Pull Request, mô tả thay đổi và đính kèm ảnh chụp nếu thay đổi giao diện.

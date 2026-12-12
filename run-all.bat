@@ -29,12 +29,12 @@ echo ========================================
 echo.
 echo Backend:  http://localhost:8080
 echo Frontend: http://localhost:8000
-echo H2 Console: http://localhost:8080/h2-console
 echo.
-echo Demo Accounts:
-echo   Admin:   admin / admin123
-echo   Student: student1 / student123
-echo   Tutor:   tutor1 / tutor123
+echo Demo Accounts (dang nhap bang email):
+echo   Admin:   admin@mathbridge.local / admin123
+echo   Giao vien: gv1@mathbridge.local / gv123
+echo   Co van:  covan1@mathbridge.local / cv123
+echo   Hoc sinh: hs1@mathbridge.local / hs123
 echo.
 echo Press any key to exit...
 pause > nul
