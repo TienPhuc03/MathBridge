@@ -21,10 +21,11 @@ public class KetQuaHocTap {
     @Column(name = "ID_HS", length = 10, nullable = false)
     private String idHs;
 
-    @Column(name = "DiemTrungBinh", precision = 18, scale = 0, nullable = false)
+    // Điểm là số thập phân (ví dụ 8.25), nên scale phải là 2. scale = 0 sẽ làm tròn điểm thành số nguyên.
+    @Column(name = "DiemTrungBinh", precision = 5, scale = 2, nullable = false)
     private BigDecimal diemTrungBinh;
 
-    @Column(name = "DiemTongKet", precision = 18, scale = 0)
+    @Column(name = "DiemTongKet", precision = 5, scale = 2)
     private BigDecimal diemTongKet;
 
     @Column(name = "XepLoai", length = 10, nullable = false)
