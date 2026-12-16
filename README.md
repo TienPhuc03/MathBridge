@@ -11,7 +11,7 @@ Tài liệu này hướng dẫn chạy dự án trên Windows. Làm theo đúng 
 | Phần mềm | Ghi chú |
 | --- | --- |
 | **Docker Desktop** | Phải đang chạy (biểu tượng cá voi không báo lỗi). |
-| **JDK 17 trở lên** | Đã thử với JDK 21 và 25. Kiểm tra bằng `java -version`. |
+| **JDK 21** | Không dùng JDK 25: bản Lombok hiện tại không biên dịch được. Kiểm tra bằng `mvn -v`, dòng `Java version` phải là 21. |
 | **Maven 3.6 trở lên** | Kiểm tra bằng `mvn -v`. |
 | **Python 3** | Dùng để phục vụ frontend. Kiểm tra bằng `python --version`. |
 | **Git** | Để clone repo. |
@@ -46,7 +46,7 @@ Mở file `.env` bằng Notepad và điền giá trị cho `MSSQL_SA_PASSWORD`. 
 
 Ví dụ dạng đúng: `MatKhau@2026`.
 
-> Bước này phải làm trước bước 3. Nếu chưa có `.env` hoặc để trống mật khẩu, `docker compose` sẽ báo lỗi `Thiếu MSSQL_SA_PASSWORD`.
+> Bước này phải làm trước bước 3. Nếu chưa có `.env` hoặc để trống mật khẩu, container SQL Server sẽ không khởi động được.
 
 ### Bước 3: Khởi động SQL Server và tạo database
 
@@ -187,12 +187,13 @@ MathBridge/
 
 | Triệu chứng | Nguyên nhân và cách sửa |
 | --- | --- |
-| `Thiếu MSSQL_SA_PASSWORD` khi chạy `setup-db.bat` | Chưa tạo `.env` hoặc để trống mật khẩu. Làm lại Bước 2. |
+| `MSSQL_SA_PASSWORD dang trong trong file .env` hoặc cảnh báo `MSSQL_SA_PASSWORD variable is not set` khi chạy `setup-db.bat` | Chưa tạo `.env` hoặc để trống mật khẩu. Làm lại Bước 2. |
 | Docker báo `port is already allocated` hoặc cổng 1433 bị chiếm | Có container SQL Server khác đang chạy. Chạy `docker stop mssql` (hoặc container khác đang giữ cổng 1433), rồi chạy lại `setup-db.bat`. |
 | Backend báo lỗi đăng nhập SQL Server (mã `18456`) | Mật khẩu trong `application-local.properties` khác với `.env`. Sửa cho khớp, rồi khởi động lại backend. |
 | Backend báo `Failed to open the explicitly specified database 'MathBridge'` | Chưa tạo database. Chạy lại `setup-db.bat`. |
 | `Could not open JPA EntityManager` khi đăng nhập | Backend không kết nối được SQL Server. Kiểm tra `docker ps` có thấy container `mathbridge-mssql` đang chạy không. |
 | Cổng 8080 đã được dùng | Có backend khác đang chạy. Tắt nó, hoặc chạy backend trên cổng khác: `mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8091`. Khi đó frontend không kết nối được vì `config.js` đang trỏ tới 8080. |
+| Hàng loạt lỗi `cannot find symbol` ở các hàm `get...`/`set...` khi biên dịch | Maven đang dùng JDK 25. Đặt `JAVA_HOME` về JDK 21 rồi mở lại PowerShell. |
 | `mvn` hoặc `java` không được nhận dạng | Chưa cài hoặc chưa thêm vào PATH. Mở cửa sổ PowerShell mới sau khi cài. |
 | Đăng nhập báo sai mật khẩu với tài khoản demo | Dữ liệu demo chưa được nạp. Kiểm tra cửa sổ `setup-db.bat` có báo `XONG` không. |
 | Trang login hiện trắng hoặc lỗi CORS | Mở frontend qua `http://localhost:8000`, không mở file HTML trực tiếp. |
