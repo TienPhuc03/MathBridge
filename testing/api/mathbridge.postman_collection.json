@@ -1,0 +1,306 @@
+{
+  "info": {
+    "_postman_id": "mathbridge-api-collection-v1",
+    "name": "MathBridge API",
+    "description": "Khung Postman Collection cho MathBridge Backend (http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Auto-save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Đăng nhập trả 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Có token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty);",
+                  "const res = pm.response.json();",
+                  "const tk = res.token || res.accessToken || (res.data && res.data.token);",
+                  "if (tk) {",
+                  "    pm.collectionVariables.set(\"token\", tk);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs1@mathbridge.local\",\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public - Courses",
+      "item": [
+        {
+          "name": "Get All Courses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/course",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "course"]
+            }
+          }
+        },
+        {
+          "name": "Get Courses by Program (CT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/course/program/CT001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "course", "program", "CT001"]
+            }
+          }
+        },
+        {
+          "name": "Get Course Detail (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/course/LH001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "course", "LH001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portal - Student",
+      "item": [
+        {
+          "name": "Student Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "dashboard"]
+            }
+          }
+        },
+        {
+          "name": "Student Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/schedule",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "schedule"]
+            }
+          }
+        },
+        {
+          "name": "Student Grades",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/grades",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "grades"]
+            }
+          }
+        },
+        {
+          "name": "Get Assignment Detail (BT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/assignments/BT001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "assignments", "BT001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portal - Teacher",
+      "item": [
+        {
+          "name": "Get Teacher Sessions (NV001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/NV001/buoihoc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "NV001", "buoihoc"]
+            }
+          }
+        },
+        {
+          "name": "Get Class Students (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/hocsinh",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "hocsinh"]
+            }
+          }
+        },
+        {
+          "name": "Get Class Assignments (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+            }
+          }
+        },
+        {
+          "name": "Get Assignment Submissions (BT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
