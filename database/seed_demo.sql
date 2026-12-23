@@ -63,7 +63,7 @@ INSERT INTO BuoiHocChiTiet (ID_BH, ID_LH, ID_Phong, NgayHoc, GioBatDau, GioKetTh
 INSERT INTO DangKyLH (ID_HS, ID_LH) VALUES (N'HS001', N'LH001');
 
 INSERT INTO CoVan_HocSinh (ID_HS, ID_NV, NgayBatDau, TrangThai, GhiChu) VALUES
- (N'HS001', N'NV002', '2026-12-01', N'Đang phụ trách', N'demo');
+ (N'HS001', N'NV002', '2026-12-01', N'Đang cố vấn', N'demo');
 
 -- =====================================================================
 -- DỮ LIỆU TEST BỔ SUNG (MB-20)
@@ -89,7 +89,7 @@ INSERT INTO TaiKhoan (ID_TK, Email, PassWord, ID_HS, ID_NV, ThoiDiemTao, TrangTh
  (N'TK007', N'hs2@mathbridge.local',    N'hs123', N'HS002', NULL,    GETDATE(), N'active'),
  (N'TK008', N'hs3@mathbridge.local',    N'hs123', N'HS003', NULL,    GETDATE(), N'active'),
  (N'TK009', N'hs4@mathbridge.local',    N'hs123', N'HS004', NULL,    GETDATE(), N'active'),
- (N'TK010', N'hs5@mathbridge.local',    N'hs123', N'HS005', NULL,    GETDATE(), N'inactive');
+ (N'TK010', N'hs5@mathbridge.local',    N'hs123', N'HS005', NULL,    GETDATE(), N'LOCK');
 
 INSERT INTO TaiKhoan_VaiTro (ID_TK, ID_Role) VALUES
  (N'TK005', N'R002'),
@@ -118,7 +118,7 @@ INSERT INTO Phong (ID_Phong, TenPhong, ID_CS, LoaiPhong, Tang, GhiChu) VALUES
 
 INSERT INTO LopHoc (ID_LH, TenLop, ID_CT, ID_NV, HinhThucHoc, LoaiNgay, SoBuoi, NgayBatDau, MucGia_thang, TrangThai, MoTa) VALUES
  (N'LH002', N'Toán 10 - Lớp A', N'CT002', N'NV001', N'Offline', N'3-5-7', N'16', '2026-12-15', 1800000, N'Đang mở', N'Lớp Toán 10 cơ bản'),
- (N'LH003', N'Toán 12 - Luyện đề', N'CT003', N'NV003', N'Online', N'2-4-6', N'20', '2026-12-16', 2200000, N'Đang mở', N'Lớp luyện thi ĐH');
+ (N'LH003', N'Toán 12 - Luyện đề', N'CT003', N'NV003', N'Online', N'2-4-6', N'20', '2026-12-16', 2200000, N'Đang tuyển sinh', N'Lớp luyện thi ĐH');
 
 INSERT INTO BuoiHocChiTiet (ID_BH, ID_LH, ID_Phong, NgayHoc, GioBatDau, GioKetThuc, TenCaHoc, ThuTuBuoiHoc, NoiDung, GhiChu) VALUES
  (N'BH002', N'LH001', N'PH001', '2026-12-16', '2026-12-16 18:00', '2026-12-16 19:30', N'Ca tối', N'2', N'Buổi 2 - Phương trình bậc hai', N'test'),
@@ -132,9 +132,9 @@ INSERT INTO DangKyLH (ID_HS, ID_LH) VALUES
  (N'HS004', N'LH003');
 
 INSERT INTO CoVan_HocSinh (ID_HS, ID_NV, NgayBatDau, TrangThai, GhiChu) VALUES
- (N'HS002', N'NV002', '2026-12-01', N'Đang phụ trách', N'test'),
- (N'HS003', N'NV002', '2026-12-05', N'Đang phụ trách', N'test'),
- (N'HS004', N'NV004', '2026-12-01', N'Đang phụ trách', N'test');
+ (N'HS002', N'NV002', '2026-12-01', N'Đang cố vấn', N'test'),
+ (N'HS003', N'NV002', '2026-12-05', N'Đang cố vấn', N'test'),
+ (N'HS004', N'NV004', '2026-12-01', N'Đang cố vấn', N'test');
 
 -- Bài tập & bài nộp
 INSERT INTO BaiTap (ID_BT, ID_BH, TieuDe, MoTa, LoaiBT, NgayBatDau, NgayKetThuc, ThoiLuongPhut, ChoPhepLamBai, GhiChu) VALUES
@@ -229,15 +229,16 @@ INSERT INTO HocSinh (ID_HS, Ho, TenDem, Ten, Email, SDT, DiaChi, GioiTinh, NgayS
 
 -- Thêm lớp học & buổi học
 INSERT INTO LopHoc (ID_LH, TenLop, ID_CT, ID_NV, HinhThucHoc, LoaiNgay, SoBuoi, NgayBatDau, MucGia_thang, TrangThai, MoTa) VALUES
- (N'LH004', N'Toán 9 - Lớp B',       N'CT001', N'NV005', N'Offline', N'3-5-7', N'12', '2026-12-17', 1600000, N'Đang mở', N'Lớp tăng cường'),
+ (N'LH004', N'Toán 9 - Lớp B',       N'CT001', N'NV005', N'Offline', N'3-5-7', N'12', '2026-12-17', 1600000, N'Tạm dừng', N'Lớp tăng cường'),
  (N'LH005', N'Toán 10 - Nâng cao',   N'CT002', N'NV003', N'Offline', N'2-4-6', N'16', '2026-12-18', 2000000, N'Đang mở', N'Lớp chuyên đề'),
- (N'LH006', N'Toán 12 - Cấp tốc',    N'CT003', N'NV005', N'Online',  N'3-5-7', N'24', '2026-12-19', 2500000, N'Sắp mở',  N'Luyện đề thi thử');
+ (N'LH006', N'Toán 12 - Cấp tốc',    N'CT003', N'NV005', N'Online',  N'3-5-7', N'24', '2026-12-19', 2500000, N'Đã kết thúc', N'Luyện đề thi thử');
 
 INSERT INTO BuoiHocChiTiet (ID_BH, ID_LH, ID_Phong, NgayHoc, GioBatDau, GioKetThuc, TenCaHoc, ThuTuBuoiHoc, NoiDung, GhiChu) VALUES
  (N'BH005', N'LH004', N'PH005', '2026-12-17', '2026-12-17 18:00', '2026-12-17 19:30', N'Ca tối',   N'1', N'Buổi 1 - Hệ phương trình', N'test'),
  (N'BH006', N'LH005', N'PH004', '2026-12-18', '2026-12-18 17:30', '2026-12-18 19:00', N'Ca chiều', N'1', N'Buổi 1 - Vectơ', N'test'),
  (N'BH007', N'LH005', N'PH004', '2026-12-20', '2026-12-20 17:30', '2026-12-20 19:00', N'Ca chiều', N'2', N'Buổi 2 - Tích vô hướng', N'test'),
- (N'BH008', N'LH006', N'PH003', '2026-12-19', '2026-12-19 19:30', '2026-12-19 21:00', N'Ca tối',   N'1', N'Buổi 1 - Nguyên hàm tích phân', N'test');
+ (N'BH008', N'LH006', N'PH003', '2026-12-19', '2026-12-19 19:30', '2026-12-19 21:00', N'Ca tối',   N'1', N'Buổi 1 - Nguyên hàm tích phân', N'test'),
+ (N'BH009', N'LH002', N'PH001', '2026-12-14', '2026-12-14 19:00', '2026-12-14 20:30', N'Ca tối',   N'2', N'Buổi test trùng phòng PH001 và trùng giờ với BH001', N'Cố ý trùng lịch để test');
 
 -- Ghi danh nhiều học sinh vào các lớp
 INSERT INTO DangKyLH (ID_HS, ID_LH) VALUES
@@ -248,11 +249,11 @@ INSERT INTO DangKyLH (ID_HS, ID_LH) VALUES
 
 -- Phân công cố vấn
 INSERT INTO CoVan_HocSinh (ID_HS, ID_NV, NgayBatDau, TrangThai, GhiChu) VALUES
- (N'HS006', N'NV002', '2026-12-01', N'Đang phụ trách', N'test'),
- (N'HS007', N'NV004', '2026-12-01', N'Đang phụ trách', N'test'),
- (N'HS008', N'NV004', '2026-12-02', N'Đang phụ trách', N'test'),
- (N'HS009', N'NV006', '2026-12-03', N'Đang phụ trách', N'test'),
- (N'HS010', N'NV006', '2026-12-04', N'Đang phụ trách', N'test');
+ (N'HS006', N'NV002', '2026-12-01', N'Đang cố vấn', N'test'),
+ (N'HS007', N'NV004', '2026-12-01', N'Đang cố vấn', N'test'),
+ (N'HS008', N'NV004', '2026-12-02', N'Đang cố vấn', N'test'),
+ (N'HS009', N'NV006', '2026-12-03', N'Đang cố vấn', N'test'),
+ (N'HS010', N'NV006', '2026-12-04', N'Đang cố vấn', N'test');
 
 -- Thêm bài tập, bài nộp & bình luận
 INSERT INTO BaiTap (ID_BT, ID_BH, TieuDe, MoTa, LoaiBT, NgayBatDau, NgayKetThuc, ThoiLuongPhut, ChoPhepLamBai, GhiChu) VALUES

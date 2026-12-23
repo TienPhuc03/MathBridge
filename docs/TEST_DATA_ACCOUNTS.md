@@ -32,7 +32,7 @@ Tài liệu này tổng hợp toàn bộ tài khoản đăng nhập và dữ li�
 | `TK007` | `HS002` | Trần Thị Bình | `hs2@mathbridge.local` | `hs123` | `active` |
 | `TK008` | `HS003` | Lê Hoàng Cường | `hs3@mathbridge.local` | `hs123` | `active` |
 | `TK009` | `HS004` | Phạm Minh Dung | `hs4@mathbridge.local` | `hs123` | `active` |
-| `TK010` | `HS005` | Vũ Đức Em | `hs5@mathbridge.local` | `hs123` | `inactive` |
+| `TK010` | `HS005` | Vũ Đức Em | `hs5@mathbridge.local` | `hs123` | `LOCK` |
 | `TK013` | `HS006` | Đỗ Gia Bảo | `hs6@mathbridge.local` | `hs123` | `active` |
 | `TK014` | `HS007` | Ngô Thị Châu | `hs7@mathbridge.local` | `hs123` | `active` |
 | `TK015` | `HS008` | Dương Quốc Đạt | `hs8@mathbridge.local` | `hs123` | `active` |
@@ -74,18 +74,25 @@ Tài liệu này tổng hợp toàn bộ tài khoản đăng nhập và dữ li�
 |---|---|---|---|---|---|---|---|
 | `LH001` | Toán 9 demo - Lớp 1 | `CT001` | `NV001` | Offline | 2-4-6 | 1,500,000 | Đang mở |
 | `LH002` | Toán 10 - Lớp A | `CT002` | `NV001` | Offline | 3-5-7 | 1,800,000 | Đang mở |
-| `LH003` | Toán 12 - Luyện đề | `CT003` | `NV003` | Online | 2-4-6 | 2,200,000 | Đang mở |
-| `LH004` | Toán 9 - Lớp B | `CT001` | `NV005` | Offline | 3-5-7 | 1,600,000 | Đang mở |
+| `LH003` | Toán 12 - Luyện đề | `CT003` | `NV003` | Online | 2-4-6 | 2,200,000 | Đang tuyển sinh |
+| `LH004` | Toán 9 - Lớp B | `CT001` | `NV005` | Offline | 3-5-7 | 1,600,000 | Tạm dừng |
 | `LH005` | Toán 10 - Nâng cao | `CT002` | `NV003` | Offline | 2-4-6 | 2,000,000 | Đang mở |
-| `LH006` | Toán 12 - Cấp tốc | `CT003` | `NV005` | Online | 3-5-7 | 2,500,000 | Sắp mở |
+| `LH006` | Toán 12 - Cấp tốc | `CT003` | `NV005` | Online | 3-5-7 | 2,500,000 | Đã kết thúc |
 
 ### Buổi học (`BuoiHocChiTiet`)
-- `BH001`, `BH002` (`LH001`)
-- `BH003` (`LH002`)
-- `BH004` (`LH003`)
-- `BH005` (`LH004`)
-- `BH006`, `BH007` (`LH005`)
-- `BH008` (`LH006`)
+> **Lưu ý:** Cặp buổi học **`BH001`** và **`BH009`** cố ý trùng phòng (`PH001`), cùng ngày (`2026-12-14`) và chồng giờ (`18:00-19:30` vs `19:00-20:30`) để test chức năng phát hiện trùng lịch.
+
+| ID_BH | Lớp | Phòng | Ngày học | Giờ học | Ghi chú |
+|---|---|---|---|---|---|
+| `BH001` | `LH001` | `PH001` | 2026-12-14 | 18:00 - 19:30 | **Trùng lịch với `BH009`** |
+| `BH002` | `LH001` | `PH001` | 2026-12-16 | 18:00 - 19:30 | test |
+| `BH003` | `LH002` | `PH002` | 2026-12-15 | 17:30 - 19:00 | test |
+| `BH004` | `LH003` | `PH003` | 2026-12-16 | 19:30 - 21:00 | test |
+| `BH005` | `LH004` | `PH005` | 2026-12-17 | 18:00 - 19:30 | test |
+| `BH006` | `LH005` | `PH004` | 2026-12-18 | 17:30 - 19:00 | test |
+| `BH007` | `LH005` | `PH004` | 2026-12-20 | 17:30 - 19:00 | test |
+| `BH008` | `LH006` | `PH003` | 2026-12-19 | 19:30 - 21:00 | test |
+| `BH009` | `LH002` | `PH001` | 2026-12-14 | 19:00 - 20:30 | **Cố ý trùng phòng & giờ với `BH001`** |
 
 ---
 
