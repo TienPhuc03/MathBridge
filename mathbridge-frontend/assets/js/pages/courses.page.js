@@ -5,9 +5,11 @@ import {
   enrollCourse,
   createMomoPayment,
   createCashInvoice,
-  updatePaymentStatusManually,
+  confirmMomoReturn,
+  getMomoPaymentStatus,
   getAllCourses,
 } from "../api/courses.api.js?v=20251130";
+import "../utils/escape-html.js";
 import { getAuth, isAuthenticated, getToken } from "../utils/auth.js";
 
 let ALL_COURSES = [];
@@ -193,17 +195,17 @@ function createCourseCardHTML(course) {
   return `
     <article class="course-card">
       <div class="course-card__body">
-        <h3 class="course-card__title">${name}</h3>
-        <p class="course-card__desc">${desc}</p>
+        <h3 class="course-card__title">${escapeHtml(name)}</h3>
+        <p class="course-card__desc">${escapeHtml(desc)}</p>
         <ul class="course-card__meta">
-          <li>${ngay}</li>
-          <li>${ht}</li>
-          ${gv ? `<li>${gv}</li>` : ""}
-          ${soBuoi ? `<li>${soBuoi}</li>` : ""}
+          <li>${escapeHtml(ngay)}</li>
+          <li>${escapeHtml(ht)}</li>
+          ${gv ? `<li>${escapeHtml(gv)}</li>` : ""}
+          ${soBuoi ? `<li>${escapeHtml(soBuoi)}</li>` : ""}
         </ul>
       </div>
       <div class="course-card__actions">
-        <button class="btn btn--primary" data-enroll-btn data-course-id="${id}" data-course-name="${name}">
+        <button class="btn btn--primary" data-enroll-btn data-course-id="${escapeHtml(id)}" data-course-name="${escapeHtml(name)}">
           Đăng ký ngay
         </button>
       </div>
@@ -672,14 +674,14 @@ function initPaymentConfirmButton() {
             const amountText = data.amount
               ? new Intl.NumberFormat("vi-VN").format(Number(data.amount)) + " VNĐ"
               : "";
-            const dueText = data.dueDate ? `Hạn thanh toán: <strong>${data.dueDate}</strong><br>` : "";
+            const dueText = data.dueDate ? `Hạn thanh toán: <strong>${escapeHtml(data.dueDate)}</strong><br>` : "";
             openPaymentSuccessModal({
               title: "Đã ghi nhận thanh toán tiền mặt",
               message: `
-                Đã tạo hóa đơn <strong>${data.idHoaDon || ""}</strong> cho khóa học ${
-                data.courseName || currentCourse.ten || ""
+                Đã tạo hóa đơn <strong>${escapeHtml(data.idHoaDon) || ""}</strong> cho khóa học ${
+                escapeHtml(data.courseName) || escapeHtml(currentCourse.ten) || ""
               }. <br>
-                ${dueText}${amountText ? `Số tiền: <strong>${amountText}</strong><br>` : ""}
+                ${dueText}${amountText ? `Số tiền: <strong>${escapeHtml(amountText)}</strong><br>` : ""}
                 Vui lòng thanh toán trực tiếp tại trung tâm để hoàn tất đăng ký!
               `,
             });
@@ -888,11 +890,8 @@ export async function initCoursesPage() {
   const orderId = getQueryParam("orderId");
   const resultCode = getQueryParam("resultCode");
 
-  console.log("[Courses] initCoursesPage - orderId:", orderId, "resultCode:", resultCode);
-
   if (orderId) {
     // Có orderId trong URL -> kiểm tra payment status
-    console.log("[Courses] Found orderId in URL, calling checkPaymentStatusAndShowModal");
     checkPaymentStatusAndShowModal(orderId, resultCode);
   }
 
@@ -940,86 +939,25 @@ export async function initCoursesPage() {
   }
 }
 
-// Kiểm tra payment status và hiển thị modal thành công
+// MoMo chuyển học sinh về đây: chỉ báo thành công khi backend xác nhận hóa đơn đã thanh toán
 async function checkPaymentStatusAndShowModal(orderId, resultCode) {
-  console.log("[Courses] checkPaymentStatusAndShowModal called with orderId:", orderId, "resultCode:", resultCode);
-
-  // Nếu có orderId, luôn thử gọi manual-update (vì user đã về trang này = đã thanh toán)
-  // Chỉ cần kiểm tra resultCode để xác định success hay failed
-  let shouldUpdate = false;
-  let updateStatus = "success";
-
-  // Kiểm tra resultCode từ MoMo
-  // resultCode = "0" hoặc null/undefined = thành công
-  // resultCode khác "0" = thất bại
-  if (resultCode === "0" || resultCode === null || resultCode === undefined || resultCode === "") {
-    shouldUpdate = true;
-    updateStatus = "success";
-    console.log("[Courses] resultCode indicates success, will update DB to 'Da Thanh Toan'");
-  } else {
-    shouldUpdate = true;
-    updateStatus = "failed";
-    console.log("[Courses] resultCode indicates failure:", resultCode, "will update DB to 'Chua Thanh Toan'");
-  }
-
-  // Nếu không có resultCode, thử check từ backend status API
-  if (!resultCode || resultCode === null || resultCode === undefined || resultCode === "") {
-    try {
-      const { CONFIG } = await import("../config.js");
-      console.log("[Courses] No resultCode, checking payment status from backend...");
-
-      const response = await fetch(`${CONFIG.BASE_URL}/api/portal/payment/momo/status?orderId=${orderId}`);
-      const data = await response.json();
-
-      console.log("[Courses] Payment status check response:", data);
-
-      // Nếu backend báo đã thanh toán
-      if (data.success && data.data && data.data.isPaid) {
-        shouldUpdate = true;
-        updateStatus = "success";
-        console.log("[Courses] Backend confirms payment is paid");
-      } else {
-        // Nếu backend báo chưa thanh toán nhưng user đã về trang này, vẫn update (có thể là pending)
-        shouldUpdate = true;
-        updateStatus = "success"; // Giả định thành công nếu user đã về trang
-        console.log("[Courses] Backend shows not paid, but user returned to page - assuming success");
-      }
-    } catch (error) {
-      console.error("[Courses] Error checking payment status from backend:", error);
-      // Nếu không check được, giả định thành công (vì user đã về trang)
-      shouldUpdate = true;
-      updateStatus = "success";
-      console.log("[Courses] Cannot check status, assuming success (user returned to page)");
+  try {
+    if (getQueryParam("signature")) {
+      await confirmMomoReturn(Object.fromEntries(new URLSearchParams(window.location.search)));
     }
-  }
-
-  // Gọi manual-update nếu cần
-  if (shouldUpdate && orderId) {
-    console.log("[Courses] Calling manual-update for orderId:", orderId, "with status:", updateStatus);
-    try {
-      const updateResult = await updatePaymentStatusManually(orderId, updateStatus);
-
-      if (updateResult.success) {
-        console.log("[Courses] ✅ Manual update successful:", updateResult.message);
-        console.log("[Courses] ✅ Database should now be updated to:", updateStatus === "success" ? "Da Thanh Toan" : "Chua Thanh Toan");
-      } else {
-        console.error("[Courses] ❌ Manual update failed:", updateResult.message);
-        console.error("[Courses] ❌ Full update result:", updateResult);
-      }
-    } catch (updateError) {
-      console.error("[Courses] ❌ Exception calling manual-update:", updateError);
-    }
-  }
-
-  // Hiển thị modal thành công nếu resultCode = "0" hoặc không có resultCode (giả định thành công)
-  if (resultCode === "0" || resultCode === null || resultCode === undefined || resultCode === "") {
-    console.log("[Courses] Showing payment success modal");
-    setTimeout(() => {
+    const invoice = await getMomoPaymentStatus(orderId);
+    if (invoice?.isPaid) {
       openPaymentSuccessModal();
-    }, 500);
-  } else {
-    console.log("[Courses] Payment failed (resultCode:", resultCode, "), not showing success modal");
+      return;
+    }
+  } catch (error) {
+    console.error("[Courses] Error checking payment status:", error);
   }
+  alert(
+    resultCode && resultCode !== "0"
+      ? "Thanh toán không thành công. Vui lòng thử lại."
+      : `Chưa xác nhận được thanh toán cho hóa đơn ${orderId}. Vui lòng tải lại trang sau ít phút hoặc liên hệ trung tâm.`
+  );
 }
 
 document.addEventListener("DOMContentLoaded", initCoursesPage);

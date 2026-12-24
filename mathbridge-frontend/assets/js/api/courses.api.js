@@ -160,7 +160,6 @@ export async function createMomoPayment(courseId, months) {
 
   try {
     console.log("[createMomoPayment] Calling API:", url);
-    console.log("[createMomoPayment] Token:", token ? token.substring(0, 20) + "..." : "null");
     
     const res = await fetch(url, {
       method: "POST",
@@ -240,42 +239,22 @@ export async function createCashInvoice(courseId, months) {
   }
 }
 
-// BE endpoint: /api/portal/payment/momo/manual-update (cho testing)
-export async function updatePaymentStatusManually(orderId, status = "success") {
-  const url = `${CONFIG.BASE_URL}/api/portal/payment/momo/manual-update?orderId=${encodeURIComponent(orderId)}&status=${encodeURIComponent(status)}`;
+// Gửi lại kết quả có chữ ký mà MoMo gắn trên URL; backend kiểm tra chữ ký rồi mới cập nhật.
+// Cần cho máy local, nơi máy chủ MoMo không gọi được IPN.
+export async function confirmMomoReturn(params) {
+  await fetch(`${CONFIG.BASE_URL}/api/portal/payment/momo/ipn`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+}
 
-  try {
-    console.log("[updatePaymentStatusManually] Calling API:", url);
-
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    console.log("[updatePaymentStatusManually] Response status:", res.status);
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      console.error("[updatePaymentStatusManually] Error response:", errData);
-      return {
-        success: false,
-        message: errData.message || `Cập nhật trạng thái không thành công (${res.status}).`,
-      };
-    }
-
-    const data = await res.json();
-    return {
-      success: data.success || false,
-      message: data.message || "",
-      data: data.data || {},
-    };
-  } catch (err) {
-    console.error("updatePaymentStatusManually error:", err);
-    return {
-      success: false,
-      message: "Không kết nối được tới máy chủ.",
-    };
-  }
+// BE endpoint: /api/portal/payment/momo/status
+export async function getMomoPaymentStatus(orderId) {
+  const res = await fetch(
+    `${CONFIG.BASE_URL}/api/portal/payment/momo/status?orderId=${encodeURIComponent(orderId)}`,
+    { headers: { Authorization: `Bearer ${getToken()}` } }
+  );
+  const json = await res.json();
+  return json.data;
 }
