@@ -49,6 +49,9 @@ public class ClassManagerServiceImpl implements ClassManagerService {
 
     @Override
     public ClassResponse createClass(ClassRequest request) {
+        if (lopHocAdminRepository.existsById(request.getIdLh())) {
+            throw new IllegalArgumentException("Mã lớp " + request.getIdLh() + " đã tồn tại");
+        }
         NhanVien nv = nhanVienAdminRepository.findById(request.getIdNv()).orElseThrow();
         ChuongTrinh ct = chuongTrinhAdminRepository.findById(request.getIdCt()).orElseThrow();
 

@@ -39,6 +39,9 @@ public class ProgramAdminServiceImp implements ProgramAdminService {
 
     @Override
     public ProgramAdminResponse createProgram(ProgramAdminCreateRequest request) {
+        if (chuongTrinhAdminRepository.existsById(request.getIdCT())) {
+            throw new IllegalArgumentException("Mã chương trình " + request.getIdCT() + " đã tồn tại");
+        }
         ChuongTrinh entity = new ChuongTrinh();
         entity.setIdCt(request.getIdCT());     // ID_CT
         entity.setTenCt(request.getTenCT());   // TenCT

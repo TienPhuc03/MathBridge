@@ -59,6 +59,9 @@ public class TuyenDungServiceImpl implements TuyenDungService {
 
     @Override
     public TuyenDungResponse.JobDetail createJob(TuyenDungRequest.JobCreateOrUpdate request) {
+        if (tinTuyenDungRepo.existsById(request.getIdTd())) {
+            throw new IllegalArgumentException("Mã tin tuyển dụng " + request.getIdTd() + " đã tồn tại");
+        }
         TinTuyenDung entity = new TinTuyenDung();
         applyJobRequestToEntity(request, entity);
         TinTuyenDung saved = tinTuyenDungRepo.save(entity);
@@ -126,6 +129,9 @@ public class TuyenDungServiceImpl implements TuyenDungService {
 
     @Override
     public TuyenDungResponse.CandidateDetail createCandidate(TuyenDungRequest.CandidateCreateOrUpdate request) {
+        if (ungVienRepo.existsById(request.getIdUv())) {
+            throw new IllegalArgumentException("Mã ứng viên " + request.getIdUv() + " đã tồn tại");
+        }
         UngVien entity = new UngVien();
         applyCandidateRequestToEntity(request, entity);
         UngVien saved = ungVienRepo.save(entity);
