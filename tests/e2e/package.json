@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:login": "playwright test specs/auth",
+    "test:enroll": "playwright test specs/courses",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
