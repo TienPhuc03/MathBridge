@@ -8,7 +8,7 @@ public class UpdateStudentProfileDTO {
     private String phone;
     private String address;
     private String birthDate;
-    private Integer gender; // 0 = Nam, 1 = Nữ
+    private Integer gender; // 1 = Nam, 0 = Nữ
 
     // Getters and Setters
     public String getFirstName() {

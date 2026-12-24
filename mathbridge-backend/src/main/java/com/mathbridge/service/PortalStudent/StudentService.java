@@ -12,6 +12,7 @@ import com.mathbridge.entity.*;
 import com.mathbridge.repository.*;
 import com.mathbridge.repository.StudentRepo.*;
 import com.mathbridge.repository.StudentRepo.DanhGiaLopHocStudentRepository;
+import com.mathbridge.service.DiemSoService;
 import com.mathbridge.repository.StudentRepo.DanhGiaBuoiHocStudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -49,6 +50,9 @@ public class StudentService {
     private KetQuaHocTapStudentRepository ketQuaHocTapStudentRepository;
 
     @Autowired
+    private DiemSoService diemSoService;
+
+    @Autowired
     private BuoiHocChiTietStudentRepository buoiHocChiTietStudentRepository;
 
     @Autowired
@@ -80,8 +84,10 @@ public class StudentService {
     private static final int DEFAULT_DURATION_QUIZ_15 = 15;
     private static final int DEFAULT_DURATION_QUIZ_45 = 45;
     private static final int DEFAULT_DURATION_FINAL = 90;
+    // Trang web tự nộp đúng lúc hết giờ, nên cho thêm thời gian để bài kịp gửi tới server
+    private static final int SUBMIT_GRACE_SECONDS = 60;
 
-    @Transactional(readOnly = true)
+    @Transactional // có thể ghi: tự nộp bài đã hết giờ
     public StudentDashboardDTO getStudentDashboard(String userId) {
         // Find student by account ID
         Optional<HocSinh> studentOpt = hocSinhRepository.findFirstByTaiKhoan_IdTk(userId);
@@ -120,7 +126,7 @@ public class StudentService {
         return dashboard;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional // có thể ghi: tự nộp bài đã hết giờ
     public StudentAssignmentDetailDTO getAssignmentDetail(String userId, String assignmentId) {
         HocSinh student = getHocSinhByUserId(userId);
         BaiTap assignment = getAssignmentById(assignmentId);
@@ -130,7 +136,7 @@ public class StudentService {
         int duration = resolveDurationMinutes(assignment);
 
         Optional<BaiNop> submissionOpt = baiNopStudentRepository
-                .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByIdBnDesc(assignmentId, student.getIdHs());
+                .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByThoiGianBatDauDesc(assignmentId, student.getIdHs());
         BaiNop submission = submissionOpt
                 .map(bn -> autoFinalizeIfExpired(assignment, bn, duration))
                 .orElse(null);
@@ -153,9 +159,9 @@ public class StudentService {
         int duration = resolveDurationMinutes(assignment);
 
         Optional<BaiNop> submissionOpt = baiNopStudentRepository
-                .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByIdBnDesc(assignmentId, student.getIdHs());
-        BaiNop submission = ensureSubmissionForStart(assignment, student, submissionOpt.orElse(null),
-                questions, duration);
+                .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByThoiGianBatDauDesc(assignmentId, student.getIdHs());
+        BaiNop submission = ensureSubmissionForStart(assignment, student,
+                autoFinalizeIfExpired(assignment, submissionOpt.orElse(null), duration), questions, duration);
 
         return buildAssignmentDetail(assignment, submission, questions, duration);
     }
@@ -184,8 +190,7 @@ public class StudentService {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy phiên làm bài hợp lệ."));
 
         int duration = resolveDurationMinutes(assignment);
-        submission = finalizeSubmission(submission, submissionDTO, questions, duration,
-                resolveAutoSubmit(assignment));
+        submission = finalizeSubmission(submission, submissionDTO, questions, duration);
 
         return buildAssignmentDetail(assignment, submission, questions, duration);
     }
@@ -377,7 +382,7 @@ public class StudentService {
             assignmentDTO.setAttemptCount((int) attemptCount);
 
             Optional<BaiNop> baiNopOpt = baiNopStudentRepository
-                    .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByIdBnDesc(baiTap.getIdBt(), studentId);
+                    .findTopByBaiTap_IdBtAndHocSinh_IdHsOrderByThoiGianBatDauDesc(baiTap.getIdBt(), studentId);
 
             BaiNop submission = baiNopOpt
                     .map(bn -> autoFinalizeIfExpired(baiTap, bn, durationMinutes))
@@ -420,13 +425,14 @@ public class StudentService {
         // Also get grades from KetQuaHocTap
         List<KetQuaHocTap> ketQuaHocTaps = ketQuaHocTapStudentRepository.findByHocSinh_IdHs(studentId);
         for (KetQuaHocTap kq : ketQuaHocTaps) {
+            if (kq.getDiemTongKet() == null) continue; // Chưa đủ 3 cột điểm
+
             StudentGradeDTO gradeDTO = new StudentGradeDTO();
             gradeDTO.setGradeId(kq.getIdKq());
-            // Use DiemTrungBinh or DiemTongKet instead of DiemSo
-            BigDecimal score = kq.getDiemTrungBinh() != null ? kq.getDiemTrungBinh() :
-                    (kq.getDiemTongKet() != null ? kq.getDiemTongKet() :
-                            (kq.getDiemTrungBinh() != null ? kq.getDiemTrungBinh() : BigDecimal.ZERO));
-            gradeDTO.setScore(score.doubleValue());
+            gradeDTO.setScore(kq.getDiemTongKet().doubleValue());
+            if (kq.getLopHoc() != null) {
+                gradeDTO.setClassName(kq.getLopHoc().getTenLop());
+            }
             gradeDTO.setGradeType("Kết quả học tập");
             gradeDTO.setSubject("Toán học");
             gradeDTO.setFeedback(kq.getXepLoai());
@@ -460,14 +466,7 @@ public class StudentService {
             sessions = buoiHocChiTietStudentRepository.findByHocSinhId(studentId);
         }
 
-        // Get all KetQuaHocTap for this student (mapped by class, not session)
         List<KetQuaHocTap> ketQuaHocTaps = ketQuaHocTapStudentRepository.findByHocSinh_IdHs(studentId);
-        Map<String, KetQuaHocTap> ketQuaByClassId = new HashMap<>();
-        for (KetQuaHocTap kq : ketQuaHocTaps) {
-            // KetQuaHocTap doesn't have classId directly, but we can map it via student
-            // Since KetQuaHocTap is per student, we'll need to map it by class later
-            // For now, we'll get it per class from the sessions
-        }
 
         // Get all BaiNop for this student
         List<BaiNop> allBaiNops = baiNopStudentRepository.findAllByHocSinhId(studentId);
@@ -538,23 +537,11 @@ public class StudentService {
                 sessionGradeDTO.setAverageAssignmentGrade(null);
             }
 
-            // Get teacher grade from KetQuaHocTap (mapped by class)
-            // Since KetQuaHocTap is per student and class, we'll get it for the class
-            if (session.getLopHoc() != null) {
-                // Find KetQuaHocTap for this student and class
-                // Note: KetQuaHocTap doesn't have classId, so we'll use the first one found
-                // or we can map it differently - for now, we'll use the first KetQuaHocTap
-                // In a real scenario, you might need to add classId to KetQuaHocTap or use a different mapping
-                Optional<KetQuaHocTap> ketQuaOpt = ketQuaHocTaps.stream().findFirst();
-                if (ketQuaOpt.isPresent()) {
-                    KetQuaHocTap kq = ketQuaOpt.get();
-                    BigDecimal teacherScore = kq.getDiemTrungBinh() != null ? kq.getDiemTrungBinh() :
-                            (kq.getDiemTongKet() != null ? kq.getDiemTongKet() : null);
-                    if (teacherScore != null) {
-                        sessionGradeDTO.setTeacherGrade(teacherScore.doubleValue());
-                    }
-                }
-            }
+            ketQuaHocTaps.stream()
+                    .filter(kq -> kq.getDiemTongKet() != null && kq.getIdLh() != null
+                            && kq.getIdLh().equals(sessionGradeDTO.getClassId()))
+                    .findFirst()
+                    .ifPresent(kq -> sessionGradeDTO.setTeacherGrade(kq.getDiemTongKet().doubleValue()));
 
             // Calculate final grade
             Double averageAssignmentGrade = sessionGradeDTO.getAverageAssignmentGrade();
@@ -659,14 +646,23 @@ public class StudentService {
         }
 
         LocalDateTime expireAt = submission.getThoiGianBatDau().plusMinutes(durationMinutes);
-        if (LocalDateTime.now().isBefore(expireAt)) {
+        if (LocalDateTime.now().isBefore(expireAt.plusSeconds(SUBMIT_GRACE_SECONDS))) {
             return submission;
         }
 
         submission.setTrangThai("AUTO_SUBMITTED");
         submission.setThoiGianNop(expireAt);
         submission.setDiemSo(BigDecimal.ZERO);
-        return baiNopStudentRepository.save(submission);
+        return saveScored(submission);
+    }
+
+    private BaiNop saveScored(BaiNop submission) {
+        BaiNop saved = baiNopStudentRepository.save(submission);
+        String classId = extractClassId(saved.getBaiTap());
+        if (classId != null) {
+            diemSoService.capNhatKetQua(saved.getIdHs(), classId);
+        }
+        return saved;
     }
 
     private boolean hasEssayQuestion(BaiTap assignment) {
@@ -939,8 +935,7 @@ public class StudentService {
     private BaiNop finalizeSubmission(BaiNop submission,
                                       StudentAssignmentSubmissionDTO submissionDTO,
                                       List<AssignmentQuestionDTO> questions,
-                                      int durationMinutes,
-                                      boolean autoSubmitEnabled) {
+                                      int durationMinutes) {
         if (!"IN_PROGRESS".equalsIgnoreCase(submission.getTrangThai())) {
             throw new RuntimeException("Bài làm đã được gửi trước đó.");
         }
@@ -950,7 +945,7 @@ public class StudentService {
                 ? submission.getThoiGianBatDau().plusMinutes(durationMinutes)
                 : now;
 
-        if (now.isAfter(expireAt) && !autoSubmitEnabled) {
+        if (now.isAfter(expireAt.plusSeconds(SUBMIT_GRACE_SECONDS))) {
             throw new RuntimeException("Bài làm đã quá hạn nộp.");
         }
 
@@ -963,7 +958,7 @@ public class StudentService {
             submission.setDiemSo(BigDecimal.valueOf(result.score));
         }
         submission.setTrangThai(result.requiresManualReview ? "WAITING_REVIEW" : "GRADED_AUTO");
-        return baiNopStudentRepository.save(submission);
+        return saveScored(submission);
     }
 
     private String serializeAnswers(List<StudentAssignmentSubmissionDTO.StudentAnswerDTO> answers) {
@@ -1262,39 +1257,25 @@ public class StudentService {
     }
 
     private List<StudentSupportRequestDTO> getSupportRequests(String studentId) {
-        // Get support requests for classes that student is registered in
-        List<DangKyLH> registrations = dangKyLHStudentRepository.findByHocSinhId(studentId);
-        List<String> classIds = registrations.stream()
-                .map(dk -> dk.getLopHoc().getIdLh())
-                .collect(Collectors.toList());
-
         List<StudentSupportRequestDTO> supportRequests = new ArrayList<>();
 
-        for (String classId : classIds) {
-            // Get all support requests and filter by class
-            List<YeuCauHoTro> allRequests = yeuCauHoTroStudentRepository.findAll();
-            List<YeuCauHoTro> yeuCaus = allRequests.stream()
-                    .filter(yc -> yc.getLopHoc() != null && yc.getLopHoc().getIdLh().equals(classId))
-                    .collect(Collectors.toList());
+        for (YeuCauHoTro yc : yeuCauHoTroStudentRepository.findByIdHsOrderByThoiDiemTaoDesc(studentId)) {
+            StudentSupportRequestDTO requestDTO = new StudentSupportRequestDTO();
+            requestDTO.setId(yc.getIdYc());
+            requestDTO.setType(yc.getLoaiYeuCau());
+            requestDTO.setTitle(yc.getTieuDe());
+            requestDTO.setDescription(yc.getNoiDung());
+            requestDTO.setStatus(yc.getTrangThai());
 
-            for (YeuCauHoTro yc : yeuCaus) {
-                StudentSupportRequestDTO requestDTO = new StudentSupportRequestDTO();
-                requestDTO.setId(yc.getIdYc());
-                requestDTO.setType(yc.getLoaiYeuCau());
-                requestDTO.setTitle(yc.getTieuDe());
-                requestDTO.setDescription(yc.getNoiDung());
-                requestDTO.setStatus(yc.getTrangThai());
-
-                if (yc.getLopHoc() != null) {
-                    requestDTO.setClassName(yc.getLopHoc().getTenLop());
-                }
-
-                if (yc.getThoiDiemTao() != null) {
-                    requestDTO.setCreatedAt(yc.getThoiDiemTao().format(DATE_TIME_FORMATTER));
-                }
-
-                supportRequests.add(requestDTO);
+            if (yc.getLopHoc() != null) {
+                requestDTO.setClassName(yc.getLopHoc().getTenLop());
             }
+
+            if (yc.getThoiDiemTao() != null) {
+                requestDTO.setCreatedAt(yc.getThoiDiemTao().format(DATE_TIME_FORMATTER));
+            }
+
+            supportRequests.add(requestDTO);
         }
 
         return supportRequests;
@@ -1458,7 +1439,7 @@ public class StudentService {
             student.setDiaChi(profileDTO.getAddress().trim());
         }
 
-        // Update gender if provided (0 = Nam/false, 1 = Nữ/true)
+        // Update gender if provided (1 = Nam/true, 0 = Nữ/false)
         if (profileDTO.getGender() != null) {
             student.setGioiTinh(profileDTO.getGender() == 1);
         }

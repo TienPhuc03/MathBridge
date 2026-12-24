@@ -10,11 +10,9 @@ import com.mathbridge.entity.BaiTap;
 import com.mathbridge.entity.BaiNop;
 import com.mathbridge.entity.BuoiHocChiTiet;
 import com.mathbridge.entity.HocSinh;
-import com.mathbridge.entity.KetQuaHocTap;
 import com.mathbridge.repository.BaiTapRepository;
 import com.mathbridge.repository.BaiNopRepository;
 import com.mathbridge.repository.BuoiHocChiTietRepository;
-import com.mathbridge.repository.KetQuaHocTapRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,18 +28,18 @@ public class BaiTapServiceImpl implements BaiTapService {
     private final BaiTapRepository baiTapRepository;
     private final BaiNopRepository baiNopRepository;
     private final BuoiHocChiTietRepository buoiHocChiTietRepository;
-    private final KetQuaHocTapRepository ketQuaHocTapRepository;
+    private final DiemSoService diemSoService;
     private final ObjectMapper objectMapper;
 
     public BaiTapServiceImpl(BaiTapRepository baiTapRepository,
                              BaiNopRepository baiNopRepository,
                              BuoiHocChiTietRepository buoiHocChiTietRepository,
-                             KetQuaHocTapRepository ketQuaHocTapRepository,
+                             DiemSoService diemSoService,
                              ObjectMapper objectMapper) {
         this.baiTapRepository = baiTapRepository;
         this.baiNopRepository = baiNopRepository;
         this.buoiHocChiTietRepository = buoiHocChiTietRepository;
-        this.ketQuaHocTapRepository = ketQuaHocTapRepository;
+        this.diemSoService = diemSoService;
         this.objectMapper = objectMapper;
     }
 
@@ -168,6 +166,7 @@ public class BaiTapServiceImpl implements BaiTapService {
     @Override
     @Transactional
     public BaiNopDTO chamDiemBaiNop(String idBn, BigDecimal diemSo, String nhanXet) {
+        DiemSoServiceImpl.kiemTraDiem(diemSo);
         BaiNop baiNop = baiNopRepository.findById(idBn)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy bài nộp"));
 
@@ -195,176 +194,11 @@ public class BaiTapServiceImpl implements BaiTapService {
 
         BaiNop saved = baiNopRepository.save(baiNop);
 
-        // Update KetQuaHocTap when score is provided
-        if (diemSo != null) {
-            try {
-                String idHs = saved.getHocSinh().getIdHs();
-
-                // Find or create KetQuaHocTap
-                List<KetQuaHocTap> existing = ketQuaHocTapRepository.findByHocSinhId(idHs);
-                KetQuaHocTap ketQua = existing.isEmpty() ? null : existing.get(0);
-
-                if (ketQua == null) {
-                    ketQua = new KetQuaHocTap();
-                    // Generate ID based on student ID: HS001 -> KQ001, HS114 -> KQ114
-                    String idKq;
-                    if (idHs != null && idHs.length() >= 2) {
-                        // Extract numeric part from student ID (e.g., "HS001" -> "001", "HS114" -> "114")
-                        String numericPart = idHs.substring(2); // Skip "HS" prefix
-                        // Ensure numeric part is at least 3 digits, pad with zeros if needed
-                        while (numericPart.length() < 3) {
-                            numericPart = "0" + numericPart;
-                        }
-                        // Create ID: KQ + numeric part (e.g., "KQ001", "KQ114")
-                        idKq = "KQ" + numericPart;
-                        // Ensure ID is exactly 10 characters (pad with zeros if needed)
-                        if (idKq.length() < 10) {
-                            while (idKq.length() < 10) {
-                                idKq += "0";
-                            }
-                        } else if (idKq.length() > 10) {
-                            idKq = idKq.substring(0, 10);
-                        }
-                    } else {
-                        // Fallback: use UUID if idHs format is unexpected
-                        String randomId = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
-                        idKq = "KQ" + randomId;
-                        if (idKq.length() > 10) {
-                            idKq = idKq.substring(0, 10);
-                        } else if (idKq.length() < 10) {
-                            while (idKq.length() < 10) {
-                                idKq += "0";
-                            }
-                        }
-                    }
-                    ketQua.setIdKq(idKq);
-                    ketQua.setIdHs(idHs);
-                    ketQua.setDiemTrungBinh(BigDecimal.ZERO);
-                    ketQua.setDiemTongKet(BigDecimal.ZERO);
-                    ketQua.setXepLoai("N");
-                }
-
-                // Get all BaiNop for this student, grouped by loaiBt
-                List<BaiNop> allBaiNop = baiNopRepository.findByHocSinhId(idHs);
-
-                // Filter and calculate average for each type
-                BigDecimal diem15Phut = tinhDiemTheoLoai(allBaiNop, "KIEM_TRA_15P");
-                BigDecimal diem45Phut = tinhDiemTheoLoai(allBaiNop, "KIEM_TRA_45P");
-                BigDecimal diemThiHK = tinhDiemTheoLoai(allBaiNop, "THI_HK");
-
-                // Calculate DiemTrungBinh = (15p + 45p + thi) / 3 (simple average)
-                BigDecimal diemTrungBinh = tinhDiemTrungBinhCong(diem15Phut, diem45Phut, diemThiHK);
-
-                // Calculate DiemTongKet = 20%*15p + 30%*45p + 50%*thi (weighted average)
-                BigDecimal diemTongKet = tinhDiemTongKet(diem15Phut, diem45Phut, diemThiHK);
-
-                // Update KetQuaHocTap
-                if (diemTrungBinh != null) {
-                    ketQua.setDiemTrungBinh(diemTrungBinh);
-                }
-                if (diemTongKet != null) {
-                    ketQua.setDiemTongKet(diemTongKet);
-                }
-
-                // Update XepLoai based on DiemTrungBinh
-                if (diemTrungBinh != null) {
-                    ketQua.setXepLoai(xepLoai(diemTrungBinh));
-                } else {
-                    ketQua.setXepLoai("N");
-                }
-
-                ketQuaHocTapRepository.save(ketQua);
-            } catch (Exception e) {
-                System.err.println("Error saving to KetQuaHocTap: " + e.getMessage());
-                e.printStackTrace();
-                // Don't fail the entire operation if KetQuaHocTap save fails
-            }
+        if (diemSo != null && saved.getBaiTap().getBuoiHocChiTiet() != null) {
+            diemSoService.capNhatKetQua(saved.getIdHs(), saved.getBaiTap().getBuoiHocChiTiet().getIdLh());
         }
 
         return convertBaiNopToDTO(saved);
-    }
-
-    /**
-     * Tính điểm trung bình cho một loại bài tập (15P, 45P, HK)
-     * Lấy tất cả bài nộp đã chấm của loại đó và tính trung bình
-     */
-    private BigDecimal tinhDiemTheoLoai(List<BaiNop> baiNops, String loaiBt) {
-        List<BaiNop> filtered = baiNops.stream()
-                .filter(bn -> bn.getBaiTap() != null &&
-                        bn.getBaiTap().getLoaiBt() != null &&
-                        bn.getBaiTap().getLoaiBt().equals(loaiBt) &&
-                        bn.getDiemSo() != null &&
-                        (bn.getTrangThai() != null &&
-                                (bn.getTrangThai().equals("DA_CHAM") || bn.getTrangThai().equals("GRADED_AUTO"))))
-                .collect(Collectors.toList());
-
-        if (filtered.isEmpty()) {
-            return null;
-        }
-
-        BigDecimal tong = filtered.stream()
-                .map(BaiNop::getDiemSo)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        return tong.divide(BigDecimal.valueOf(filtered.size()), 2, java.math.RoundingMode.HALF_UP);
-    }
-
-    /**
-     * Tính điểm trung bình cộng đơn giản: (15p + 45p + thi) / 3
-     * Chỉ tính khi có đủ cả 3 loại điểm
-     */
-    private BigDecimal tinhDiemTrungBinhCong(BigDecimal diem15Phut, BigDecimal diem45Phut, BigDecimal diemThiHK) {
-        // Chỉ tính điểm TB khi có đủ cả 3 loại điểm
-        if (diem15Phut == null || diem45Phut == null || diemThiHK == null) {
-            return null; // Chưa đủ điểm để tính
-        }
-
-        // Tính điểm trung bình cộng: (15p + 45p + thi) / 3
-        BigDecimal tong = diem15Phut.add(diem45Phut).add(diemThiHK);
-        BigDecimal diemTB = tong.divide(BigDecimal.valueOf(3), 2, java.math.RoundingMode.HALF_UP);
-
-        return diemTB;
-    }
-
-    /**
-     * Tính điểm tổng kết theo quy tắc:
-     * - 20% điểm 15 phút
-     * - 30% điểm 45 phút
-     * - 50% điểm thi học kỳ
-     *
-     * Chỉ tính khi có đủ cả 3 loại điểm để đảm bảo tổng trọng số = 100%
-     * Nếu thiếu bất kỳ điểm nào, trả về null (chưa đủ điểm để tính)
-     */
-    private BigDecimal tinhDiemTongKet(BigDecimal diem15Phut, BigDecimal diem45Phut, BigDecimal diemThiHK) {
-        // Chỉ tính điểm tổng kết khi có đủ cả 3 loại điểm
-        // Đảm bảo tổng trọng số = 20% + 30% + 50% = 100%
-        if (diem15Phut == null || diem45Phut == null || diemThiHK == null) {
-            return null; // Chưa đủ điểm để tính
-        }
-
-        // Tính điểm tổng kết có trọng số
-        BigDecimal tong = BigDecimal.ZERO;
-        tong = tong.add(diem15Phut.multiply(BigDecimal.valueOf(0.2)));  // 20%
-        tong = tong.add(diem45Phut.multiply(BigDecimal.valueOf(0.3)));  // 30%
-        tong = tong.add(diemThiHK.multiply(BigDecimal.valueOf(0.5)));   // 50%
-
-        return tong.setScale(2, java.math.RoundingMode.HALF_UP);
-    }
-
-    private String xepLoai(BigDecimal diemTB) {
-        if (diemTB == null || diemTB.compareTo(BigDecimal.ZERO) == 0) {
-            return "N";
-        }
-
-        if (diemTB.compareTo(BigDecimal.valueOf(8.0)) >= 0) {
-            return "Giỏi"; // Unicode: Giỏi (not "Gi?i")
-        } else if (diemTB.compareTo(BigDecimal.valueOf(6.5)) >= 0) {
-            return "Khá";
-        } else if (diemTB.compareTo(BigDecimal.valueOf(5.0)) >= 0) {
-            return "TB"; // Trung bình -> TB
-        } else {
-            return "Yếu";
-        }
     }
 
     private BaiTapDTO convertToDTO(BaiTap baiTap) {

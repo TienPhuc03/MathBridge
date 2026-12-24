@@ -33,5 +33,9 @@ public interface BaiNopRepository extends JpaRepository<BaiNop, String> {
     
     @Query("SELECT COUNT(bn) FROM BaiNop bn WHERE bn.baiTap.idBt = :idBt AND bn.diemSo IS NOT NULL")
     long countBaiDaChamByBaiTapId(@Param("idBt") String idBt);
+
+    List<BaiNop> findByIdHsAndBaiTap_BuoiHocChiTiet_IdLh(String idHs, String idLh);
+
+    boolean existsByIdBnAndBaiTap_BuoiHocChiTiet_LopHoc_IdNv(String idBn, String idNv);
 }
 

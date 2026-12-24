@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface YeuCauHoTroStudentRepository extends JpaRepository<YeuCauHoTro, String> {
@@ -14,6 +15,10 @@ public interface YeuCauHoTroStudentRepository extends JpaRepository<YeuCauHoTro,
     // Find support requests by student ID (assuming we need to link to student somehow)
     // Since YeuCauHoTro doesn't have direct student reference, we might need to add it
     // For now, we'll create methods that can be extended later
+
+    List<YeuCauHoTro> findByIdHsOrderByThoiDiemTaoDesc(String idHs);
+
+    Optional<YeuCauHoTro> findByIdYcAndIdHs(String idYc, String idHs);
 
     // Find by status
     List<YeuCauHoTro> findByTrangThai(String trangThai);

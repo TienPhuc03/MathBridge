@@ -1,5 +1,7 @@
 package com.mathbridge.service.PortalAdmin;
 
+import com.mathbridge.service.BaiTapService;
+import com.mathbridge.service.DiemSoServiceImpl;
 import com.mathbridge.dto.PortalAdmin.Request.HocSinhBaiTapRequest;
 import com.mathbridge.dto.PortalAdmin.Response.HocSinhBaiTapResponse;
 import com.mathbridge.dto.PortalAdmin.Response.HocSinhBaiTapResponse.*;
@@ -31,6 +33,7 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
     private final KetQuaHocTapAdminRepository ketQuaHocTapAdminRepository;
     private final DanhGiaBuoiHocAdminRepository danhGiaBuoiHocAdminRepository;
     private final DanhGiaLopHocAdminRepository danhGiaLopHocAdminRepository;
+    private final BaiTapService baiTapService;
 
     // =========================================================
     // 1. LIST + FILTER HỌC SINH
@@ -100,23 +103,11 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
     }
 
     private Set<String> filterStudentIdsByProgramAndClass(String programId, String classId) {
-        boolean hasProgram = StringUtils.hasText(programId);
-        boolean hasClass = StringUtils.hasText(classId);
-
-        if (!hasProgram && !hasClass) {
+        if (!StringUtils.hasText(programId) && !StringUtils.hasText(classId)) {
             return null;
         }
 
-        Set<String> classIds = new HashSet<>();
-        if (hasClass) {
-            classIds.add(classId);
-        }
-        if (hasProgram) {
-            List<LopHoc> classesByProgram = lopHocAdminRepository.findByIdCt(programId);
-            classesByProgram.stream()
-                    .map(LopHoc::getIdLh)
-                    .forEach(classIds::add);
-        }
+        Set<String> classIds = resolveClassIds(programId, classId);
         if (classIds.isEmpty()) {
             return Collections.emptySet();
         }
@@ -221,12 +212,15 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
         BigDecimal diemTb = null;
         String xepLoai = null;
 
-        // Kết quả học tập
-        Optional<KetQuaHocTap> optKq = ketQuaHocTapAdminRepository.findFirstByIdHs(studentId);
-        if (optKq.isPresent()) {
-            KetQuaHocTap kq = optKq.get();
-            diemTb = kq.getDiemTongKet();
-            xepLoai = kq.getXepLoai();
+        // Kết quả học tập: trung bình điểm tổng kết của các lớp đã đủ điểm
+        List<BigDecimal> tongKets = ketQuaHocTapAdminRepository.findByIdHs(studentId).stream()
+                .map(KetQuaHocTap::getDiemTongKet)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+        if (!tongKets.isEmpty()) {
+            diemTb = tongKets.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+                    .divide(BigDecimal.valueOf(tongKets.size()), 2, RoundingMode.HALF_UP);
+            xepLoai = DiemSoServiceImpl.xepLoai(diemTb);
         }
 
         // Bài tập + Bài nộp
@@ -287,6 +281,9 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
             HocSinh hs = new HocSinh();
 
             if (StringUtils.hasText(request.getIdHs())) {
+                if (hocSinhAdminRepository.existsById(request.getIdHs())) {
+                    throw new IllegalArgumentException("Mã học sinh " + request.getIdHs() + " đã tồn tại");
+                }
                 hs.setIdHs(request.getIdHs());
             }
 
@@ -650,24 +647,10 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
     }
 
     @Override
-    @Transactional
     public HocSinhBaiTapResponse gradeSubmission(String submissionId, HocSinhBaiTapRequest request) {
         try {
-            BaiNop submission = baiNopAdminRepository.findById(submissionId)
-                    .orElseThrow(() -> new NoSuchElementException("Không tìm thấy bài nộp: " + submissionId));
-
-            // Cập nhật điểm và nhận xét
-            if (request.getDiemSo() != null) {
-                submission.setDiemSo(request.getDiemSo());
-            }
-            if (StringUtils.hasText(request.getNhanXet())) {
-                submission.setNhanXet(request.getNhanXet());
-            }
-
-            // Cập nhật trạng thái thành "Đã chấm"
-            submission.setTrangThai("Đã chấm");
-
-            baiNopAdminRepository.save(submission);
+            baiTapService.chamDiemBaiNop(submissionId, request.getDiemSo(),
+                    StringUtils.hasText(request.getNhanXet()) ? request.getNhanXet() : null);
 
             return HocSinhBaiTapResponse.builder()
                     .success(true)
@@ -767,10 +750,8 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
             // --------- Kết quả & xếp loại ----------
             List<ClassResult> resultDtos = Collections.emptyList();
             if (!studentIds.isEmpty()) {
-                List<KetQuaHocTap> results = ketQuaHocTapAdminRepository.findByIdHsIn(
-                        new ArrayList<>(studentIds)
-                );
-                resultDtos = results.stream()
+                resultDtos = ketQuaHocTapAdminRepository.findByIdLh(classId).stream()
+                        .filter(kq -> studentIds.contains(kq.getIdHs()))
                         .map(kq -> {
                             HocSinh hs = studentMap.get(kq.getIdHs());
                             String fullName = hs != null
@@ -895,21 +876,17 @@ public class HocSinhBaiTapServiceImpl implements HocSinhBaiTapService {
     // 9. HELPER METHODS
     // =========================================================
 
+    /** Đã chọn lớp thì chỉ lọc theo lớp, vì lớp luôn thuộc một chương trình. */
     private Set<String> resolveClassIds(String programId, String classId) {
-        Set<String> classIds = new HashSet<>();
-
         if (StringUtils.hasText(classId)) {
-            classIds.add(classId);
+            return Set.of(classId);
         }
-
-        if (StringUtils.hasText(programId)) {
-            List<LopHoc> classesByProgram = lopHocAdminRepository.findByIdCt(programId);
-            classesByProgram.stream()
-                    .map(LopHoc::getIdLh)
-                    .forEach(classIds::add);
+        if (!StringUtils.hasText(programId)) {
+            return Collections.emptySet();
         }
-
-        return classIds;
+        return lopHocAdminRepository.findByIdCt(programId).stream()
+                .map(LopHoc::getIdLh)
+                .collect(Collectors.toSet());
     }
 
     private boolean matchKeyword(HocSinh hs, String keyword) {

@@ -53,11 +53,10 @@ public class BaiNop {
     @Column(name = "SoCauDung")
     private Integer soCauDung;
 
-    // Các trường này không có trong database, chỉ dùng trong code logic
-    @Transient
+    @Column(name = "ThoiGianBatDau")
     private LocalDateTime thoiGianBatDau;
 
-    @Transient
+    @Column(name = "ThoiGianNop")
     private LocalDateTime thoiGianNop;
     // QUAN HỆ
 
