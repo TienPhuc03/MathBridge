@@ -221,6 +221,42 @@
       "name": "Portal - Teacher",
       "item": [
         {
+          "name": "Login Teacher gv1 (Auto-save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Đăng nhập trả 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Có token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\").and.not.empty);",
+                  "const res = pm.response.json();",
+                  "const tk = res.token || res.accessToken || (res.data && res.data.token);",
+                  "if (tk) {",
+                  "    pm.collectionVariables.set(\"token\", tk);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gv1@mathbridge.local\",\n  \"password\": \"gv123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
           "name": "Get Teacher Sessions (NV001)",
           "event": [
             {
@@ -234,9 +270,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/public/giaovien/NV001/buoihoc",
+              "raw": "{{baseUrl}}/api/portal/teacher/NV001/buoihoc",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "NV001", "buoihoc"]
+              "path": ["api", "portal", "teacher", "NV001", "buoihoc"]
             }
           }
         },
@@ -254,9 +290,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/hocsinh",
+              "raw": "{{baseUrl}}/api/portal/teacher/lophoc/LH001/hocsinh",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "hocsinh"]
+              "path": ["api", "portal", "teacher", "lophoc", "LH001", "hocsinh"]
             }
           }
         },
@@ -274,9 +310,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
+              "raw": "{{baseUrl}}/api/portal/teacher/lophoc/LH001/baitap",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+              "path": ["api", "portal", "teacher", "lophoc", "LH001", "baitap"]
             }
           }
         },
@@ -294,9 +330,9 @@
           "request": {
             "method": "GET",
             "url": {
-              "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
+              "raw": "{{baseUrl}}/api/portal/teacher/baitap/BT001/bainop",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+              "path": ["api", "portal", "teacher", "baitap", "BT001", "bainop"]
             }
           }
         }

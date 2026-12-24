@@ -172,6 +172,7 @@ MathBridge/
 ├── database/
 │   ├── schema.sql               # 30 bảng (sinh từ entity JPA)
 │   ├── seed_demo.sql            # dữ liệu demo (giả)
+│   ├── update-data.sql          # sửa điểm/xếp loại cũ theo quy tắc mới, chạy tay khi cần
 │   └── init-db.ps1              # script được setup-db.bat gọi
 ├── mathbridge-backend/          # Spring Boot (cổng 8080)
 │   └── src/main/resources/      # application*.properties
@@ -220,9 +221,9 @@ Sau đó chạy lại:
 | `/api/public/auth/login` | POST | Đăng nhập bằng `email` + `password`, trả JWT. |
 | `/api/public/centers` | GET | Danh sách cơ sở. |
 | `/api/public/enroll/pending` | POST | Đăng ký học. |
-| `/api/public/giaovien/{idNv}/schedule` | GET | Lịch dạy của giáo viên. |
-| `/api/public/giaovien/buoihoc/{idBh}/details` | GET | Chi tiết buổi học. |
-| `/api/public/giaovien/lophoc/{idLh}/baitap` | GET | Bài tập của lớp. |
+| `/api/portal/teacher/{idNv}/schedule` | GET | Lịch dạy của giáo viên. |
+| `/api/portal/teacher/buoihoc/{idBh}/details` | GET | Chi tiết buổi học. |
+| `/api/portal/teacher/lophoc/{idLh}/baitap` | GET | Bài tập của lớp. |
 
 Các endpoint `/api/portal/...` yêu cầu header `Authorization: Bearer <token>`.
 
@@ -230,7 +231,7 @@ Các endpoint `/api/portal/...` yêu cầu header `Authorization: Bearer <token>
 
 ## 9. Lưu ý
 
-- Đây là **bản demo**. Mật khẩu tài khoản đang lưu dạng văn bản thường, một số endpoint chưa có xác thực. Không đưa lên môi trường thật khi chưa xử lý.
+- Đây là **bản demo**. Mật khẩu trong `seed_demo.sql` là chữ thường, backend tự mã hóa (BCrypt) ở lần đăng nhập đầu tiên. Không dùng dữ liệu mẫu này trên môi trường thật.
 - Không commit file `.env`, `application-local.properties`, và không đưa mật khẩu, khóa API vào code hay vào chat.
 - Dữ liệu trong `database/seed_demo.sql` là giả, không dùng dữ liệu thật của học viên.
 
