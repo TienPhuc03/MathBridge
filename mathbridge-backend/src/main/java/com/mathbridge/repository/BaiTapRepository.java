@@ -24,5 +24,7 @@ public interface BaiTapRepository extends JpaRepository<BaiTap, String> {
     // Alternative: Find all assignments and filter in service (if buoiHocChiTiet is null)
     @Query("SELECT bt FROM BaiTap bt")
     List<BaiTap> findAll();
+
+    boolean existsByIdBtAndBuoiHocChiTiet_LopHoc_IdNv(String idBt, String idNv);
 }
 

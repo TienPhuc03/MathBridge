@@ -32,4 +32,6 @@ public interface LopHocRepository extends JpaRepository<LopHoc, String>, JpaSpec
     //CRUD admin
     long countByChuongTrinh_IdCt(String idCt);
 
+    boolean existsByIdLhAndIdNv(String idLh, String idNv);
+
 }

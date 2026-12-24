@@ -25,5 +25,7 @@ public interface BuoiHocChiTietRepository extends JpaRepository<BuoiHocChiTiet, 
                                                       @Param("endDate") LocalDateTime endDate);
 
     Optional<BuoiHocChiTiet> findFirstByLopHoc_IdLhOrderByNgayHocAsc(String idLh);
+
+    boolean existsByIdBhAndLopHoc_IdNv(String idBh, String idNv);
 }
 

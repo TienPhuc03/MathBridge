@@ -10,6 +10,7 @@ import com.mathbridge.repository.HocSinhRepository;
 import com.mathbridge.repository.LopHocRepository;
 import com.mathbridge.repository.StudentRepo.YeuCauHoTroStudentRepository;
 import com.mathbridge.repository.StudentRepo.DangKyLHStudentRepository;
+import com.mathbridge.service.StudentContextService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -29,6 +30,9 @@ public class SupportRequestController {
 
     @Autowired
     private YeuCauHoTroStudentRepository yeuCauHoTroStudentRepository;
+
+    @Autowired
+    private StudentContextService studentContextService;
 
     @Autowired
     private HocSinhRepository hocSinhRepository;
@@ -63,27 +67,7 @@ public class SupportRequestController {
             HocSinh student = studentOpt.get();
             String studentId = student.getIdHs();
 
-            // Get all classes that student is registered in
-            List<String> classIds = dangKyLHStudentRepository.findByHocSinhId(studentId).stream()
-                .map(dk -> dk.getLopHoc() != null ? dk.getLopHoc().getIdLh() : null)
-                .filter(id -> id != null)
-                .collect(Collectors.toList());
-
-            // Get all support requests and filter:
-            // 1. Requests without class (ID_LH = NULL) - return for all students
-            // 2. Requests with class that student is registered in
-            List<YeuCauHoTro> allRequests = yeuCauHoTroStudentRepository.findAllOrderByThoiDiemTaoDesc();
-            
-            List<YeuCauHoTro> requests = allRequests.stream()
-                .filter(req -> {
-                    // If request has no class, include it
-                    if (req.getLopHoc() == null) {
-                        return true;
-                    }
-                    // If request has class, only include if student is registered in that class
-                    return classIds.contains(req.getLopHoc().getIdLh());
-                })
-                .collect(Collectors.toList());
+            List<YeuCauHoTro> requests = yeuCauHoTroStudentRepository.findByIdHsOrderByThoiDiemTaoDesc(studentId);
 
             List<SupportRequestDTO> dtos = requests.stream()
                 .map(this::convertToDTO)
@@ -103,7 +87,8 @@ public class SupportRequestController {
             @PathVariable String id,
             Authentication authentication) {
         try {
-            Optional<YeuCauHoTro> requestOpt = yeuCauHoTroStudentRepository.findById(id);
+            Optional<YeuCauHoTro> requestOpt = yeuCauHoTroStudentRepository
+                .findByIdYcAndIdHs(id, studentContextService.resolveStudentId(authentication));
 
             if (!requestOpt.isPresent()) {
                 return ResponseEntity.notFound().build();
@@ -224,45 +209,6 @@ public class SupportRequestController {
         }
     }
 
-    // Update support request (for admin responses)
-    @PutMapping("/{id}")
-    @Transactional
-    public ResponseEntity<ApiResponse<SupportRequestDTO>> updateSupportRequest(
-            @PathVariable String id,
-            @RequestBody SupportRequestDTO updateDTO,
-            Authentication authentication) {
-        try {
-            Optional<YeuCauHoTro> requestOpt = yeuCauHoTroStudentRepository.findById(id);
-
-            if (!requestOpt.isPresent()) {
-                return ResponseEntity.notFound().build();
-            }
-
-            YeuCauHoTro request = requestOpt.get();
-
-            // Update fields
-            if (updateDTO.getStatus() != null) {
-                request.setTrangThai(updateDTO.getStatus());
-            }
-            if (updateDTO.getResponse() != null) {
-                // In a real implementation, we might have a separate response field
-                // For now, we'll store response in noiDung or create a new field
-            }
-
-            if ("resolved".equals(updateDTO.getStatus()) || "closed".equals(updateDTO.getStatus())) {
-                request.setThoiDiemDong(LocalDateTime.now());
-            }
-
-            YeuCauHoTro saved = yeuCauHoTroStudentRepository.save(request);
-            SupportRequestDTO dto = convertToDTO(saved);
-
-            return ResponseEntity.ok(new ApiResponse<>(true, "Support request updated successfully", dto));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest()
-                .body(new ApiResponse<>(false, "Error updating support request: " + e.getMessage(), null));
-        }
-    }
-
     // Delete support request
     @DeleteMapping("/{id}")
     @Transactional
@@ -270,7 +216,8 @@ public class SupportRequestController {
             @PathVariable String id,
             Authentication authentication) {
         try {
-            Optional<YeuCauHoTro> requestOpt = yeuCauHoTroStudentRepository.findById(id);
+            Optional<YeuCauHoTro> requestOpt = yeuCauHoTroStudentRepository
+                .findByIdYcAndIdHs(id, studentContextService.resolveStudentId(authentication));
 
             if (!requestOpt.isPresent()) {
                 return ResponseEntity.notFound().build();
@@ -281,56 +228,6 @@ public class SupportRequestController {
         } catch (Exception e) {
             return ResponseEntity.badRequest()
                 .body(new ApiResponse<>(false, "Error deleting support request: " + e.getMessage(), null));
-        }
-    }
-
-    // Get support requests by status
-    @GetMapping("/status/{status}")
-    public ResponseEntity<ApiResponse<List<SupportRequestDTO>>> getSupportRequestsByStatus(
-            @PathVariable String status,
-            Authentication authentication) {
-        try {
-            // Extract user ID from JWT token
-            Jwt jwt = (Jwt) authentication.getPrincipal();
-            String userId = jwt.getClaimAsString("uid");
-
-            if (userId == null) {
-                return ResponseEntity.badRequest()
-                    .body(new ApiResponse<>(false, "Không thể xác định ID người dùng từ token", null));
-            }
-
-            // Get student by account ID
-            Optional<HocSinh> studentOpt = hocSinhRepository.findFirstByTaiKhoan_IdTk(userId);
-            if (!studentOpt.isPresent()) {
-                return ResponseEntity.badRequest()
-                    .body(new ApiResponse<>(false, "Không tìm thấy học sinh", null));
-            }
-
-            HocSinh student = studentOpt.get();
-            String studentId = student.getIdHs();
-
-            // Get all classes that student is registered in
-            List<String> classIds = dangKyLHStudentRepository.findByHocSinhId(studentId).stream()
-                .map(dk -> dk.getLopHoc() != null ? dk.getLopHoc().getIdLh() : null)
-                .filter(id -> id != null)
-                .collect(Collectors.toList());
-
-            // Get support requests by status for these classes
-            List<YeuCauHoTro> allRequests = yeuCauHoTroStudentRepository.findByTrangThaiOrderByThoiDiemTaoDesc(status);
-            
-            List<YeuCauHoTro> requests = allRequests.stream()
-                .filter(req -> req.getLopHoc() != null && classIds.contains(req.getLopHoc().getIdLh()))
-                .collect(Collectors.toList());
-
-            List<SupportRequestDTO> dtos = requests.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-
-            return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách yêu cầu hỗ trợ thành công", dtos));
-        } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.badRequest()
-                .body(new ApiResponse<>(false, "Lỗi khi lấy danh sách yêu cầu hỗ trợ: " + e.getMessage(), null));
         }
     }
 

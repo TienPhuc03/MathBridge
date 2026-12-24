@@ -58,20 +58,6 @@ public class ApplicationService {
         return repo.save(u);
     }
 
-    public UngVien updateApplicationStatus(String idUv, String newStatus) {
-        return repo.findById(idUv)
-                .map(ungVien -> {
-                    ungVien.setTrangThaiHoSo(newStatus);
-                    return repo.save(ungVien);
-                })
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy ứng viên với ID: " + idUv));
-    }
-
-    public UngVien getApplicationById(String idUv) {
-        return repo.findById(idUv)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy ứng viên với ID: " + idUv));
-    }
-
     private String generateId() {
         // simple unique id: mili-giây của thời gian epoch (8 chữ số cuối)
         String tail = String.valueOf(System.currentTimeMillis());
