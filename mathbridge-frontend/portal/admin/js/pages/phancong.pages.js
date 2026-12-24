@@ -137,13 +137,13 @@ function renderAdvisorList() {
           class="pc-advisor-item ${
             String(nv.idNv) === String(selectedAdvisorId) ? "active" : ""
           }"
-          data-id-nv="${nv.idNv}"
+          data-id-nv="${escapeHtml(nv.idNv)}"
         >
           <div class="pc-advisor-main">
             <div>
-              <div class="pc-advisor-name">${fullName}</div>
+              <div class="pc-advisor-name">${escapeHtml(fullName)}</div>
               <div class="pc-advisor-meta">
-                ${nv.email || ""}${nv.sdt ? " • " + nv.sdt : ""}
+                ${escapeHtml(nv.email) || ""}${nv.sdt ? " • " + escapeHtml(nv.sdt) : ""}
               </div>
             </div>
             <div class="pc-advisor-status">
@@ -151,13 +151,13 @@ function renderAdvisorList() {
             </div>
           </div>
           <div class="pc-advisor-tags">
-            <span class="pc-tag role">${chucVu}</span>
+            <span class="pc-tag role">${escapeHtml(chucVu)}</span>
             ${
               chuyenMon
-                ? `<span class="pc-tag specialty">${chuyenMon}</span>`
+                ? `<span class="pc-tag specialty">${escapeHtml(chuyenMon)}</span>`
                 : ""
             }
-            ${kinhNghiem ? `<span class="pc-tag">${kinhNghiem}</span>` : ""}
+            ${kinhNghiem ? `<span class="pc-tag">${escapeHtml(kinhNghiem)}</span>` : ""}
           </div>
         </div>
       `;
@@ -179,7 +179,7 @@ function updateAdvisorFiltersOptions() {
     Array.from(unique)
       .map(
         (cv) =>
-          `<option value="${cv.replace(/"/g, "&quot;")}">${cv}</option>`
+          `<option value="${escapeHtml(cv)}">${escapeHtml(cv)}</option>`
       )
       .join("");
 
@@ -219,7 +219,7 @@ function renderAdvisorSummary() {
 
   assignModalSummaryEl &&
     (assignModalSummaryEl.innerHTML = `
-      <div><strong>Cố vấn:</strong> ${fullName} (${nv.email || ""})</div>
+      <div><strong>Cố vấn:</strong> ${escapeHtml(fullName)} (${escapeHtml(nv.email) || ""})</div>
     `);
 
   if (!panelEl) return;
@@ -228,22 +228,22 @@ function renderAdvisorSummary() {
 
   summaryEl.innerHTML = `
     <div class="pc-advisor-summary-main">
-      <div class="pc-advisor-avatar">${initials}</div>
+      <div class="pc-advisor-avatar">${escapeHtml(initials)}</div>
       <div class="pc-advisor-summary-text">
-        <div class="pc-advisor-summary-name">${fullName}</div>
+        <div class="pc-advisor-summary-name">${escapeHtml(fullName)}</div>
         <div class="pc-advisor-summary-meta">
-          ${nv.email || ""}${nv.sdt ? " • " + nv.sdt : ""}
+          ${escapeHtml(nv.email) || ""}${nv.sdt ? " • " + escapeHtml(nv.sdt) : ""}
         </div>
         <div class="pc-advisor-summary-tags">
           <span class="pc-chip primary">
             <i class="ri-briefcase-3-line"></i>
-            ${chucVu}
+            ${escapeHtml(chucVu)}
           </span>
           ${
             campus
               ? `<span class="pc-chip">
                   <i class="ri-building-4-line"></i>
-                  ${campus}
+                  ${escapeHtml(campus)}
                 </span>`
               : ""
           }
@@ -282,14 +282,14 @@ function renderAvailableStudents() {
       return `
         <div
           class="pc-list-item"
-          data-id-hs="${hs.idHs}"
+          data-id-hs="${escapeHtml(hs.idHs)}"
           data-action-target="student-item"
         >
           <div class="pc-list-main">
-            <div class="pc-list-name">${fullName}</div>
+            <div class="pc-list-name">${escapeHtml(fullName)}</div>
             <div class="pc-list-sub">
-              ID: ${hs.idHs}${
-        hs.ngaySinh ? " • Ngày sinh: " + hs.ngaySinh : ""
+              ID: ${escapeHtml(hs.idHs)}${
+        hs.ngaySinh ? " • Ngày sinh: " + escapeHtml(hs.ngaySinh) : ""
       }
             </div>
           </div>
@@ -297,11 +297,11 @@ function renderAvailableStudents() {
           <div class="pc-list-meta">
             <span>
               <i class="ri-mail-line"></i>
-              ${hs.email || "Chưa cập nhật"}
+              ${escapeHtml(hs.email) || "Chưa cập nhật"}
             </span>
             <span>
               <i class="ri-phone-line"></i>
-              ${hs.sdt || "Chưa cập nhật"}
+              ${escapeHtml(hs.sdt) || "Chưa cập nhật"}
             </span>
           </div>
 
@@ -314,7 +314,7 @@ function renderAvailableStudents() {
               type="button"
               class="btn primary"
               data-action="assign-student"
-              data-id-hs="${hs.idHs}"
+              data-id-hs="${escapeHtml(hs.idHs)}"
             >
               <i class="ri-user-add-line"></i>
               <span>Gán cố vấn</span>
@@ -367,31 +367,31 @@ function renderAssignments() {
       return `
         <div
           class="pc-list-item"
-          data-id-nv="${as.idNv}"
-          data-id-hs="${as.idHs}"
-          data-ngaybatdau="${as.ngayBatDau}"
+          data-id-nv="${escapeHtml(as.idNv)}"
+          data-id-hs="${escapeHtml(as.idHs)}"
+          data-ngaybatdau="${escapeHtml(as.ngayBatDau)}"
           data-action-target="assignment-item"
         >
           <div class="pc-list-main">
-            <div class="pc-list-name">${fullName}</div>
-            <div class="pc-list-sub">ID HS: ${as.idHs}</div>
+            <div class="pc-list-name">${escapeHtml(fullName)}</div>
+            <div class="pc-list-sub">ID HS: ${escapeHtml(as.idHs)}</div>
           </div>
 
           <div class="pc-list-meta">
             <span>
               <i class="ri-calendar-line"></i>
-              Bắt đầu: ${ngayBd}
+              Bắt đầu: ${escapeHtml(ngayBd)}
             </span>
             <span>
               <i class="ri-calendar-check-line"></i>
-              Kết thúc: ${ngayKt}
+              Kết thúc: ${escapeHtml(ngayKt)}
             </span>
           </div>
 
           <div class="pc-list-status">
-            <span class="pc-chip ${statusClass}">
+            <span class="pc-chip ${escapeHtml(statusClass)}">
               <i class="ri-information-line"></i>
-              ${status}
+              ${escapeHtml(status)}
             </span>
           </div>
 
@@ -400,9 +400,9 @@ function renderAssignments() {
               type="button"
               class="btn ghost"
               data-action="edit-assignment"
-              data-id-nv="${as.idNv}"
-              data-id-hs="${as.idHs}"
-              data-ngaybatdau="${as.ngayBatDau}"
+              data-id-nv="${escapeHtml(as.idNv)}"
+              data-id-hs="${escapeHtml(as.idHs)}"
+              data-ngaybatdau="${escapeHtml(as.ngayBatDau)}"
             >
               <i class="ri-edit-line"></i>
             </button>
@@ -410,9 +410,9 @@ function renderAssignments() {
               type="button"
               class="btn ghost"
               data-action="end-assignment"
-              data-id-nv="${as.idNv}"
-              data-id-hs="${as.idHs}"
-              data-ngaybatdau="${as.ngayBatDau}"
+              data-id-nv="${escapeHtml(as.idNv)}"
+              data-id-hs="${escapeHtml(as.idHs)}"
+              data-ngaybatdau="${escapeHtml(as.ngayBatDau)}"
             >
               <i class="ri-flag-2-line"></i>
               <span>Kết thúc</span>
@@ -548,11 +548,11 @@ function openAssignModal({ student, assignment }) {
   const advisorName = selectedAdvisor ? formatFullName(selectedAdvisor) : "";
 
   assignModalSummaryEl.innerHTML = `
-    <div><strong>Cố vấn:</strong> ${advisorName} (ID_NV: ${
-    selectedAdvisor?.idNv || ""
+    <div><strong>Cố vấn:</strong> ${escapeHtml(advisorName)} (ID_NV: ${
+    escapeHtml(selectedAdvisor?.idNv) || ""
   })</div>
-    <div><strong>Học sinh:</strong> ${studentName} (ID_HS: ${
-    student?.idHs || assignment?.idHs || ""
+    <div><strong>Học sinh:</strong> ${escapeHtml(studentName)} (ID_HS: ${
+    escapeHtml(student?.idHs) || escapeHtml(assignment?.idHs) || ""
   })</div>
   `;
 

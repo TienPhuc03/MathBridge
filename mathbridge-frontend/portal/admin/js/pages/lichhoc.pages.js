@@ -585,7 +585,7 @@ function renderClassScheduleTable(items) {
         type="button"
         class="lh-action-btn lh-session-edit-btn"
         title="Chỉnh sửa buổi học"
-        data-id-bh="${item.idBh || ""}"
+        data-id-bh="${escapeHtml(item.idBh) || ""}"
       >
         <i class="ri-edit-2-line"></i>
       </button>

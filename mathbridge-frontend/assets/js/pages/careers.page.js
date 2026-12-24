@@ -30,8 +30,8 @@ async function renderJobList(activeSlug) {
       const active = j.slug === activeSlug ? " active" : "";
       return `
       <a class="job-item${active}" href="${href}">
-        <div class="title">${j.title}</div>
-        <p class="meta">${j.location} • ${j.type}</p>
+        <div class="title">${escapeHtml(j.title)}</div>
+        <p class="meta">${escapeHtml(j.location)} • ${escapeHtml(j.type)}</p>
       </a>
     `;
     })
@@ -70,37 +70,37 @@ function renderJobDetails(job) {
     // Add salary information
     if (job.salary) {
       detailsHtml += `<div class="detail-item">
-        <strong>Mức lương:</strong> ${job.salary}
+        <strong>Mức lương:</strong> ${escapeHtml(job.salary)}
       </div>`;
     }
     
     if (job.capBac) {
       detailsHtml += `<div class="detail-item">
-        <strong>Trình độ:</strong> ${job.capBac} Level
+        <strong>Trình độ:</strong> ${escapeHtml(job.capBac)} Level
       </div>`;
     }
     
     if (job.kinhNghiem) {
       detailsHtml += `<div class="detail-item">
-        <strong>Kinh nghiệm:</strong> ${job.kinhNghiem} năm
+        <strong>Kinh nghiệm:</strong> ${escapeHtml(job.kinhNghiem)} năm
       </div>`;
     }
     
     if (job.soLuongTuyen) {
       detailsHtml += `<div class="detail-item">
-        <strong>Số lượng tuyển:</strong> ${job.soLuongTuyen} người
+        <strong>Số lượng tuyển:</strong> ${escapeHtml(job.soLuongTuyen)} người
       </div>`;
     }
     
     if (job.hanNop) {
       detailsHtml += `<div class="detail-item">
-        <strong>Hạn nộp hồ sơ:</strong> ${job.hanNop}
+        <strong>Hạn nộp hồ sơ:</strong> ${escapeHtml(job.hanNop)}
       </div>`;
     }
     
     if (job.trangThai) {
       detailsHtml += `<div class="detail-item">
-        <strong>Trạng thái:</strong> <span class="status-badge">${job.trangThai}</span>
+        <strong>Trạng thái:</strong> <span class="status-badge">${escapeHtml(job.trangThai)}</span>
       </div>`;
     }
     
@@ -112,10 +112,10 @@ function renderJobDetails(job) {
     .split("\n")
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p>${p}</p>`)
+    .map((p) => `<p>${escapeHtml(p)}</p>`)
     .join("");
   reqsEl.innerHTML = (job.requirements || [])
-    .map((r) => `<li>${r}</li>`)
+    .map((r) => `<li>${escapeHtml(r)}</li>`)
     .join("");
   if (positionInput) positionInput.value = job.title;
 }
@@ -360,8 +360,8 @@ function setupModernUpload() {
           ${fileIcon}
         </svg>
         <div class="file-info">
-          <div class="file-name">${file.name}</div>
-          <div class="file-size">${fileSize}</div>
+          <div class="file-name">${escapeHtml(file.name)}</div>
+          <div class="file-size">${escapeHtml(fileSize)}</div>
         </div>
         <button type="button" class="file-remove" onclick="removeFile()">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

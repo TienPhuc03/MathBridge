@@ -1,5 +1,6 @@
 
 // Student Dashboard JavaScript
+import '../../../assets/js/utils/escape-html.js';
 import { CONFIG } from '../../assets/js/config.js';
 
 class StudentDashboard {
@@ -544,7 +545,7 @@ class StudentDashboard {
             if (element) {
                 const indicatorElement = document.createElement('div');
                 indicatorElement.className = 'content-indicator';
-                indicatorElement.innerHTML = `<i class="fas fa-info-circle"></i> ${indicator.text}`;
+                indicatorElement.innerHTML = `<i class="fas fa-info-circle"></i> ${escapeHtml(indicator.text)}`;
                 indicatorElement.style.cssText = `
                     background: rgba(59, 130, 246, 0.1);
                     border: 1px solid rgba(59, 130, 246, 0.2);
@@ -755,7 +756,7 @@ class StudentDashboard {
             return `
             <div class="class-card">
                 <div class="class-header">
-                    <h3>${classItem.className || 'Lớp học'}</h3>
+                    <h3>${escapeHtml(classItem.className) || 'Lớp học'}</h3>
                     <div class="class-actions">
                         <button class="btn-icon" title="Xem chi tiết" onclick="dashboard.viewClassDetails('${classItem.classId}')">
                             <i class="fas fa-eye"></i>
@@ -768,22 +769,22 @@ class StudentDashboard {
                 <div class="class-body">
                     <div class="class-stats">
                         <div class="stat">
-                            <span class="stat-value">${studentCount}</span>
+                            <span class="stat-value">${escapeHtml(studentCount)}</span>
                             <span class="stat-label">HỌC SINH</span>
                         </div>
                         <div class="stat">
-                            <span class="stat-value">${averageGrade}</span>
+                            <span class="stat-value">${escapeHtml(averageGrade)}</span>
                             <span class="stat-label">ĐIỂM TB</span>
                         </div>
                         <div class="stat">
-                            <span class="stat-value">${attendancePercentage}%</span>
+                            <span class="stat-value">${escapeHtml(attendancePercentage)}%</span>
                             <span class="stat-label">THAM GIA</span>
                         </div>
                     </div>
                     <div class="class-schedule">
-                        <p><i class="fas fa-clock"></i> ${schedule}</p>
-                        <p><i class="fas fa-map-marker-alt"></i> ${room}</p>
-                        <p><i class="fas fa-user-tie"></i> ${teacherName}</p>
+                        <p><i class="fas fa-clock"></i> ${escapeHtml(schedule)}</p>
+                        <p><i class="fas fa-map-marker-alt"></i> ${escapeHtml(room)}</p>
+                        <p><i class="fas fa-user-tie"></i> ${escapeHtml(teacherName)}</p>
                     </div>
                     <div class="class-actions-full">
                         <button class="btn btn-sm btn-primary" onclick="dashboard.viewClassDetails('${classItem.classId}')">
@@ -806,24 +807,24 @@ class StudentDashboard {
             const duration = assignment.durationMinutes ? `${assignment.durationMinutes} phút` : 'Không giới hạn';
 
             return `
-                <div class="assignment-card ${statusClass}">
+                <div class="assignment-card ${escapeHtml(statusClass)}">
                     <div class="assignment-header">
-                        <h3>${assignment.title}</h3>
+                        <h3>${escapeHtml(assignment.title)}</h3>
                         <div class="assignment-meta">
-                            <span class="assignment-class">${assignment.className || ''}</span>
+                            <span class="assignment-class">${escapeHtml(assignment.className) || ''}</span>
                             <span class="assignment-due">Hạn nộp: ${this.formatDate(assignment.dueDate)}</span>
                         </div>
                     </div>
                     <div class="assignment-body">
                         <div class="assignment-description">
-                            <p>${assignment.description || ''}</p>
+                            <p>${escapeHtml(assignment.description) || ''}</p>
                         </div>
                         <div class="assignment-progress">
                             <div class="progress-info">
-                                <span>Trạng thái: ${statusText}</span>
-                                ${assignment.grade ? `<span>Điểm: ${assignment.grade}/10</span>` : '<span>Điểm: Chưa có</span>'}
-                                <span>Thời lượng: ${duration}</span>
-                                ${assignment.allowRetry ? `<span>Cho phép làm lại${assignment.attemptCount ? ` - Đã làm ${assignment.attemptCount} lần` : ''}</span>` : ''}
+                                <span>Trạng thái: ${escapeHtml(statusText)}</span>
+                                ${assignment.grade ? `<span>Điểm: ${escapeHtml(assignment.grade)}/10</span>` : '<span>Điểm: Chưa có</span>'}
+                                <span>Thời lượng: ${escapeHtml(duration)}</span>
+                                ${assignment.allowRetry ? `<span>Cho phép làm lại${assignment.attemptCount ? ` - Đã làm ${escapeHtml(assignment.attemptCount)} lần` : ''}</span>` : ''}
                             </div>
                         </div>
                     </div>
@@ -890,24 +891,24 @@ class StudentDashboard {
         const questionsHtml = questions.map((question, index) => {
             const stored = this.assignmentAnswers[question.questionId] || {};
             return `
-                <div class="assignment-question-card" data-question-id="${question.questionId}" data-question-type="${question.type || 'ESSAY'}">
+                <div class="assignment-question-card" data-question-id="${escapeHtml(question.questionId)}" data-question-type="${escapeHtml(question.type) || 'ESSAY'}">
                     <div class="question-header">
                         <span>Câu ${index + 1}</span>
-                        ${question.points ? `<span class="question-points">${question.points} điểm</span>` : ''}
+                        ${question.points ? `<span class="question-points">${escapeHtml(question.points)} điểm</span>` : ''}
                     </div>
-                    <p class="question-content">${question.content || ''}</p>
+                    <p class="question-content">${escapeHtml(question.content) || ''}</p>
                     ${this.renderQuestionInput(question, stored)}
                 </div>
             `;
         }).join('');
 
         const warning = detail.warningMessage || 'Thời gian bắt đầu tính khi bạn vào bài. Hết giờ hệ thống sẽ tự động nộp.';
-        const warningHtml = warning.replace(/\n/g, '<br>');
+        const warningHtml = escapeHtml(warning).replace(/\n/g, '<br>');
 
         const content = `
             <div class="assignment-live-header">
                 <div>
-                    <p class="assignment-class">${detail.className || ''}</p>
+                    <p class="assignment-class">${escapeHtml(detail.className) || ''}</p>
                     <p class="assignment-warning">${warningHtml}</p>
                 </div>
                 <div class="assignment-countdown-container">
@@ -944,9 +945,9 @@ class StudentDashboard {
                         const optionId = `q_${question.questionId}_${idx}`;
                         const checked = storedAnswer.answer === option ? 'checked' : '';
                         return `
-                            <label class="assignment-option" for="${optionId}">
-                                <input type="radio" name="q_${question.questionId}" id="${optionId}" value="${option}" ${checked}>
-                                <span>${option}</span>
+                            <label class="assignment-option" for="${escapeHtml(optionId)}">
+                                <input type="radio" name="q_${escapeHtml(question.questionId)}" id="${escapeHtml(optionId)}" value="${escapeHtml(option)}" ${checked}>
+                                <span>${escapeHtml(option)}</span>
                             </label>
                         `;
                     }).join('')}
@@ -955,8 +956,8 @@ class StudentDashboard {
         }
 
         return `
-            <textarea class="assignment-answer-textarea" rows="4" data-question-text="${question.questionId}"
-                placeholder="Nhập câu trả lời...">${storedAnswer.answerText || ''}</textarea>
+            <textarea class="assignment-answer-textarea" rows="4" data-question-text="${escapeHtml(question.questionId)}"
+                placeholder="Nhập câu trả lời...">${escapeHtml(storedAnswer.answerText) || ''}</textarea>
         `;
     }
 
@@ -1208,17 +1209,17 @@ class StudentDashboard {
     }
 
     renderAssignmentPreview(assignment) {
-        const statusBadge = `<span class="status-badge ${assignment.status}">${this.getAssignmentStatusText(assignment.status)}</span>`;
+        const statusBadge = `<span class="status-badge ${escapeHtml(assignment.status)}">${escapeHtml(this.getAssignmentStatusText(assignment.status))}</span>`;
         const content = `
             <div class="assignment-detail-modal">
-                <h3>${assignment.title}</h3>
+                <h3>${escapeHtml(assignment.title)}</h3>
                 <div class="assignment-detail-content">
                     <div class="detail-section">
                         <h4>Thông tin bài tập</h4>
                         <div class="detail-grid">
                             <div class="detail-item">
                                 <label>Lớp:</label>
-                                <span>${assignment.className || '-'}</span>
+                                <span>${escapeHtml(assignment.className) || '-'}</span>
                             </div>
                             <div class="detail-item">
                                 <label>Hạn nộp:</label>
@@ -1230,25 +1231,25 @@ class StudentDashboard {
                             </div>
                             <div class="detail-item">
                                 <label>Thời lượng:</label>
-                                <span>${assignment.durationMinutes ? `${assignment.durationMinutes} phút` : 'Không giới hạn'}</span>
+                                <span>${assignment.durationMinutes ? `${escapeHtml(assignment.durationMinutes)} phút` : 'Không giới hạn'}</span>
                             </div>
                         </div>
                     </div>
                     <div class="detail-section">
                         <h4>Mô tả</h4>
-                        <p>${assignment.description || 'Không có mô tả.'}</p>
+                        <p>${escapeHtml(assignment.description) || 'Không có mô tả.'}</p>
                     </div>
                     ${assignment.warningMessage ? `
                         <div class="detail-section">
                             <h4>Cảnh báo</h4>
-                            <p>${assignment.warningMessage.replace(/\n/g, '<br>')}</p>
+                            <p>${escapeHtml(assignment.warningMessage).replace(/\n/g, '<br>')}</p>
                         </div>
                     ` : ''}
                     ${assignment.grade ? `
                         <div class="detail-section">
                             <h4>Điểm số</h4>
-                            <p><strong>${assignment.grade}/10</strong></p>
-                            ${assignment.feedback ? `<p><strong>Nhận xét:</strong> ${assignment.feedback}</p>` : ''}
+                            <p><strong>${escapeHtml(assignment.grade)}/10</strong></p>
+                            ${assignment.feedback ? `<p><strong>Nhận xét:</strong> ${escapeHtml(assignment.feedback)}</p>` : ''}
                         </div>
                     ` : ''}
                 </div>
@@ -1376,14 +1377,14 @@ class StudentDashboard {
                     : '';
                 
                 return `
-                    <tr class="grade-session-row" data-session-id="${session.sessionId}" data-class-id="${session.classId || ''}">
+                    <tr class="grade-session-row" data-session-id="${escapeHtml(session.sessionId)}" data-class-id="${escapeHtml(session.classId) || ''}">
                         <td style="text-align: center;">${expandIcon}</td>
-                        <td>Buổi ${session.sessionNumber || 'N/A'}</td>
+                        <td>Buổi ${escapeHtml(session.sessionNumber) || 'N/A'}</td>
                         <td>${this.formatDate(session.sessionDate)}</td>
                         <td>${this.escapeHtml(session.className || 'N/A')}</td>
-                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.averageAssignmentGrade)}">${assignmentGrade}</span></td>
-                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.teacherGrade)}">${teacherGrade}</span></td>
-                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.finalGrade)}">${finalGrade}</span></td>
+                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.averageAssignmentGrade)}">${escapeHtml(assignmentGrade)}</span></td>
+                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.teacherGrade)}">${escapeHtml(teacherGrade)}</span></td>
+                        <td><span class="grade-badge ${this.getGradeBadgeClass(session.finalGrade)}">${escapeHtml(finalGrade)}</span></td>
                         <td>
                             <button class="btn btn-sm btn-info" onclick="dashboard.viewSessionGradeDetails('${session.sessionId}')">
                                 <i class="fas fa-eye"></i>
@@ -1391,10 +1392,10 @@ class StudentDashboard {
                         </td>
                     </tr>
                     ${assignmentCount > 0 ? `
-                    <tr class="grade-details-row" id="gradeDetails_${session.sessionId}" style="display: none;">
+                    <tr class="grade-details-row" id="gradeDetails_${escapeHtml(session.sessionId)}" style="display: none;">
                         <td colspan="8">
                             <div class="grade-assignments-details">
-                                <h4>Chi tiết bài tập (${assignmentCount} bài):</h4>
+                                <h4>Chi tiết bài tập (${escapeHtml(assignmentCount)} bài):</h4>
                                 <table class="grade-assignments-table">
                                     <thead>
                                         <tr>
@@ -1488,16 +1489,16 @@ class StudentDashboard {
                 </div>
                 <div class="message-content">
                     <div class="message-header">
-                        <h4>${message.sender}</h4>
+                        <h4>${escapeHtml(message.sender)}</h4>
                         <span class="message-time">${this.formatDate(message.sentAt)}</span>
                     </div>
-                    <div class="message-subject">${message.subject}</div>
-                    <div class="message-preview">${message.preview}</div>
+                    <div class="message-subject">${escapeHtml(message.subject)}</div>
+                    <div class="message-preview">${escapeHtml(message.preview)}</div>
                     <div class="message-actions">
                         <button class="btn btn-sm btn-primary" onclick="dashboard.viewMessage('${message.id}')">
                             <i class="fas fa-eye"></i> Xem
                         </button>
-                        ${message.unread ? `<button class="btn btn-sm btn-secondary" onclick="dashboard.markAsRead('${message.id}')">
+                        ${message.unread ? `<button class="btn btn-sm btn-secondary" onclick="dashboard.markAsRead('${escapeHtml(message.id)}')">
                             <i class="fas fa-check"></i> Đánh dấu đã đọc
                         </button>` : ''}
                     </div>
@@ -1822,7 +1823,7 @@ class StudentDashboard {
         const modalContent = `
             <div class="class-detail-modal">
                 <div class="class-detail-header">
-                    <h3>${classData.className}</h3>
+                    <h3>${escapeHtml(classData.className)}</h3>
                     <div class="class-status-badge ${classData.status === 'active' ? 'active' : 'completed'}">
                         ${classData.status === 'active' ? 'Đang học' : 'Đã hoàn thành'}
                     </div>
@@ -1834,19 +1835,19 @@ class StudentDashboard {
                         <div class="detail-grid">
                             <div class="detail-item">
                                 <label>Giáo viên:</label>
-                                <span>${classData.teacherName}</span>
+                                <span>${escapeHtml(classData.teacherName)}</span>
                             </div>
                             <div class="detail-item">
                                 <label>Sĩ số:</label>
-                                <span>${classData.studentCount} học sinh</span>
+                                <span>${escapeHtml(classData.studentCount)} học sinh</span>
                             </div>
                             <div class="detail-item">
                                 <label>Lịch học:</label>
-                                <span>${classData.schedule}</span>
+                                <span>${escapeHtml(classData.schedule)}</span>
                             </div>
                             <div class="detail-item">
                                 <label>Phòng:</label>
-                                <span>${classData.room}</span>
+                                <span>${escapeHtml(classData.room)}</span>
                             </div>
                         </div>
                     </div>
@@ -1859,7 +1860,7 @@ class StudentDashboard {
                                 <span class="stat-label">Điểm TB</span>
                             </div>
                             <div class="stat-mini">
-                                <span class="stat-value">${classData.attendancePercentage}%</span>
+                                <span class="stat-value">${escapeHtml(classData.attendancePercentage)}%</span>
                                 <span class="stat-label">Tham gia</span>
                             </div>
                         </div>
@@ -1912,7 +1913,7 @@ class StudentDashboard {
                 <div class="grade-detail-header">
                     <h3>Chi tiết điểm số</h3>
                     <div class="grade-display-large ${this.getGradeBadgeClass(grade.score)}">
-                        ${grade.score}/10
+                        ${escapeHtml(grade.score)}/10
                     </div>
                 </div>
 
@@ -1920,19 +1921,19 @@ class StudentDashboard {
                     <div class="detail-grid">
                         <div class="detail-item">
                             <label>Môn học:</label>
-                            <span>${grade.subject}</span>
+                            <span>${escapeHtml(grade.subject)}</span>
                         </div>
                         <div class="detail-item">
                             <label>Lớp:</label>
-                            <span>${grade.className}</span>
+                            <span>${escapeHtml(grade.className)}</span>
                         </div>
                         <div class="detail-item">
                             <label>Loại điểm:</label>
-                            <span>${grade.gradeType}</span>
+                            <span>${escapeHtml(grade.gradeType)}</span>
                         </div>
                         <div class="detail-item">
                             <label>Giáo viên:</label>
-                            <span>${grade.teacherName}</span>
+                            <span>${escapeHtml(grade.teacherName)}</span>
                         </div>
                         <div class="detail-item">
                             <label>Ngày chấm:</label>
@@ -1943,7 +1944,7 @@ class StudentDashboard {
                     ${grade.feedback ? `
                         <div class="grade-feedback">
                             <h4>Nhận xét chi tiết:</h4>
-                            <p>${grade.feedback}</p>
+                            <p>${escapeHtml(grade.feedback)}</p>
                         </div>
                     ` : ''}
 
@@ -2031,7 +2032,7 @@ class StudentDashboard {
             <div class="modal-overlay" onclick="dashboard.closeModal()"></div>
             <div class="modal-content">
                 <div class="modal-header">
-                    <h3>${title}</h3>
+                    <h3>${escapeHtml(title)}</h3>
                     <button class="modal-close" onclick="dashboard.closeModal()" aria-label="Đóng">
                         <i class="fas fa-times"></i>
                     </button>
@@ -2101,7 +2102,7 @@ class StudentDashboard {
             <div class="notification-content">
                 <i class="fas ${this.getNotificationIcon(type)}"></i>
                 <div>
-                    <div>${message}</div>
+                    <div>${escapeHtml(message)}</div>
                 </div>
             </div>
             <button class="notification-close" onclick="this.parentElement.remove()">
@@ -2988,7 +2989,7 @@ class StudentDashboard {
         if (profileIdElement) profileIdElement.textContent = studentId || '';
         if (profilePhoneElement) profilePhoneElement.textContent = phone || '';
         if (profileAddressElement) profileAddressElement.textContent = address || '';
-        if (profileGenderElement) profileGenderElement.textContent = gender !== null ? (gender ? 'Nữ' : 'Nam') : '';
+        if (profileGenderElement) profileGenderElement.textContent = gender !== null ? (gender ? 'Nam' : 'Nữ') : '';
 
         // Update sidebar user name
         this.updateSidebarUserName();
@@ -3022,7 +3023,7 @@ class StudentDashboard {
                             <i class="fas fa-user"></i>
                         </div>
                         <div class="sender-details">
-                            <h4>${message.sender}</h4>
+                            <h4>${escapeHtml(message.sender)}</h4>
                             <span class="message-date">${this.formatDate(message.sentAt)}</span>
                         </div>
                     </div>
@@ -3038,11 +3039,11 @@ class StudentDashboard {
 
                 <div class="message-detail-content">
                     <div class="message-subject">
-                        <h3>${message.subject}</h3>
+                        <h3>${escapeHtml(message.subject)}</h3>
                     </div>
                     <div class="message-body">
-                        <p>${message.preview}</p>
-                        ${message.fullContent ? `<div class="message-full-content">${message.fullContent}</div>` : ''}
+                        <p>${escapeHtml(message.preview)}</p>
+                        ${message.fullContent ? `<div class="message-full-content">${escapeHtml(message.fullContent)}</div>` : ''}
                     </div>
                 </div>
 
@@ -3066,18 +3067,18 @@ class StudentDashboard {
             <div class="message-reply-modal">
                 <div class="original-message">
                     <div class="original-header">
-                        <strong>${originalMessage.sender}</strong> - ${this.formatDate(originalMessage.sentAt)}
+                        <strong>${escapeHtml(originalMessage.sender)}</strong> - ${this.formatDate(originalMessage.sentAt)}
                     </div>
                     <div class="original-content">
-                        <p><strong>${originalMessage.subject}</strong></p>
-                        <p>${originalMessage.preview}</p>
+                        <p><strong>${escapeHtml(originalMessage.subject)}</strong></p>
+                        <p>${escapeHtml(originalMessage.preview)}</p>
                     </div>
                 </div>
 
                 <form class="reply-form" onsubmit="dashboard.sendReply(event, '${messageId}')">
                     <div class="form-group">
                         <label for="replySubject">Tiêu đề:</label>
-                        <input type="text" id="replySubject" class="form-input" value="Re: ${originalMessage.subject}" required>
+                        <input type="text" id="replySubject" class="form-input" value="Re: ${escapeHtml(originalMessage.subject)}" required>
                     </div>
                     <div class="form-group">
                         <label for="replyContent">Nội dung trả lời:</label>
@@ -3290,35 +3291,35 @@ class StudentDashboard {
                         </label>
                         <input type="file" id="avatarInput" accept="image/*" style="display: none;">
                     </div>
-                    <h4>${this.studentData.fullName}</h4>
-                    <p>Học sinh • ID: ${this.studentData.studentId}</p>
+                    <h4>${escapeHtml(this.studentData.fullName)}</h4>
+                    <p>Học sinh • ID: ${escapeHtml(this.studentData.studentId)}</p>
                 </div>
 
                 <form class="profile-form">
                     <div class="profile-fields">
                         <div class="form-field">
                             <label for="profileFirstName">Họ</label>
-                            <input type="text" id="profileFirstName" value="${this.getNamePart('first')}" required>
+                            <input type="text" id="profileFirstName" value="${escapeHtml(this.getNamePart('first'))}" required>
                         </div>
                         <div class="form-field">
                             <label for="profileMiddleName">Tên đệm</label>
-                            <input type="text" id="profileMiddleName" value="${this.getNamePart('middle')}">
+                            <input type="text" id="profileMiddleName" value="${escapeHtml(this.getNamePart('middle'))}">
                         </div>
                         <div class="form-field">
                             <label for="profileLastName">Tên</label>
-                            <input type="text" id="profileLastName" value="${this.getNamePart('last')}" required>
+                            <input type="text" id="profileLastName" value="${escapeHtml(this.getNamePart('last'))}" required>
                         </div>
                         <div class="form-field">
                             <label for="profileEmail">Email</label>
-                            <input type="email" id="profileEmail" value="${this.studentData.email || ''}" required>
+                            <input type="email" id="profileEmail" value="${escapeHtml(this.studentData.email) || ''}" required>
                         </div>
                         <div class="form-field">
                             <label for="profilePhone">Số điện thoại</label>
-                            <input type="tel" id="profilePhone" value="${this.studentData.phone || ''}" placeholder="Ví dụ: 0123 456 789">
+                            <input type="tel" id="profilePhone" value="${escapeHtml(this.studentData.phone) || ''}" placeholder="Ví dụ: 0123 456 789">
                         </div>
                         <div class="form-field">
                             <label for="profileAddress">Địa chỉ</label>
-                            <input type="text" id="profileAddress" value="${this.studentData.address || ''}" placeholder="Nhập địa chỉ của bạn">
+                            <input type="text" id="profileAddress" value="${escapeHtml(this.studentData.address) || ''}" placeholder="Nhập địa chỉ của bạn">
                         </div>
                         <div class="form-field">
                             <label for="profileBirthDate">Ngày sinh</label>
@@ -3328,8 +3329,8 @@ class StudentDashboard {
                             <label for="profileGender">Giới tính</label>
                             <select id="profileGender">
                                 <option value="">Chọn giới tính</option>
-                                <option value="0" ${this.studentData.gender === false || this.studentData.gender === 0 || this.studentData.gender === '0' ? 'selected' : ''}>Nam</option>
-                                <option value="1" ${this.studentData.gender === true || this.studentData.gender === 1 || this.studentData.gender === '1' ? 'selected' : ''}>Nữ</option>
+                                <option value="1" ${this.studentData.gender === true ? 'selected' : ''}>Nam</option>
+                                <option value="0" ${this.studentData.gender === false ? 'selected' : ''}>Nữ</option>
                             </select>
                         </div>
                     </div>
@@ -3876,23 +3877,23 @@ class StudentDashboard {
                         <i class="fas fa-chevron-right"></i>
                         Xem ${courseClasses.length} buổi học
                     </div>
-                    <div class="timeline-sessions-list" id="sessions-${registration.id}">
+                    <div class="timeline-sessions-list" id="sessions-${escapeHtml(registration.id)}">
                         ${courseClasses.map(session => `
                             <div class="session-item">
                                 <div class="session-date">
-                                    <span class="date">${this.formatDate(session.sessionDate).split('/')[0]}</span>
-                                    <span>${this.formatDate(session.sessionDate).split('/')[1]}</span>
+                                    <span class="date">${escapeHtml(this.formatDate(session.sessionDate).split('/')[0])}</span>
+                                    <span>${escapeHtml(this.formatDate(session.sessionDate).split('/')[1])}</span>
                                 </div>
                                 <div class="session-time">
-                                    <span class="time">${session.startTime}</span>
-                                    <span>${session.endTime}</span>
+                                    <span class="time">${escapeHtml(session.startTime)}</span>
+                                    <span>${escapeHtml(session.endTime)}</span>
                                 </div>
                                 <div class="session-location">
                                     <i class="fas fa-map-marker-alt"></i>
-                                    ${session.room}
+                                    ${escapeHtml(session.room)}
                                 </div>
                                 <div class="session-content">
-                                    ${session.content || 'Buổi học đã hoàn thành'}
+                                    ${escapeHtml(session.content) || 'Buổi học đã hoàn thành'}
                                 </div>
                             </div>
                         `).join('')}
@@ -3901,27 +3902,27 @@ class StudentDashboard {
             ` : '';
 
             return `
-                <div class="timeline-item ${statusClass}" onclick="dashboard.toggleSessions('${registration.id}')">
+                <div class="timeline-item ${escapeHtml(statusClass)}" onclick="dashboard.toggleSessions('${registration.id}')">
                     <div class="timeline-date">
                         <i class="fas fa-calendar-alt"></i>
-                        ${formattedDate}
+                        ${escapeHtml(formattedDate)}
                     </div>
                     <div class="timeline-content">
                         <div class="timeline-course-name">
                             ${subjectIcon}
-                            ${registration.className}
+                            ${escapeHtml(registration.className)}
                         </div>
                         <div class="timeline-teacher">
                             <i class="fas fa-user-tie"></i>
-                            ${registration.teacherName}
+                            ${escapeHtml(registration.teacherName)}
                         </div>
                         <div class="timeline-description">
-                            ${registration.description}
+                            ${escapeHtml(registration.description)}
                         </div>
                         ${sessionsHtml}
                     </div>
-                    <div class="timeline-status ${statusClass}">
-                        ${statusText}
+                    <div class="timeline-status ${escapeHtml(statusClass)}">
+                        ${escapeHtml(statusText)}
                     </div>
                 </div>
             `;
@@ -4121,7 +4122,7 @@ class StudentDashboard {
                     <div class="history-meta">
                         <span><i class="fas fa-calendar"></i> ${this.formatDate(registration.registrationDate)}</span>
                         <span><i class="fas fa-user-tie"></i> ${this.escapeHtml(registration.teacherName || 'Chưa có giáo viên')}</span>
-                        <span class="status-badge ${registration.status}">${this.getRegistrationStatusText(registration.status)}</span>
+                        <span class="status-badge ${escapeHtml(registration.status)}">${escapeHtml(this.getRegistrationStatusText(registration.status))}</span>
                     </div>
                     <p>${this.escapeHtml(registration.description || '')}</p>
                     
@@ -4148,7 +4149,7 @@ class StudentDashboard {
                             ${registration.hanThanhToan ? `<div><strong>Hạn thanh toán:</strong> ${this.escapeHtml(registration.hanThanhToan)}</div>` : ''}
                             ${registration.soThang ? `<div><strong>Số tháng:</strong> ${this.escapeHtml(registration.soThang)}</div>` : ''}
                             ${registration.tongTien ? `<div><strong>Tổng tiền:</strong> ${this.formatCurrency(registration.tongTien)}</div>` : ''}
-                            ${registration.trangThaiHoaDon ? `<div><strong>Trạng thái:</strong> <span class="status-badge ${registration.trangThaiHoaDon}">${this.escapeHtml(registration.trangThaiHoaDon)}</span></div>` : ''}
+                            ${registration.trangThaiHoaDon ? `<div><strong>Trạng thái:</strong> <span class="status-badge ${escapeHtml(registration.trangThaiHoaDon)}">${this.escapeHtml(registration.trangThaiHoaDon)}</span></div>` : ''}
                         </div>
                     </div>
                     ` : ''}
@@ -4163,7 +4164,7 @@ class StudentDashboard {
                     ` : ''}
                     <div class="history-actions" style="margin-top: 0.75rem;">
                         ${(registration.status === 'approved' || registration.status === 'completed') && !registration.rating ? `
-                        <button class="btn btn-sm btn-primary" onclick="dashboard.rateClass('${registration.id}', '${this.escapeHtml(registration.className)}')">
+                        <button class="btn btn-sm btn-primary" data-class-name="${escapeHtml(registration.className)}" onclick="dashboard.rateClass('${escapeHtml(registration.id)}', this.dataset.className)">
                             <i class="fas fa-star"></i> Đánh giá lớp học
                         </button>
                         ` : ''}
@@ -4175,7 +4176,7 @@ class StudentDashboard {
             registrationsList.innerHTML = html;
         } catch (error) {
             console.error('Error rendering registrations:', error);
-            registrationsList.innerHTML = '<p class="empty-state">Lỗi khi hiển thị lịch sử đăng ký: ' + error.message + '</p>';
+            registrationsList.innerHTML = '<p class="empty-state">Lỗi khi hiển thị lịch sử đăng ký: ' + escapeHtml(error.message) + '</p>';
         }
     }
 
@@ -4246,36 +4247,36 @@ class StudentDashboard {
                 // Rating badge HTML
                 const ratingBadge = hasRated 
                     ? `<span class="rating-badge rated">
-                        <i class="fas fa-check-circle"></i> Đã đánh giá ${rating}/5 sao
+                        <i class="fas fa-check-circle"></i> Đã đánh giá ${escapeHtml(rating)}/5 sao
                        </span>`
                     : '';
                 
                 // Button HTML - use data attributes to avoid escaping issues
-                const escapedComment = ratingComment.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const escapedComment = escapeHtml(ratingComment);
                 const actionButton = hasRated
                     ? `<button class="btn btn-sm btn-success" 
-                               data-session-id="${session.id}" 
+                               data-session-id="${escapeHtml(session.id)}" 
                                data-class-name="${this.escapeHtml(session.className)}"
-                               data-session-number="${session.sessionNumber}"
-                               data-rating="${rating}"
+                               data-session-number="${escapeHtml(session.sessionNumber)}"
+                               data-rating="${escapeHtml(rating)}"
                                data-comment="${escapedComment}"
                                onclick="dashboard.viewSessionRating(this)">
                         <i class="fas fa-eye"></i> Xem đánh giá
                        </button>
                        <button class="btn btn-sm btn-primary" 
-                               data-session-id="${session.id}" 
+                               data-session-id="${escapeHtml(session.id)}" 
                                data-class-name="${this.escapeHtml(session.className)}"
-                               data-session-number="${session.sessionNumber}"
-                               data-rating="${rating}"
+                               data-session-number="${escapeHtml(session.sessionNumber)}"
+                               data-rating="${escapeHtml(rating)}"
                                data-comment="${escapedComment}"
                                onclick="dashboard.rateSession(this)" 
                                style="margin-left: 5px;">
                         <i class="fas fa-edit"></i> Sửa đánh giá
                        </button>`
                     : `<button class="btn btn-sm btn-primary" 
-                               data-session-id="${session.id}" 
+                               data-session-id="${escapeHtml(session.id)}" 
                                data-class-name="${this.escapeHtml(session.className)}"
-                               data-session-number="${session.sessionNumber}"
+                               data-session-number="${escapeHtml(session.sessionNumber)}"
                                onclick="dashboard.rateSession(this)">
                         <i class="fas fa-star"></i> Đánh giá
                        </button>`;
@@ -4283,7 +4284,7 @@ class StudentDashboard {
                 return `
                     <div class="session-card">
                         <div class="session-header">
-                            <div class="session-number-badge">Buổi ${session.sessionNumber || 'N/A'}</div>
+                            <div class="session-number-badge">Buổi ${escapeHtml(session.sessionNumber) || 'N/A'}</div>
                             <div class="session-actions">
                                 ${ratingBadge}
                                 ${actionButton}
@@ -4292,10 +4293,10 @@ class StudentDashboard {
                         <div class="session-details">
                             <div class="session-info-row">
                                 <span class="session-info-item">
-                                    <i class="fas fa-calendar"></i> ${sessionDate}
+                                    <i class="fas fa-calendar"></i> ${escapeHtml(sessionDate)}
                                 </span>
                                 <span class="session-info-item">
-                                    <i class="fas fa-clock"></i> ${startTime} - ${endTime}
+                                    <i class="fas fa-clock"></i> ${escapeHtml(startTime)} - ${escapeHtml(endTime)}
                                 </span>
                                 <span class="session-info-item">
                                     <i class="fas fa-map-marker-alt"></i> ${this.escapeHtml(session.room || 'Chưa có phòng')}
@@ -4400,13 +4401,13 @@ class StudentDashboard {
             <div class="support-request-card">
                 <div class="support-request-header">
                     <h4>${this.escapeHtml(request.title || 'Không có tiêu đề')}</h4>
-                    <div class="support-status ${request.status || 'pending'}">
-                        ${this.getSupportStatusText(request.status || 'pending')}
+                    <div class="support-status ${escapeHtml(request.status) || 'pending'}">
+                        ${escapeHtml(this.getSupportStatusText(request.status || 'pending'))}
                     </div>
                 </div>
                 <div class="support-request-body">
                     <div class="support-meta">
-                        <span><i class="fas fa-tag"></i> ${this.getSupportTypeText(request.type || 'other')}</span>
+                        <span><i class="fas fa-tag"></i> ${escapeHtml(this.getSupportTypeText(request.type || 'other'))}</span>
                         <span><i class="fas fa-calendar"></i> ${this.formatDate(request.createdAt)}</span>
                         ${request.className ? `<span><i class="fas fa-graduation-cap"></i> ${this.escapeHtml(request.className)}</span>` : ''}
                     </div>
@@ -4417,7 +4418,7 @@ class StudentDashboard {
                         <i class="fas fa-eye"></i> Xem chi tiết
                     </button>
                     ${request.status === 'pending' || request.status === 'processing' ? `
-                    <button class="btn btn-sm btn-danger" onclick="dashboard.deleteSupportRequest('${request.id}')">
+                    <button class="btn btn-sm btn-danger" onclick="dashboard.deleteSupportRequest('${escapeHtml(request.id)}')">
                         <i class="fas fa-trash"></i> Xóa
                     </button>
                     ` : ''}
@@ -4444,10 +4445,7 @@ class StudentDashboard {
     }
 
     escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return window.escapeHtml(text);
     }
 
     getSupportStatusText(status) {
@@ -4638,9 +4636,9 @@ class StudentDashboard {
         const modalContent = `
             <div class="support-detail-modal">
                 <div class="support-detail-header">
-                    <h3>${request.title}</h3>
-                    <div class="support-status ${request.status}">
-                        ${this.getSupportStatusText(request.status)}
+                    <h3>${escapeHtml(request.title)}</h3>
+                    <div class="support-status ${escapeHtml(request.status)}">
+                        ${escapeHtml(this.getSupportStatusText(request.status))}
                     </div>
                 </div>
                 <div class="support-detail-content">
@@ -4649,7 +4647,7 @@ class StudentDashboard {
                         <div class="detail-grid">
                             <div class="detail-item">
                                 <label>Loại yêu cầu:</label>
-                                <span>${this.getSupportTypeText(request.type)}</span>
+                                <span>${escapeHtml(this.getSupportTypeText(request.type))}</span>
                             </div>
                             <div class="detail-item">
                                 <label>Thời gian tạo:</label>
@@ -4658,20 +4656,20 @@ class StudentDashboard {
                             ${request.className ? `
                                 <div class="detail-item">
                                     <label>Liên quan đến lớp:</label>
-                                    <span>${request.className}</span>
+                                    <span>${escapeHtml(request.className)}</span>
                                 </div>
                             ` : ''}
                         </div>
                     </div>
                     <div class="detail-section">
                         <h4>Mô tả chi tiết</h4>
-                        <p>${request.description}</p>
+                        <p>${escapeHtml(request.description)}</p>
                     </div>
                     ${request.response ? `
                         <div class="detail-section">
                             <h4>Phản hồi từ hỗ trợ</h4>
                             <div class="support-response">
-                                <p>${request.response}</p>
+                                <p>${escapeHtml(request.response)}</p>
                                 <small>${request.respondedAt ? this.formatDate(request.respondedAt) : ''}</small>
                             </div>
                         </div>
@@ -4788,7 +4786,7 @@ class StudentDashboard {
             <div class="rating-modal-content">
                 <div class="form-group">
                     <label>Lớp học: <strong>${this.escapeHtml(actualClassName)}</strong></label>
-                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Buổi học số: ${actualSessionNumber}</p>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Buổi học số: ${escapeHtml(actualSessionNumber)}</p>
                 </div>
                 <div class="form-group">
                     <label>Đánh giá (1-5 sao):</label>
@@ -4799,7 +4797,7 @@ class StudentDashboard {
                         <i class="far fa-star" data-rating="4" onclick="dashboard.selectRating(4)" role="button" aria-label="4 sao" tabindex="0"></i>
                         <i class="far fa-star" data-rating="5" onclick="dashboard.selectRating(5)" role="button" aria-label="5 sao" tabindex="0"></i>
                     </div>
-                    <input type="hidden" id="selectedRating" value="${actualRating}">
+                    <input type="hidden" id="selectedRating" value="${escapeHtml(actualRating)}">
                 </div>
                 <div class="form-group">
                     <label for="ratingComment">Nhận xét:</label>
@@ -4838,13 +4836,13 @@ class StudentDashboard {
             <div class="rating-view-content">
                 <div class="form-group">
                     <label>Lớp học: <strong>${this.escapeHtml(className)}</strong></label>
-                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Buổi học số: ${sessionNumber}</p>
+                    <p style="margin-top: 0.5rem; color: var(--text-secondary);">Buổi học số: ${escapeHtml(sessionNumber)}</p>
                 </div>
                 <div class="form-group">
                     <label>Đánh giá của bạn:</label>
                     <div class="rating-display" style="margin: 1rem 0;">
                         ${starsHtml}
-                        <span style="margin-left: 1rem; font-size: 1.2rem; font-weight: bold;">${rating}/5 sao</span>
+                        <span style="margin-left: 1rem; font-size: 1.2rem; font-weight: bold;">${escapeHtml(rating)}/5 sao</span>
                     </div>
                 </div>
                 ${comment ? `
@@ -4858,11 +4856,11 @@ class StudentDashboard {
                 <div class="modal-actions">
                     <button class="btn btn-secondary" onclick="dashboard.closeModal()">Đóng</button>
                     <button class="btn btn-primary" 
-                            data-session-id="${sessionId}" 
+                            data-session-id="${escapeHtml(sessionId)}" 
                             data-class-name="${this.escapeHtml(className)}"
-                            data-session-number="${sessionNumber}"
-                            data-rating="${rating}"
-                            data-comment="${comment.replace(/"/g, '&quot;')}"
+                            data-session-number="${escapeHtml(sessionNumber)}"
+                            data-rating="${escapeHtml(rating)}"
+                            data-comment="${escapeHtml(comment)}"
                             onclick="dashboard.closeModal(); setTimeout(() => dashboard.rateSession(this), 100);">
                         <i class="fas fa-edit"></i> Sửa đánh giá
                     </button>
@@ -5227,7 +5225,7 @@ StudentDashboard.prototype.updateCalendar = function() {
                 } else {
                     badgeClass += ' badge-few'; // Xanh cho 1 khóa học
                 }
-                dayBadge = `<div class="${badgeClass}">${classCount} khóa học</div>`;
+                dayBadge = `<div class="${escapeHtml(badgeClass)}">${escapeHtml(classCount)} khóa học</div>`;
             }
             
             // Kiểm tra nếu là ngày quá khứ nhưng không có lớp
@@ -5236,7 +5234,7 @@ StudentDashboard.prototype.updateCalendar = function() {
             }
             
             calendarHTML += `
-                <div class="${dayClass}" data-date="${dateKey}" onclick="dashboard.showDaySchedule('${dateKey}')">
+                <div class="${escapeHtml(dayClass)}" data-date="${escapeHtml(dateKey)}" onclick="dashboard.showDaySchedule('${dateKey}')">
                     <span class="day-number">${day}</span>
                     ${dayBadge}
                 </div>
@@ -5341,15 +5339,15 @@ StudentDashboard.prototype.updateWeekView = function() {
             weekHTML += `
                 <div class="week-day ${isToday ? 'today' : ''}">
                     <div class="week-day-header">
-                        <span class="week-day-name">${dayNames[i]}</span>
+                        <span class="week-day-name">${escapeHtml(dayNames[i])}</span>
                         <span class="week-day-date">${currentDay.getDate()}/${currentDay.getMonth() + 1}</span>
                     </div>
                     <div class="week-day-classes">
                         ${dayClasses.length > 0 ? dayClasses.map(cls => {
                             const startTime = cls.startTime ? cls.startTime.substring(0, 5) : 'N/A';
                             return `
-                            <div class="week-class-item" onclick="dashboard.showDaySchedule('${dateKey}')">
-                                <div class="week-class-time">${startTime}</div>
+                            <div class="week-class-item" onclick="dashboard.showDaySchedule('${escapeHtml(dateKey)}')">
+                                <div class="week-class-time">${escapeHtml(startTime)}</div>
                                 <div class="week-class-name">${this.escapeHtml(cls.className || 'Lớp học')}</div>
                                 <div class="week-class-room">${this.escapeHtml(cls.room || 'Chưa có phòng')}</div>
                             </div>
@@ -5423,11 +5421,11 @@ StudentDashboard.prototype.showDaySchedule = function(dateKey) {
                 
                 return `
                     <div class="schedule-modal-item">
-                        <div class="schedule-modal-time">${startTime}</div>
+                        <div class="schedule-modal-time">${escapeHtml(startTime)}</div>
                         <div class="schedule-modal-content">
                             <h4>${this.escapeHtml(displayName)}</h4>
                             <p><i class="fas fa-map-marker-alt"></i> Phòng: ${this.escapeHtml(cls.room || 'Chưa có phòng')}</p>
-                            <p><i class="fas fa-clock"></i> Thời gian: ${startTime} → ${endTime}</p>
+                            <p><i class="fas fa-clock"></i> Thời gian: ${escapeHtml(startTime)} → ${escapeHtml(endTime)}</p>
                             <p><i class="fas fa-sticky-note"></i> Ghi chú: ${cls.content ? this.escapeHtml(cls.content) : ''}</p>
                         </div>
                     </div>

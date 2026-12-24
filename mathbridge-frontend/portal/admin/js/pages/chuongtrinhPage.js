@@ -139,14 +139,14 @@ function renderProgramList(list) {
       <article class="prog-card">
         <div class="prog-title-row">
           <div>
-            <h4 class="prog-title">${p.tenCT}</h4>
-            <p class="prog-desc">${p.moTa ?? ""}</p>
+            <h4 class="prog-title">${escapeHtml(p.tenCT)}</h4>
+            <p class="prog-desc">${escapeHtml(p.moTa ?? "")}</p>
           </div>
-          <span class="prog-code">${p.idCT}</span>
+          <span class="prog-code">${escapeHtml(p.idCT)}</span>
         </div>
         <div class="prog-actions">
-          <button class="prog-btn prog-edit" data-id="${p.idCT}">Sửa</button>
-          <button class="prog-btn danger prog-delete" data-id="${p.idCT}">Xóa</button>
+          <button class="prog-btn prog-edit" data-id="${escapeHtml(p.idCT)}">Sửa</button>
+          <button class="prog-btn danger prog-delete" data-id="${escapeHtml(p.idCT)}">Xóa</button>
         </div>
       </article>
     `
@@ -329,39 +329,39 @@ function renderClassTable(list) {
       (cl) => `
       <tr>
         <td>
-          <div class="class-name">${cl.tenLop}</div>
-          <div class="class-sub">Mã lớp: ${cl.idLh}</div>
+          <div class="class-name">${escapeHtml(cl.tenLop)}</div>
+          <div class="class-sub">Mã lớp: ${escapeHtml(cl.idLh)}</div>
         </td>
-        <td>${cl.idCt}</td>
-        <td>${cl.tenNv ? `${cl.idNv} - ${cl.tenNv}` : cl.idNv ?? ""}</td>
-        <td>${cl.loaiNgay} • ${cl.soBuoi} buổi</td>
-        <td>${cl.hinhThucHoc ?? ""}</td>
-        <td>${cl.mucGiaThang ?? ""}</td>
+        <td>${escapeHtml(cl.idCt)}</td>
+        <td>${cl.tenNv ? `${escapeHtml(cl.idNv)} - ${escapeHtml(cl.tenNv)}` : escapeHtml(cl.idNv ?? "")}</td>
+        <td>${escapeHtml(cl.loaiNgay)} • ${escapeHtml(cl.soBuoi)} buổi</td>
+        <td>${escapeHtml(cl.hinhThucHoc ?? "")}</td>
+        <td>${escapeHtml(cl.mucGiaThang ?? "")}</td>
         <td>
           <span class="class-status">
-            ${cl.trangThai ?? ""}
+            ${escapeHtml(cl.trangThai ?? "")}
           </span>
         </td>
         <td class="class-actions">
           <button
             type="button"
             class="class-menu-trigger"
-            data-id="${cl.idLh}"
+            data-id="${escapeHtml(cl.idLh)}"
           >
             ⋯
           </button>
-          <div class="class-menu" data-id="${cl.idLh}">
+          <div class="class-menu" data-id="${escapeHtml(cl.idLh)}">
             <button
               type="button"
               class="class-menu-edit"
-              data-id="${cl.idLh}"
+              data-id="${escapeHtml(cl.idLh)}"
             >
               Sửa
             </button>
             <button
               type="button"
               class="class-menu-delete danger"
-              data-id="${cl.idLh}"
+              data-id="${escapeHtml(cl.idLh)}"
             >
               Xóa
             </button>

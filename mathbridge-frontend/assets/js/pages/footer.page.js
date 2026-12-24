@@ -1,6 +1,7 @@
 // assets/js/pages/footer.page.js
 // Render dữ liệu cơ sở vào footer
 
+import "../utils/escape-html.js";
 import { getCentersFromApi } from "../api/centers.api.js";
 
 const MAX_TRY = 20;
@@ -32,16 +33,16 @@ async function fillFooter() {
 
       return `
         <li class="mb-f-branch-name">
-          <strong>${name}:</strong>
-          <span class="mb-f-branch-address">${addr}</span>
+          <strong>${escapeHtml(name)}:</strong>
+          <span class="mb-f-branch-address">${escapeHtml(addr)}</span>
         </li>
         <li class="mb-f-branch-hotline">
           <strong>Hotline:</strong>
-          <a href="${telHref}">${phone}</a>
+          <a href="${escapeHtml(telHref)}">${escapeHtml(phone)}</a>
         </li>
         <li class="mb-f-branch-hours">
           <strong>Giờ làm việc:</strong>
-          <span>${hrs} (${days})</span>
+          <span>${escapeHtml(hrs)} (${escapeHtml(days)})</span>
         </li>
         ${i < centers.length - 1
             ? '<li class="mb-f-split" aria-hidden="true"></li>'

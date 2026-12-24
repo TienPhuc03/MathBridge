@@ -120,7 +120,7 @@ class TutorDashboard {
     if (sidebarAvatar) {
       // Tạo avatar initials từ tên
       const initials = this.getInitials(name);
-      sidebarAvatar.innerHTML = `<span class="avatar-initials">${initials}</span>`;
+      sidebarAvatar.innerHTML = `<span class="avatar-initials">${escapeHtml(initials)}</span>`;
     }
 
     // Cập nhật header avatar
@@ -134,7 +134,7 @@ class TutorDashboard {
     }
     if (headerAvatar) {
       const initials = this.getInitials(name);
-      headerAvatar.innerHTML = `<span class="avatar-initials">${initials}</span>`;
+      headerAvatar.innerHTML = `<span class="avatar-initials">${escapeHtml(initials)}</span>`;
     }
 
     // Cập nhật dropdown user info
@@ -150,7 +150,7 @@ class TutorDashboard {
     }
     if (dropdownAvatar) {
       const initials = this.getInitials(name);
-      dropdownAvatar.innerHTML = `<span class="avatar-initials">${initials}</span>`;
+      dropdownAvatar.innerHTML = `<span class="avatar-initials">${escapeHtml(initials)}</span>`;
     }
   }
 
@@ -739,11 +739,11 @@ class TutorDashboard {
           return `
             <div class="student-item" onclick="tutorDashboard.viewStudentDetails('${student.idHs}')">
               <div class="student-info">
-                <h4>${student.hoTen || "N/A"}</h4>
-                <p>${student.className || "Chưa có lớp"} • ${student.trangThai || "Đang phụ trách"}</p>
+                <h4>${escapeHtml(student.hoTen) || "N/A"}</h4>
+                <p>${escapeHtml(student.className) || "Chưa có lớp"} • ${escapeHtml(student.trangThai) || "Đang phụ trách"}</p>
               </div>
               <div class="student-status">
-                <span class="status-badge ${priority.class}">${priority.text}</span>
+                <span class="status-badge ${escapeHtml(priority.class)}">${escapeHtml(priority.text)}</span>
               </div>
             </div>
           `;
@@ -788,14 +788,14 @@ class TutorDashboard {
           return `
             <div class="support-request-item" onclick="tutorDashboard.viewSupportDetails('${request.idYc}')">
               <div class="support-request-header">
-                <div class="support-request-title">${request.tieuDe || "Yêu cầu hỗ trợ"}</div>
-                <span class="support-request-status ${statusClass}">${request.trangThai || "Chưa xử lý"}</span>
+                <div class="support-request-title">${escapeHtml(request.tieuDe) || "Yêu cầu hỗ trợ"}</div>
+                <span class="support-request-status ${escapeHtml(statusClass)}">${escapeHtml(request.trangThai) || "Chưa xử lý"}</span>
               </div>
               <div class="support-request-student">
-                <i class="fas fa-user"></i> ${request.studentName || "Học sinh"}
+                <i class="fas fa-user"></i> ${escapeHtml(request.studentName) || "Học sinh"}
               </div>
               <div class="support-request-time">
-                <i class="fas fa-clock"></i> ${timeAgo}
+                <i class="fas fa-clock"></i> ${escapeHtml(timeAgo)}
               </div>
             </div>
           `;
@@ -844,11 +844,11 @@ class TutorDashboard {
       .map((activity) => `
         <div class="activity-item">
           <div class="activity-icon">
-            <i class="fas ${activity.icon}"></i>
+            <i class="fas ${escapeHtml(activity.icon)}"></i>
           </div>
           <div class="activity-content">
-            <p><strong>${activity.text}</strong></p>
-            <span class="activity-time">${activity.time}</span>
+            <p><strong>${escapeHtml(activity.text)}</strong></p>
+            <span class="activity-time">${escapeHtml(activity.time)}</span>
           </div>
         </div>
       `)
@@ -885,14 +885,14 @@ class TutorDashboard {
           (payment) => `
                 <div class="payment-item">
                     <div class="payment-info">
-                        <h4>${payment.name}</h4>
-                        <p>${payment.type}</p>
+                        <h4>${escapeHtml(payment.name)}</h4>
+                        <p>${escapeHtml(payment.type)}</p>
                     </div>
                     <div class="payment-amount">
-                        <span class="amount">${payment.amount}</span>
+                        <span class="amount">${escapeHtml(payment.amount)}</span>
                         <span class="status-badge ${
-                          payment.status
-                        }">${this.getStatusText(payment.status)}</span>
+                          escapeHtml(payment.status)
+                        }">${escapeHtml(this.getStatusText(payment.status))}</span>
                     </div>
                 </div>
             `
@@ -973,8 +973,8 @@ class TutorDashboard {
           ${dayEvents.length > 0 ? `
             <div class="calendar-events">
               ${dayEvents.slice(0, 2).map(event => `
-                <div class="calendar-event" title="${event.tenHocSinh || 'Tư vấn'}">
-                  ${event.tenHocSinh || 'Tư vấn'}
+                <div class="calendar-event" title="${escapeHtml(event.tenHocSinh) || 'Tư vấn'}">
+                  ${escapeHtml(event.tenHocSinh) || 'Tư vấn'}
                 </div>
               `).join('')}
               ${dayEvents.length > 2 ? `<div class="calendar-event-more">+${dayEvents.length - 2}</div>` : ''}
@@ -1289,59 +1289,59 @@ class TutorDashboard {
         const trangThaiClass = this.getStatusClass(trangThai);
         const trangThaiText = this.getStatusText(trangThai);
         const ghiChu = student.ghiChu || "Không có ghi chú";
-        const gioiTinhIcon = student.gioiTinh ? "fa-venus" : "fa-mars";
-        const gioiTinhText = student.gioiTinh ? "Nữ" : "Nam";
+        const gioiTinhIcon = student.gioiTinh ? "fa-mars" : "fa-venus";
+        const gioiTinhText = student.gioiTinh ? "Nam" : "Nữ";
 
         return `
                 <div class="table-row student-row" data-student-id="${
-                  student.idHs
+                  escapeHtml(student.idHs)
                 }">
                     <div class="col-name">
-                        <div class="student-avatar">${initials}</div>
+                        <div class="student-avatar">${escapeHtml(initials)}</div>
                         <div class="student-info">
                             <div class="student-name">
-                                ${student.hoTen || "N/A"}
-                                <i class="fas ${gioiTinhIcon}" title="${gioiTinhText}"></i>
+                                ${escapeHtml(student.hoTen) || "N/A"}
+                                <i class="fas ${escapeHtml(gioiTinhIcon)}" title="${escapeHtml(gioiTinhText)}"></i>
                             </div>
-                            <div class="student-id">${student.idHs || ""}</div>
+                            <div class="student-id">${escapeHtml(student.idHs) || ""}</div>
                         </div>
                     </div>
                     <div class="contact-info">
                         <div class="contact-item">
                             <i class="fas fa-envelope"></i>
-                            <a href="mailto:${student.email || ""}">${
-          student.email || "N/A"
+                            <a href="mailto:${escapeHtml(student.email) || ""}">${
+          escapeHtml(student.email) || "N/A"
         }</a>
                         </div>
                         <div class="contact-item">
                             <i class="fas fa-phone"></i>
-                            <a href="tel:${student.sdt || ""}">${
-          student.sdt || "N/A"
+                            <a href="tel:${escapeHtml(student.sdt) || ""}">${
+          escapeHtml(student.sdt) || "N/A"
         }</a>
                         </div>
                         <div class="contact-item">
                             <i class="fas fa-map-marker-alt"></i>
-                            <span>${student.diaChi || "N/A"}</span>
+                            <span>${escapeHtml(student.diaChi) || "N/A"}</span>
                         </div>
                     </div>
                     <div class="class-info">
                         <i class="fas fa-school"></i>
-                        <span>${student.className || "-"}</span>
+                        <span>${escapeHtml(student.className) || "-"}</span>
                     </div>
                     <div class="date-info">
                         <i class="fas fa-calendar-check"></i>
-                        <span>${ngayBatDau}</span>
+                        <span>${escapeHtml(ngayBatDau)}</span>
                     </div>
                     <div class="date-info">
                         <i class="fas fa-calendar-times"></i>
-                        <span>${ngayKetThuc}</span>
+                        <span>${escapeHtml(ngayKetThuc)}</span>
                     </div>
                     <div>
-                        <span class="status-badge ${trangThaiClass}">${trangThaiText}</span>
+                        <span class="status-badge ${escapeHtml(trangThaiClass)}">${escapeHtml(trangThaiText)}</span>
                     </div>
                     <div class="notes-info">
-                        <span class="notes-preview" title="${ghiChu}">${
-          ghiChu.length > 50 ? ghiChu.substring(0, 50) + "..." : ghiChu
+                        <span class="notes-preview" title="${escapeHtml(ghiChu)}">${
+          ghiChu.length > 50 ? escapeHtml(ghiChu.substring(0, 50)) + "..." : escapeHtml(ghiChu)
         }</span>
                     </div>
                     <div class="action-buttons">
@@ -1815,27 +1815,27 @@ class TutorDashboard {
 
         return `
                 <div class="table-row invoice-row" data-invoice-id="${
-                  invoice.idHoaDon
+                  escapeHtml(invoice.idHoaDon)
                 }">
-                    <div>${invoice.idHoaDon || "-"}</div>
+                    <div>${escapeHtml(invoice.idHoaDon) || "-"}</div>
                     <div class="col-name">
-                        <div class="student-avatar">${this.getInitials(
+                        <div class="student-avatar">${escapeHtml(this.getInitials(
                           invoice.studentName
-                        )}</div>
+                        ))}</div>
                         <div class="student-info">
                             <div class="student-name">${
-                              invoice.studentName || "-"
+                              escapeHtml(invoice.studentName) || "-"
                             }</div>
                         </div>
                     </div>
-                    <div>${invoice.tenLop || "-"}</div>
+                    <div>${escapeHtml(invoice.tenLop) || "-"}</div>
                     <div class="amount-info">
-                        <span class="amount-value">${amount}</span>
+                        <span class="amount-value">${escapeHtml(amount)}</span>
                     </div>
-                    <div>${ngayDangKy}</div>
-                    <div>${ngayThanhToan}</div>
+                    <div>${escapeHtml(ngayDangKy)}</div>
+                    <div>${escapeHtml(ngayThanhToan)}</div>
                     <div>
-                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        <span class="status-badge ${escapeHtml(statusClass)}">${escapeHtml(statusText)}</span>
                     </div>
                     <div class="action-buttons">
                         <button class="btn btn-sm btn-primary" onclick="window.tutorDashboard.viewInvoiceDetails('${
@@ -2837,19 +2837,19 @@ class TutorDashboard {
 
     return `
             <div class="support-card ${isClosed ? "closed" : ""}" data-id="${
-      request.idYc
-    }" data-status="${statusText}">
+      escapeHtml(request.idYc)
+    }" data-status="${escapeHtml(statusText)}">
                 <div class="support-card-header">
                     <div class="support-title-section">
                         <h3 class="support-title">
                             <i class="fas fa-question-circle"></i>
-                            ${request.tieuDe || "Yêu cầu hỗ trợ"}
+                            ${escapeHtml(request.tieuDe) || "Yêu cầu hỗ trợ"}
                         </h3>
-                        <span class="support-time-ago">${timeAgo}</span>
+                        <span class="support-time-ago">${escapeHtml(timeAgo)}</span>
                     </div>
-                    <span class="status-badge ${statusClass}">
+                    <span class="status-badge ${escapeHtml(statusClass)}">
                         <i class="fas fa-circle"></i>
-                        ${statusText}
+                        ${escapeHtml(statusText)}
                     </span>
                 </div>
                 
@@ -2859,14 +2859,14 @@ class TutorDashboard {
                             <i class="fas fa-user-graduate"></i>
                         </div>
                         <div class="student-details">
-                            <h4 class="student-name">${studentName}</h4>
+                            <h4 class="student-name">${escapeHtml(studentName)}</h4>
                             <div class="student-contact">
                                 ${
                                   request.studentEmail
                                     ? `
                                     <span class="contact-item">
                                         <i class="fas fa-envelope"></i>
-                                        ${request.studentEmail}
+                                        ${escapeHtml(request.studentEmail)}
                                     </span>
                                 `
                                     : ""
@@ -2876,7 +2876,7 @@ class TutorDashboard {
                                     ? `
                                     <span class="contact-item">
                                         <i class="fas fa-phone"></i>
-                                        ${request.studentPhone}
+                                        ${escapeHtml(request.studentPhone)}
                                     </span>
                                 `
                                     : ""
@@ -2887,15 +2887,15 @@ class TutorDashboard {
                     
                     <div class="support-class-info">
                         <i class="fas fa-book-open"></i>
-                        <span>${tenLop}${chuongTrinh}</span>
+                        <span>${escapeHtml(tenLop)}${escapeHtml(chuongTrinh)}</span>
                     </div>
                     
                     <div class="support-content">
                         <div class="support-type">
                             <i class="fas fa-tag"></i>
-                            <span>${loaiYeuCau}</span>
+                            <span>${escapeHtml(loaiYeuCau)}</span>
                         </div>
-                        <p class="support-description">${noiDungShort}</p>
+                        <p class="support-description">${escapeHtml(noiDungShort)}</p>
                     </div>
                     
                     ${
@@ -2903,7 +2903,7 @@ class TutorDashboard {
                         ? `
                         <div class="support-attachment">
                             <i class="fas fa-paperclip"></i>
-                            <a href="${request.fileUrl}" target="_blank" class="attachment-link">
+                            <a href="${safeUrl(request.fileUrl)}" target="_blank" class="attachment-link">
                                 Xem file đính kèm
                                 <i class="fas fa-external-link-alt"></i>
                             </a>
@@ -2915,7 +2915,7 @@ class TutorDashboard {
                     <div class="support-meta">
                         <span class="meta-item">
                             <i class="fas fa-clock"></i>
-                            ${formattedDate}
+                            ${escapeHtml(formattedDate)}
                         </span>
                         ${
                           isClosed
@@ -2942,7 +2942,7 @@ class TutorDashboard {
                     ${
                       !isClosed
                         ? `
-                        <button class="btn btn-sm btn-success" onclick="tutorDashboard.markSupportAsProcessed('${request.idYc}')">
+                        <button class="btn btn-sm btn-success" onclick="tutorDashboard.markSupportAsProcessed('${escapeHtml(request.idYc)}')">
                             <i class="fas fa-check"></i>
                             Đánh dấu đã xử lý
                         </button>
@@ -3012,11 +3012,11 @@ class TutorDashboard {
                         <div class="detail-title-section">
                             <h4 class="detail-title">
                                 <i class="fas fa-question-circle"></i>
-                                ${request.tieuDe || "Yêu cầu hỗ trợ"}
+                                ${escapeHtml(request.tieuDe) || "Yêu cầu hỗ trợ"}
                             </h4>
-                            <span class="status-badge ${statusClass}">
+                            <span class="status-badge ${escapeHtml(statusClass)}">
                                 <i class="fas fa-circle"></i>
-                                ${request.trangThai || "Chưa xử lý"}
+                                ${escapeHtml(request.trangThai) || "Chưa xử lý"}
                             </span>
                         </div>
                     </div>
@@ -3030,7 +3030,7 @@ class TutorDashboard {
                             <div class="info-item">
                                 <span class="info-label">Họ tên:</span>
                                 <span class="info-value">${
-                                  request.studentName || "Chưa có thông tin"
+                                  escapeHtml(request.studentName) || "Chưa có thông tin"
                                 }</span>
                             </div>
                             ${
@@ -3039,7 +3039,7 @@ class TutorDashboard {
                                 <div class="info-item">
                                     <span class="info-label">Email:</span>
                                     <span class="info-value">
-                                        <a href="mailto:${request.studentEmail}">${request.studentEmail}</a>
+                                        <a href="mailto:${escapeHtml(request.studentEmail)}">${escapeHtml(request.studentEmail)}</a>
                                     </span>
                                 </div>
                             `
@@ -3051,7 +3051,7 @@ class TutorDashboard {
                                 <div class="info-item">
                                     <span class="info-label">Số điện thoại:</span>
                                     <span class="info-value">
-                                        <a href="tel:${request.studentPhone}">${request.studentPhone}</a>
+                                        <a href="tel:${escapeHtml(request.studentPhone)}">${escapeHtml(request.studentPhone)}</a>
                                     </span>
                                 </div>
                             `
@@ -3062,7 +3062,7 @@ class TutorDashboard {
                                 ? `
                                 <div class="info-item">
                                     <span class="info-label">Mã học sinh:</span>
-                                    <span class="info-value">${request.idHs}</span>
+                                    <span class="info-value">${escapeHtml(request.idHs)}</span>
                                 </div>
                             `
                                 : ""
@@ -3082,7 +3082,7 @@ class TutorDashboard {
                                 <div class="info-item">
                                     <span class="info-label">Tên lớp:</span>
                                     <span class="info-value">${
-                                      request.tenLop
+                                      escapeHtml(request.tenLop)
                                     }</span>
                                 </div>
                                 ${
@@ -3090,7 +3090,7 @@ class TutorDashboard {
                                     ? `
                                     <div class="info-item">
                                         <span class="info-label">Chương trình:</span>
-                                        <span class="info-value">${request.chuongTrinh}</span>
+                                        <span class="info-value">${escapeHtml(request.chuongTrinh)}</span>
                                     </div>
                                 `
                                     : ""
@@ -3100,7 +3100,7 @@ class TutorDashboard {
                                     ? `
                                     <div class="info-item">
                                         <span class="info-label">Mã lớp:</span>
-                                        <span class="info-value">${request.idLh}</span>
+                                        <span class="info-value">${escapeHtml(request.idLh)}</span>
                                     </div>
                                 `
                                     : ""
@@ -3121,14 +3121,14 @@ class TutorDashboard {
                                 <span class="info-label">Loại yêu cầu:</span>
                                 <span class="info-value">
                                     <span class="support-type-badge">${
-                                      request.loaiYeuCau || "Không xác định"
+                                      escapeHtml(request.loaiYeuCau) || "Không xác định"
                                     }</span>
                                 </span>
                             </div>
                             <div class="info-item full-width">
                                 <span class="info-label">Nội dung:</span>
                                 <div class="info-value content-text">${
-                                  request.noiDung || "Không có mô tả"
+                                  escapeHtml(request.noiDung) || "Không có mô tả"
                                 }</div>
                             </div>
                         </div>
@@ -3143,7 +3143,7 @@ class TutorDashboard {
                                 File đính kèm
                             </h5>
                             <div class="attachment-section">
-                                <a href="${request.fileUrl}" target="_blank" class="attachment-link-large">
+                                <a href="${safeUrl(request.fileUrl)}" target="_blank" class="attachment-link-large">
                                     <i class="fas fa-file"></i>
                                     <span>Xem file đính kèm</span>
                                     <i class="fas fa-external-link-alt"></i>
@@ -3162,14 +3162,14 @@ class TutorDashboard {
                         <div class="detail-info-grid">
                             <div class="info-item">
                                 <span class="info-label">Thời điểm tạo:</span>
-                                <span class="info-value">${formattedDate}</span>
+                                <span class="info-value">${escapeHtml(formattedDate)}</span>
                             </div>
                             ${
                               closedDate
                                 ? `
                                 <div class="info-item">
                                     <span class="info-label">Thời điểm đóng:</span>
-                                    <span class="info-value">${closedDate}</span>
+                                    <span class="info-value">${escapeHtml(closedDate)}</span>
                                 </div>
                             `
                                 : ""
@@ -3177,7 +3177,7 @@ class TutorDashboard {
                             <div class="info-item">
                                 <span class="info-label">Mã yêu cầu:</span>
                                 <span class="info-value code-value">${
-                                  request.idYc
+                                  escapeHtml(request.idYc)
                                 }</span>
                             </div>
                         </div>
@@ -3190,11 +3190,11 @@ class TutorDashboard {
                 ${
                   !isClosed
                     ? `
-                    <button class="btn btn-success" onclick="tutorDashboard.openUpdateStatusModal('${request.idYc}', 'Đã xử lý')">
+                    <button class="btn btn-success" onclick="tutorDashboard.openUpdateStatusModal('${escapeHtml(request.idYc)}', 'Đã xử lý')">
                         <i class="fas fa-check-circle"></i>
                         Đánh dấu đã xử lý
                     </button>
-                    <button class="btn btn-warning" onclick="tutorDashboard.openUpdateStatusModal('${request.idYc}', 'Đang xử lý')">
+                    <button class="btn btn-warning" onclick="tutorDashboard.openUpdateStatusModal('${escapeHtml(request.idYc)}', 'Đang xử lý')">
                         <i class="fas fa-spinner"></i>
                         Đang xử lý
                     </button>
@@ -3219,7 +3219,7 @@ class TutorDashboard {
                     <i class="fas fa-exclamation-triangle"></i>
                     <h3>Không thể tải thông tin</h3>
                     <p>${
-                      error.message ||
+                      escapeHtml(error.message) ||
                       "Có lỗi xảy ra khi tải chi tiết yêu cầu hỗ trợ"
                     }</p>
                     <button class="btn btn-primary" onclick="tutorDashboard.viewSupportDetails('${idYc}')">
@@ -3561,52 +3561,52 @@ class TutorDashboard {
           }">
             <div class="consultation-time-modern">
               <i class="fas fa-clock"></i>
-              ${timeAgo}
+              ${escapeHtml(timeAgo)}
             </div>
             <div class="consultation-card-header">
               <div class="consultation-avatar-modern">
-                <span class="avatar-initials">${initials}</span>
+                <span class="avatar-initials">${escapeHtml(initials)}</span>
               </div>
               <div class="consultation-main-info">
                 <div class="consultation-name-row">
-                  <h3 class="consultation-name">${name}</h3>
-                  <span class="consultation-status-badge ${statusBadgeClass}">
-                    ${consultation.trangThai}
+                  <h3 class="consultation-name">${escapeHtml(name)}</h3>
+                  <span class="consultation-status-badge ${escapeHtml(statusBadgeClass)}">
+                    ${escapeHtml(consultation.trangThai)}
                   </span>
                 </div>
                 <div class="consultation-meta-row">
                   ${consultation.email ? `
                     <div class="consultation-meta-item">
                       <i class="fas fa-envelope"></i>
-                      <span>${consultation.email}</span>
+                      <span>${escapeHtml(consultation.email)}</span>
                     </div>
                   ` : ''}
                   ${consultation.sdt ? `
                     <div class="consultation-meta-item">
                       <i class="fas fa-phone"></i>
-                      <span>${consultation.sdt}</span>
+                      <span>${escapeHtml(consultation.sdt)}</span>
                     </div>
                   ` : ''}
                 </div>
                 <div class="consultation-title">
                   <i class="fas fa-comment-dots"></i>
-                  ${consultation.tieuDe || "Yêu cầu tư vấn"}
+                  ${escapeHtml(consultation.tieuDe) || "Yêu cầu tư vấn"}
                 </div>
                 ${consultation.hinhThucTuVan ? `
                   <div class="consultation-type-badge">
                     <i class="fas fa-tag"></i>
-                    ${consultation.hinhThucTuVan}
+                    ${escapeHtml(consultation.hinhThucTuVan)}
                   </div>
                 ` : ''}
                 ${consultation.noiDung ? `
                   <div class="consultation-content-preview">
-                    ${consultation.noiDung}
+                    ${escapeHtml(consultation.noiDung)}
                   </div>
                 ` : ''}
                 <div class="consultation-actions-modern">
                   <div class="status-update-dropdown">
-                    <label class="status-label" for="statusSelect_${consultation.idTv}">Cập nhật trạng thái:</label>
-                    <select class="status-select" id="statusSelect_${consultation.idTv}" 
+                    <label class="status-label" for="statusSelect_${escapeHtml(consultation.idTv)}">Cập nhật trạng thái:</label>
+                    <select class="status-select" id="statusSelect_${escapeHtml(consultation.idTv)}" 
                             onchange="tutorDashboard.updateConsultationStatus('${consultation.idTv}', this.value)"
                             data-current-status="${consultation.trangThai}">
                       <option value="Chưa xử lý" ${status === "Chưa xử lý" ? "selected" : ""}>Chưa xử lý</option>
@@ -3896,9 +3896,9 @@ class TutorDashboard {
 
       const header = document.createElement("div");
       header.className = "week-day-header";
-      header.innerHTML = `${this.getVietnameseDayName(i)}<span>${this.formatDisplayDate(
+      header.innerHTML = `${escapeHtml(this.getVietnameseDayName(i))}<span>${escapeHtml(this.formatDisplayDate(
         current
-      )}</span>`;
+      ))}</span>`;
       dayColumn.appendChild(header);
 
       const slotContainer = document.createElement("div");
@@ -3941,19 +3941,19 @@ class TutorDashboard {
     const status = item.status || "Đang chờ";
 
     card.innerHTML = `
-      <h4>${item.title || "Tư vấn cá nhân"}</h4>
-      <div class="code">${item.referenceCode || item.id || ""}</div>
-      <div class="time-range"><i class="fas fa-clock"></i> ${timeRange}</div>
+      <h4>${escapeHtml(item.title) || "Tư vấn cá nhân"}</h4>
+      <div class="code">${escapeHtml(item.referenceCode) || escapeHtml(item.id) || ""}</div>
+      <div class="time-range"><i class="fas fa-clock"></i> ${escapeHtml(timeRange)}</div>
       <div class="meta">
-        <span><i class="fas fa-user-graduate"></i> ${student}</span>
-        <span><i class="fas fa-location-dot"></i> ${location}</span>
-        <span><i class="fas fa-headset"></i> ${channel}</span>
+        <span><i class="fas fa-user-graduate"></i> ${escapeHtml(student)}</span>
+        <span><i class="fas fa-location-dot"></i> ${escapeHtml(location)}</span>
+        <span><i class="fas fa-headset"></i> ${escapeHtml(channel)}</span>
       </div>
       <div class="badges">
         <span class="badge ${item.online ? "lms" : "center"}">${
       item.online ? "LMS" : "Trực tiếp"
     }</span>
-        <span class="badge">${status}</span>
+        <span class="badge">${escapeHtml(status)}</span>
       </div>
     `;
 
@@ -4718,7 +4718,7 @@ function showStudentDetailsModal(student) {
   const email = student.email || "N/A";
   const phone = student.sdt || student.phone || "N/A";
   const address = student.diaChi || student.address || "N/A";
-  const gender = student.gioiTinh ? (student.gioiTinh === true ? "Nam" : "Nữ") : "N/A";
+  const gender = student.gioiTinh == null ? "N/A" : student.gioiTinh ? "Nam" : "Nữ";
   const status = student.trangThai || student.status || "N/A";
   const note = student.ghiChu || student.notes || "Chưa có ghi chú";
   const studentId = student.idHs || student.id || "";
@@ -4731,25 +4731,25 @@ function showStudentDetailsModal(student) {
                 </div>
                 <div class="modal-body">
                     <div class="student-details">
-                        <h4>${studentName}</h4>
+                        <h4>${escapeHtml(studentName)}</h4>
                         <div class="detail-section">
                             <h5>Thông tin liên hệ</h5>
-                            <p><strong>Email:</strong> ${email}</p>
-                            <p><strong>Số điện thoại:</strong> ${phone}</p>
-                            <p><strong>Địa chỉ:</strong> ${address}</p>
-                            <p><strong>Giới tính:</strong> ${gender}</p>
+                            <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+                            <p><strong>Số điện thoại:</strong> ${escapeHtml(phone)}</p>
+                            <p><strong>Địa chỉ:</strong> ${escapeHtml(address)}</p>
+                            <p><strong>Giới tính:</strong> ${escapeHtml(gender)}</p>
                         </div>
                         <div class="detail-section">
                             <h5>Thông tin học tập</h5>
-                            <p><strong>Lớp:</strong> ${className}</p>
-                            <p><strong>Trạng thái phân công:</strong> ${status}</p>
-                            <p><strong>Ghi chú:</strong> ${note}</p>
+                            <p><strong>Lớp:</strong> ${escapeHtml(className)}</p>
+                            <p><strong>Trạng thái phân công:</strong> ${escapeHtml(status)}</p>
+                            <p><strong>Ghi chú:</strong> ${escapeHtml(note)}</p>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Đóng</button>
-                    ${studentId ? `<button class="btn btn-primary" onclick="addNote('${studentId}')">Thêm ghi chú</button>` : ''}
+                    ${studentId ? `<button class="btn btn-primary" onclick="addNote('${escapeHtml(studentId)}')">Thêm ghi chú</button>` : ''}
                 </div>
             </div>
         `;
@@ -4775,12 +4775,12 @@ function showReportModal(report) {
                 </div>
                 <div class="modal-body">
                     <div class="report-content">
-                        <h4>${report.title}</h4>
-                        <p><strong>Học sinh:</strong> ${report.studentName}</p>
-                        <p><strong>Lớp:</strong> ${report.class}</p>
-                        <p><strong>Thời gian:</strong> ${report.date}</p>
+                        <h4>${escapeHtml(report.title)}</h4>
+                        <p><strong>Học sinh:</strong> ${escapeHtml(report.studentName)}</p>
+                        <p><strong>Lớp:</strong> ${escapeHtml(report.class)}</p>
+                        <p><strong>Thời gian:</strong> ${escapeHtml(report.date)}</p>
                         <div class="report-body">
-                            ${report.content}
+                            ${escapeHtml(report.content)}
                         </div>
                     </div>
                 </div>
@@ -4965,30 +4965,30 @@ function showPaymentDetailsModal(payment) {
                 <div class="modal-body">
                     <div class="payment-details">
                         <div class="detail-row">
-                            <strong>Học sinh:</strong> ${payment.studentName}
+                            <strong>Học sinh:</strong> ${escapeHtml(payment.studentName)}
                         </div>
                         <div class="detail-row">
                             <strong>Số tiền:</strong> ${payment.amount.toLocaleString()} VNĐ
                         </div>
                         <div class="detail-row">
-                            <strong>Loại thanh toán:</strong> ${payment.type}
+                            <strong>Loại thanh toán:</strong> ${escapeHtml(payment.type)}
                         </div>
                         <div class="detail-row">
-                            <strong>Ngày/Giờ:</strong> ${payment.date} ${
-    payment.time
+                            <strong>Ngày/Giờ:</strong> ${escapeHtml(payment.date)} ${
+    escapeHtml(payment.time)
   }
                         </div>
                         <div class="detail-row">
                             <strong>Số biên lai:</strong> ${
-                              payment.receiptNumber
+                              escapeHtml(payment.receiptNumber)
                             }
                         </div>
                         <div class="detail-row">
-                            <strong>Trạng thái:</strong> ${payment.status}
+                            <strong>Trạng thái:</strong> ${escapeHtml(payment.status)}
                         </div>
                         <div class="detail-row">
                             <strong>Ghi chú:</strong> ${
-                              payment.notes || "Không có ghi chú"
+                              escapeHtml(payment.notes) || "Không có ghi chú"
                             }
                         </div>
                     </div>
@@ -5019,7 +5019,7 @@ function showEditPaymentModal(payment) {
                         <div class="form-group">
                             <label for="editAmount">Số tiền (VNĐ)</label>
                             <input type="number" class="form-control" id="editAmount" value="${
-                              payment.amount
+                              escapeHtml(payment.amount)
                             }" required>
                         </div>
                         <div class="form-group">
@@ -5047,7 +5047,7 @@ function showEditPaymentModal(payment) {
                         <div class="form-group">
                             <label for="editNotes">Ghi chú</label>
                             <textarea class="form-control" id="editNotes" rows="3">${
-                              payment.notes || ""
+                              escapeHtml(payment.notes) || ""
                             }</textarea>
                         </div>
                     </form>
@@ -5082,15 +5082,15 @@ function showReceiptModal(receipt) {
                         <div class="receipt-body">
                             <div class="receipt-item">
                                 <span>Số biên lai:</span>
-                                <span>${receipt.receiptNumber}</span>
+                                <span>${escapeHtml(receipt.receiptNumber)}</span>
                             </div>
                             <div class="receipt-item">
                                 <span>Ngày:</span>
-                                <span>${receipt.date}</span>
+                                <span>${escapeHtml(receipt.date)}</span>
                             </div>
                             <div class="receipt-item">
                                 <span>Học sinh:</span>
-                                <span>${receipt.studentName}</span>
+                                <span>${escapeHtml(receipt.studentName)}</span>
                             </div>
                             <div class="receipt-item">
                                 <span>Số tiền:</span>
@@ -5098,11 +5098,11 @@ function showReceiptModal(receipt) {
                             </div>
                             <div class="receipt-item">
                                 <span>Loại:</span>
-                                <span>${receipt.type}</span>
+                                <span>${escapeHtml(receipt.type)}</span>
                             </div>
                             <div class="receipt-item">
                                 <span>Ghi chú:</span>
-                                <span>${receipt.notes || "Không có"}</span>
+                                <span>${escapeHtml(receipt.notes) || "Không có"}</span>
                             </div>
                         </div>
                         <div class="receipt-footer">
@@ -5154,37 +5154,37 @@ function showConsultationDetailsModal(consultation) {
                     <div class="consultation-details">
                         <div class="detail-row">
                             <strong>Học sinh:</strong> ${
-                              consultation.studentName
+                              escapeHtml(consultation.studentName)
                             }
                         </div>
                         <div class="detail-row">
-                            <strong>Lớp:</strong> ${consultation.class}
+                            <strong>Lớp:</strong> ${escapeHtml(consultation.class)}
                         </div>
                         <div class="detail-row">
                             <strong>Chương trình:</strong> ${
-                              consultation.program
+                              escapeHtml(consultation.program)
                             }
                         </div>
                         <div class="detail-row">
-                            <strong>Loại tư vấn:</strong> ${consultation.type}
+                            <strong>Loại tư vấn:</strong> ${escapeHtml(consultation.type)}
                         </div>
                         <div class="detail-row">
-                            <strong>Thời gian:</strong> ${consultation.time}
+                            <strong>Thời gian:</strong> ${escapeHtml(consultation.time)}
                         </div>
                         <div class="detail-row">
-                            <strong>Phòng:</strong> ${consultation.room}
+                            <strong>Phòng:</strong> ${escapeHtml(consultation.room)}
                         </div>
                         <div class="detail-row">
-                            <strong>Trạng thái:</strong> ${consultation.status}
+                            <strong>Trạng thái:</strong> ${escapeHtml(consultation.status)}
                         </div>
                         <div class="detail-row">
                             <strong>Nội dung:</strong> ${
-                              consultation.content || "Chưa có nội dung"
+                              escapeHtml(consultation.content) || "Chưa có nội dung"
                             }
                         </div>
                         <div class="detail-row">
                             <strong>Ghi chú:</strong> ${
-                              consultation.notes || "Không có ghi chú"
+                              escapeHtml(consultation.notes) || "Không có ghi chú"
                             }
                         </div>
                     </div>
@@ -5212,13 +5212,13 @@ function showConsultationReviewModal(consultation) {
                 </div>
                 <div class="modal-body">
                     <div class="consultation-review">
-                        <h4>${consultation.studentName} - ${
-    consultation.type
+                        <h4>${escapeHtml(consultation.studentName)} - ${
+    escapeHtml(consultation.type)
   }</h4>
-                        <p><strong>Thời gian:</strong> ${consultation.time}</p>
+                        <p><strong>Thời gian:</strong> ${escapeHtml(consultation.time)}</p>
                         <p><strong>Nội dung đã tư vấn:</strong></p>
                         <div class="review-content">
-                            ${consultation.content || "Chưa có nội dung"}
+                            ${escapeHtml(consultation.content) || "Chưa có nội dung"}
                         </div>
                         <div class="review-form">
                             <h5>Đánh giá kết quả:</h5>

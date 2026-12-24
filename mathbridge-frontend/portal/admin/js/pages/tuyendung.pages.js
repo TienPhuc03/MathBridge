@@ -135,41 +135,41 @@ function renderJobTable(root, list) {
       statusOptions.forEach((st) => {
         const selected = st === job.trangThai ? "selected" : "";
         opts.push(
-          `<option value="${st}" ${selected}>${st}</option>`
+          `<option value="${escapeHtml(st)}" ${selected}>${escapeHtml(st)}</option>`
         );
       });
     // nếu job.trangThai hiện tại không nằm trong list (hiếm), vẫn add
       if (job.trangThai && !statusOptions.includes(job.trangThai)) {
         opts.push(
-          `<option value="${job.trangThai}" selected>${job.trangThai}</option>`
+          `<option value="${escapeHtml(job.trangThai)}" selected>${escapeHtml(job.trangThai)}</option>`
         );
       }
-      return `<select class="td-job-status-select" data-job-id="${job.idTd || ""}">
+      return `<select class="td-job-status-select" data-job-id="${escapeHtml(job.idTd) || ""}">
                 ${opts.join("")}
               </select>`;
     })();
 
     tr.innerHTML = `
-      <td>${job.idTd || ""}</td>
-      <td>${job.tieuDe || ""}</td>
-      <td>${job.viTri || ""}</td>
-      <td>${job.capBac || ""}</td>
-      <td>${mucLuongStr}</td>
-      <td>${job.kinhNghiem != null ? job.kinhNghiem : ""}</td>
-      <td>${job.soLuongTuyen != null ? job.soLuongTuyen : ""}</td>
-      <td>${hanNopStr}</td>
+      <td>${escapeHtml(job.idTd) || ""}</td>
+      <td>${escapeHtml(job.tieuDe) || ""}</td>
+      <td>${escapeHtml(job.viTri) || ""}</td>
+      <td>${escapeHtml(job.capBac) || ""}</td>
+      <td>${escapeHtml(mucLuongStr)}</td>
+      <td>${job.kinhNghiem != null ? escapeHtml(job.kinhNghiem) : ""}</td>
+      <td>${job.soLuongTuyen != null ? escapeHtml(job.soLuongTuyen) : ""}</td>
+      <td>${escapeHtml(hanNopStr)}</td>
       <td>${statusSelectHtml}</td>
-      <td>${soUngVien}</td>
+      <td>${escapeHtml(soUngVien)}</td>
       <td class="td-actions-cell">
         <button type="button"
                 class="td-link-btn td-job-detail-btn"
-                data-job-id="${job.idTd}">Chi tiết</button>
+                data-job-id="${escapeHtml(job.idTd)}">Chi tiết</button>
         <button type="button"
                 class="td-link-btn td-job-edit-btn"
-                data-job-id="${job.idTd}">Sửa</button>
+                data-job-id="${escapeHtml(job.idTd)}">Sửa</button>
         <button type="button"
                 class="td-link-btn td-job-delete-btn"
-                data-job-id="${job.idTd}">Xóa</button>
+                data-job-id="${escapeHtml(job.idTd)}">Xóa</button>
       </td>
     `;
 
@@ -421,29 +421,29 @@ function renderCandidateTable(root, list) {
     const soTin = c.soTinDaUngTuyen != null ? c.soTinDaUngTuyen : 0;
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${c.idUv || ""}</td>
-      <td>${c.hoTen || ""}</td>
-      <td>${c.email || ""}</td>
-      <td>${c.sdt || ""}</td>
+      <td>${escapeHtml(c.idUv) || ""}</td>
+      <td>${escapeHtml(c.hoTen) || ""}</td>
+      <td>${escapeHtml(c.email) || ""}</td>
+      <td>${escapeHtml(c.sdt) || ""}</td>
       <td>${
         c.cvUrl
-          ? `<a href="${c.cvUrl}" target="_blank" rel="noopener" class="td-link">Xem CV</a>`
+          ? `<a href="${safeUrl(c.cvUrl)}" target="_blank" rel="noopener" class="td-link">Xem CV</a>`
           : "—"
       }</td>
       <td>${
         c.linkProfile
-          ? `<a href="${c.linkProfile}" target="_blank" rel="noopener" class="td-link">Profile</a>`
+          ? `<a href="${safeUrl(c.linkProfile)}" target="_blank" rel="noopener" class="td-link">Profile</a>`
           : "—"
       }</td>
-      <td>${c.trangThaiHoSo || ""}</td>
-      <td>${c.ghiChu || ""}</td>
-      <td>${soTin}</td>
+      <td>${escapeHtml(c.trangThaiHoSo) || ""}</td>
+      <td>${escapeHtml(c.ghiChu) || ""}</td>
+      <td>${escapeHtml(soTin)}</td>
       <td class="td-actions-cell">
         <button type="button" class="td-link-btn td-candidate-edit-btn" data-candidate-id="${
-          c.idUv
+          escapeHtml(c.idUv)
         }">Sửa</button>
         <button type="button" class="td-link-btn td-candidate-delete-btn" data-candidate-id="${
-          c.idUv
+          escapeHtml(c.idUv)
         }">Xóa</button>
       </td>
     `;
@@ -963,16 +963,16 @@ async function showJobDetailModal(root, idTd) {
         list.forEach((c) => {
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td>${c.idUv || ""}</td>
-            <td>${c.hoTen || ""}</td>
-            <td>${c.email || ""}</td>
-            <td>${c.sdt || ""}</td>
-            <td>${c.trangThaiHoSo || ""}</td>
+            <td>${escapeHtml(c.idUv) || ""}</td>
+            <td>${escapeHtml(c.hoTen) || ""}</td>
+            <td>${escapeHtml(c.email) || ""}</td>
+            <td>${escapeHtml(c.sdt) || ""}</td>
+            <td>${escapeHtml(c.trangThaiHoSo) || ""}</td>
             <td class="td-actions-cell">
               <button type="button"
                       class="td-link-btn td-remove-mapping-btn"
-                      data-id-td="${detail.idTd}"
-                      data-id-uv="${c.idUv}">
+                      data-id-td="${escapeHtml(detail.idTd)}"
+                      data-id-uv="${escapeHtml(c.idUv)}">
                 Bỏ gán
               </button>
             </td>

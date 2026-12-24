@@ -106,7 +106,7 @@ async function loadRolesForFilterAndMultiselect() {
         allRolesCache
           .map(
             (r) =>
-              `<option value="${r.idRole}">${r.tenVaiTro || r.idRole}</option>`
+              `<option value="${escapeHtml(r.idRole)}">${escapeHtml(r.tenVaiTro) || escapeHtml(r.idRole)}</option>`
           )
           .join("");
       if (currentValue) {
@@ -120,7 +120,7 @@ async function loadRolesForFilterAndMultiselect() {
       multiSelect.innerHTML = allRolesCache
         .map(
           (r) =>
-            `<option value="${r.idRole}">${r.tenVaiTro || r.idRole}</option>`
+            `<option value="${escapeHtml(r.idRole)}">${escapeHtml(r.tenVaiTro) || escapeHtml(r.idRole)}</option>`
         )
         .join("");
     }
@@ -137,8 +137,8 @@ function getStatusChip(trangThai) {
   if (trangThai === "LOCKED") dotClass = "tkpq-chip-dot locked";
 
   return `<span class="tkpq-chip">
-    <span class="${dotClass}"></span>
-    <span>${text}</span>
+    <span class="${escapeHtml(dotClass)}"></span>
+    <span>${escapeHtml(text)}</span>
   </span>`;
 }
 
@@ -192,14 +192,14 @@ function renderAccountsTable(response) {
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${acc.idTk || ""}</td>
-      <td>${acc.email || ""}</td>
-      <td>${getOwnerTypeFromAccount(acc)}</td>
-      <td>${formatOwnerText(acc)}</td>
+      <td>${escapeHtml(acc.idTk) || ""}</td>
+      <td>${escapeHtml(acc.email) || ""}</td>
+      <td>${escapeHtml(getOwnerTypeFromAccount(acc))}</td>
+      <td>${escapeHtml(formatOwnerText(acc))}</td>
       <td>
         ${
           rolesText
-            ? `<span class="tkpq-chip small">${rolesText}</span>`
+            ? `<span class="tkpq-chip small">${escapeHtml(rolesText)}</span>`
             : "-"
         }
       </td>
@@ -209,7 +209,7 @@ function renderAccountsTable(response) {
         <button
           type="button"
           class="btn ghost tkpq-btn-edit-account"
-          data-id="${acc.idTk}"
+          data-id="${escapeHtml(acc.idTk)}"
           title="Chỉnh sửa tài khoản"
         >
           <i class="ri-edit-line"></i>
@@ -526,21 +526,21 @@ function renderRolesTable(response) {
   items.forEach((role) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `
-      <td>${role.idRole || ""}</td>
-      <td>${role.tenVaiTro || ""}</td>
-      <td>${role.ghiChu || ""}</td>
+      <td>${escapeHtml(role.idRole) || ""}</td>
+      <td>${escapeHtml(role.tenVaiTro) || ""}</td>
+      <td>${escapeHtml(role.ghiChu) || ""}</td>
       <td>
         <button
           type="button"
           class="btn ghost tkpq-btn-edit-role"
-          data-id="${role.idRole}"
+          data-id="${escapeHtml(role.idRole)}"
         >
           <i class="ri-edit-line"></i>
         </button>
         <button
           type="button"
           class="btn ghost tkpq-btn-delete-role"
-          data-id="${role.idRole}"
+          data-id="${escapeHtml(role.idRole)}"
         >
           <i class="ri-delete-bin-line"></i>
         </button>

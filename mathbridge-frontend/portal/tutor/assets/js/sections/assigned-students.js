@@ -214,53 +214,53 @@
           const trangThaiClass = getStatusClass(trangThai);
           const trangThaiText = getStatusText(trangThai);
           const ghiChu = student.ghiChu || "Không có ghi chú";
-          const gioiTinhIcon = student.gioiTinh ? "fa-venus" : "fa-mars";
-          const gioiTinhText = student.gioiTinh ? "Nữ" : "Nam";
+          const gioiTinhIcon = student.gioiTinh ? "fa-mars" : "fa-venus";
+          const gioiTinhText = student.gioiTinh ? "Nam" : "Nữ";
 
           return `
-            <div class="table-row student-row" data-student-id="${student.idHs}">
+            <div class="table-row student-row" data-student-id="${escapeHtml(student.idHs)}">
               <div class="col-name">
-                <div class="student-avatar">${initials}</div>
+                <div class="student-avatar">${escapeHtml(initials)}</div>
                 <div class="student-info">
                   <div class="student-name">
-                    ${student.hoTen || "N/A"}
-                    <i class="fas ${gioiTinhIcon}" title="${gioiTinhText}"></i>
+                    ${escapeHtml(student.hoTen) || "N/A"}
+                    <i class="fas ${escapeHtml(gioiTinhIcon)}" title="${escapeHtml(gioiTinhText)}"></i>
                   </div>
-                  <div class="student-id">${student.idHs || ""}</div>
+                  <div class="student-id">${escapeHtml(student.idHs) || ""}</div>
                 </div>
               </div>
               <div class="contact-info">
                 <div class="contact-item">
                   <i class="fas fa-envelope"></i>
-                  <a href="mailto:${student.email || ""}">${student.email || "N/A"}</a>
+                  <a href="mailto:${escapeHtml(student.email) || ""}">${escapeHtml(student.email) || "N/A"}</a>
                 </div>
                 <div class="contact-item">
                   <i class="fas fa-phone"></i>
-                  <a href="tel:${student.sdt || ""}">${student.sdt || "N/A"}</a>
+                  <a href="tel:${escapeHtml(student.sdt) || ""}">${escapeHtml(student.sdt) || "N/A"}</a>
                 </div>
                 <div class="contact-item">
                   <i class="fas fa-map-marker-alt"></i>
-                  <span>${student.diaChi || "N/A"}</span>
+                  <span>${escapeHtml(student.diaChi) || "N/A"}</span>
                 </div>
               </div>
               <div class="class-info">
                 <i class="fas fa-school"></i>
-                <span>${student.className || "-"}</span>
+                <span>${escapeHtml(student.className) || "-"}</span>
               </div>
               <div class="date-info">
                 <i class="fas fa-calendar-check"></i>
-                <span>${ngayBatDau}</span>
+                <span>${escapeHtml(ngayBatDau)}</span>
               </div>
               <div class="date-info">
                 <i class="fas fa-calendar-times"></i>
-                <span>${ngayKetThuc}</span>
+                <span>${escapeHtml(ngayKetThuc)}</span>
               </div>
               <div>
-                <span class="status-badge ${trangThaiClass}">${trangThaiText}</span>
+                <span class="status-badge ${escapeHtml(trangThaiClass)}">${escapeHtml(trangThaiText)}</span>
               </div>
               <div class="notes-info">
-                <span class="notes-preview" title="${ghiChu}">${
-            ghiChu.length > 50 ? ghiChu.substring(0, 50) + "..." : ghiChu
+                <span class="notes-preview" title="${escapeHtml(ghiChu)}">${
+            ghiChu.length > 50 ? escapeHtml(ghiChu.substring(0, 50)) + "..." : escapeHtml(ghiChu)
           }</span>
               </div>
               <div class="action-buttons">

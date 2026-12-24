@@ -145,8 +145,8 @@ async function loadDropdownData() {
         campuses
           .map(
             (cs) =>
-              `<option value="${cs.idCs}">${
-                cs.tenCoSo || cs.tencoso || cs.tenCOSO
+              `<option value="${escapeHtml(cs.idCs)}">${
+                escapeHtml(cs.tenCoSo) || escapeHtml(cs.tencoso) || escapeHtml(cs.tenCOSO)
               }</option>`
           )
           .join("");
@@ -158,8 +158,8 @@ async function loadDropdownData() {
         campuses
           .map(
             (cs) =>
-              `<option value="${cs.idCs}">${
-                cs.tenCoSo || cs.tencoso || cs.tenCOSO
+              `<option value="${escapeHtml(cs.idCs)}">${
+                escapeHtml(cs.tenCoSo) || escapeHtml(cs.tencoso) || escapeHtml(cs.tenCOSO)
               }</option>`
           )
           .join("");
@@ -174,8 +174,8 @@ async function loadDropdownData() {
         roles
           .map(
             (r) =>
-              `<option value="${r.idRole}">${
-                r.tenVaiTro || r.tenvaitro
+              `<option value="${escapeHtml(r.idRole)}">${
+                escapeHtml(r.tenVaiTro) || escapeHtml(r.tenvaitro)
               }</option>`
           )
           .join("");
@@ -227,7 +227,7 @@ function fillAccountSelectForCreate() {
         ].filter(Boolean);
 
         const label = parts.join(" ");
-        return `<option value="${idTk}">${label}</option>`;
+        return `<option value="${escapeHtml(idTk)}">${escapeHtml(label)}</option>`;
       })
       .join("");
 }
@@ -508,7 +508,7 @@ function populateStaffForm(staff) {
     const email = staff.email || staff.Email || "";
     const label = idTk ? `${idTk} - ${email}` : email || "Không có tài khoản";
     accountSelect.disabled = true;
-    accountSelect.innerHTML = `<option value="${idTk}">${label}</option>`;
+    accountSelect.innerHTML = `<option value="${escapeHtml(idTk)}">${escapeHtml(label)}</option>`;
   }
 
   const active =
@@ -701,7 +701,7 @@ function buildContractTypeFilterOptionsFromState() {
 
   select.innerHTML =
     '<option value="">Tất cả loại HĐ</option>' +
-    types.map((t) => `<option value="${t}">${t}</option>`).join("");
+    types.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
 
   if (types.includes(current)) {
     select.value = current;

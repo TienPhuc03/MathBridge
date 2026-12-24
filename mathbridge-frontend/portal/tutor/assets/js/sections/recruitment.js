@@ -102,42 +102,42 @@
       const shortDesc = job.moTaNgan ? (job.moTaNgan.length > 50 ? job.moTaNgan.substring(0, 50) + '...' : job.moTaNgan) : '-';
       
       return `
-        <div class="table-row job-row" data-job-id="${job.idTd}">
+        <div class="table-row job-row" data-job-id="${escapeHtml(job.idTd)}">
           <div class="col-title">
-            <div class="job-title-main">${job.tieuDe || '-'}</div>
-            <div class="job-id">ID: ${job.idTd || '-'}</div>
+            <div class="job-title-main">${escapeHtml(job.tieuDe) || '-'}</div>
+            <div class="job-id">ID: ${escapeHtml(job.idTd) || '-'}</div>
           </div>
           <div class="col-position">
             <i class="fas fa-map-marker-alt"></i>
-            <span>${job.viTri || '-'}</span>
+            <span>${escapeHtml(job.viTri) || '-'}</span>
           </div>
           <div class="col-desc">
-            <span title="${job.moTaNgan || ''}">${shortDesc}</span>
+            <span title="${escapeHtml(job.moTaNgan) || ''}">${escapeHtml(shortDesc)}</span>
           </div>
           <div class="col-salary">
-            ${salary ? `<i class="fas fa-money-bill-wave"></i> ${salary}` : '-'}
+            ${salary ? `<i class="fas fa-money-bill-wave"></i> ${escapeHtml(salary)}` : '-'}
           </div>
           <div class="col-experience">
-            ${job.kinhNghiem !== null && job.kinhNghiem !== undefined ? `<i class="fas fa-briefcase"></i> ${job.kinhNghiem} năm` : '-'}
+            ${job.kinhNghiem !== null && job.kinhNghiem !== undefined ? `<i class="fas fa-briefcase"></i> ${escapeHtml(job.kinhNghiem)} năm` : '-'}
           </div>
           <div class="col-quantity">
-            ${job.soLuongTuyen ? `<i class="fas fa-users"></i> ${job.soLuongTuyen} người` : '-'}
+            ${job.soLuongTuyen ? `<i class="fas fa-users"></i> ${escapeHtml(job.soLuongTuyen)} người` : '-'}
           </div>
           <div class="col-deadline">
             <i class="fas fa-calendar-alt"></i>
-            <span>${deadline}</span>
+            <span>${escapeHtml(deadline)}</span>
           </div>
           <div class="col-status">
-            <span class="job-status-badge ${statusClass}">${job.trangThai || 'Chưa xác định'}</span>
+            <span class="job-status-badge ${escapeHtml(statusClass)}">${escapeHtml(job.trangThai) || 'Chưa xác định'}</span>
           </div>
           <div class="col-actions">
-            <button class="btn btn-sm btn-primary view-job-btn" data-job-id="${job.idTd}" title="Xem chi tiết">
+            <button class="btn btn-sm btn-primary view-job-btn" data-job-id="${escapeHtml(job.idTd)}" title="Xem chi tiết">
               <i class="fas fa-eye"></i>
             </button>
-            <button class="btn btn-sm btn-secondary edit-job-btn" data-job-id="${job.idTd}" title="Chỉnh sửa">
+            <button class="btn btn-sm btn-secondary edit-job-btn" data-job-id="${escapeHtml(job.idTd)}" title="Chỉnh sửa">
               <i class="fas fa-edit"></i>
             </button>
-            <button class="btn btn-sm btn-danger delete-job-btn" data-job-id="${job.idTd}" title="Xóa">
+            <button class="btn btn-sm btn-danger delete-job-btn" data-job-id="${escapeHtml(job.idTd)}" title="Xóa">
               <i class="fas fa-trash-alt"></i>
             </button>
           </div>
@@ -478,49 +478,49 @@
       body.innerHTML = `
         <div class="job-details-content">
           <div class="job-details-header">
-            <h2 class="job-details-title">${job.tieuDe || '-'}</h2>
-            <p class="job-details-position">${job.viTri || '-'}</p>
+            <h2 class="job-details-title">${escapeHtml(job.tieuDe) || '-'}</h2>
+            <p class="job-details-position">${escapeHtml(job.viTri) || '-'}</p>
           </div>
 
           <div class="job-details-meta">
             ${job.capBac ? `
               <div class="job-details-meta-item">
                 <span class="job-details-meta-label">Cấp bậc</span>
-                <span class="job-details-meta-value">${job.capBac}</span>
+                <span class="job-details-meta-value">${escapeHtml(job.capBac)}</span>
               </div>
             ` : ''}
             ${job.hinhThucLamViec ? `
               <div class="job-details-meta-item">
                 <span class="job-details-meta-label">Hình thức</span>
-                <span class="job-details-meta-value">${job.hinhThucLamViec}</span>
+                <span class="job-details-meta-value">${escapeHtml(job.hinhThucLamViec)}</span>
               </div>
             ` : ''}
             ${job.mucLuongTu || job.mucLuongDen ? `
               <div class="job-details-meta-item">
                 <span class="job-details-meta-label">Mức lương</span>
-                <span class="job-details-meta-value">${this.formatSalary(job.mucLuongTu, job.mucLuongDen) || '-'}</span>
+                <span class="job-details-meta-value">${escapeHtml(this.formatSalary(job.mucLuongTu, job.mucLuongDen)) || '-'}</span>
               </div>
             ` : ''}
             ${job.kinhNghiem !== null && job.kinhNghiem !== undefined ? `
               <div class="job-details-meta-item">
                 <span class="job-details-meta-label">Kinh nghiệm</span>
-                <span class="job-details-meta-value">${job.kinhNghiem} năm</span>
+                <span class="job-details-meta-value">${escapeHtml(job.kinhNghiem)} năm</span>
               </div>
             ` : ''}
             ${job.soLuongTuyen ? `
               <div class="job-details-meta-item">
                 <span class="job-details-meta-label">Số lượng tuyển</span>
-                <span class="job-details-meta-value">${job.soLuongTuyen} người</span>
+                <span class="job-details-meta-value">${escapeHtml(job.soLuongTuyen)} người</span>
               </div>
             ` : ''}
             <div class="job-details-meta-item">
               <span class="job-details-meta-label">Hạn nộp</span>
-              <span class="job-details-meta-value">${deadline}</span>
+              <span class="job-details-meta-value">${escapeHtml(deadline)}</span>
             </div>
             <div class="job-details-meta-item">
               <span class="job-details-meta-label">Trạng thái</span>
               <span class="job-details-meta-value">
-                <span class="job-status-badge ${this.getStatusClass(job.trangThai)}">${job.trangThai || 'Chưa xác định'}</span>
+                <span class="job-status-badge ${escapeHtml(this.getStatusClass(job.trangThai))}">${escapeHtml(job.trangThai) || 'Chưa xác định'}</span>
               </span>
             </div>
           </div>
@@ -528,14 +528,14 @@
           ${job.moTaNgan ? `
             <div class="job-details-section">
               <h4>Mô tả ngắn</h4>
-              <p>${job.moTaNgan}</p>
+              <p>${escapeHtml(job.moTaNgan)}</p>
             </div>
           ` : ''}
 
           ${job.moTa ? `
             <div class="job-details-section">
               <h4>Mô tả công việc</h4>
-              <p>${job.moTa}</p>
+              <p>${escapeHtml(job.moTa)}</p>
             </div>
           ` : ''}
 
@@ -543,7 +543,7 @@
             <div class="job-details-section">
               <h4>Yêu cầu</h4>
               <ul class="job-details-requirements">
-                ${requirements.map(req => `<li>${req}</li>`).join('')}
+                ${requirements.map(req => `<li>${escapeHtml(req)}</li>`).join('')}
               </ul>
             </div>
           ` : ''}

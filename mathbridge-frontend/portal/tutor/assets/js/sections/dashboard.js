@@ -216,11 +216,11 @@
             return `
               <div class="student-item" onclick="window.tutorDashboard.viewStudentDetails('${student.idHs}')">
                 <div class="student-info">
-                  <h4>${student.hoTen || "N/A"}</h4>
-                  <p>${student.className || "Chưa có lớp"} • ${student.trangThai || "Đang phụ trách"}</p>
+                  <h4>${escapeHtml(student.hoTen) || "N/A"}</h4>
+                  <p>${escapeHtml(student.className) || "Chưa có lớp"} • ${escapeHtml(student.trangThai) || "Đang phụ trách"}</p>
                 </div>
                 <div class="student-status">
-                  <span class="status-badge ${priority.class}">${priority.text}</span>
+                  <span class="status-badge ${escapeHtml(priority.class)}">${escapeHtml(priority.text)}</span>
                 </div>
               </div>
             `;
@@ -263,14 +263,14 @@
             return `
               <div class="support-request-item" onclick="window.tutorDashboard.viewSupportDetails('${request.idYc}')">
                 <div class="support-request-header">
-                  <div class="support-request-title">${request.tieuDe || "Yêu cầu hỗ trợ"}</div>
-                  <span class="support-request-status ${statusClass}">${request.trangThai || "Chưa xử lý"}</span>
+                  <div class="support-request-title">${escapeHtml(request.tieuDe) || "Yêu cầu hỗ trợ"}</div>
+                  <span class="support-request-status ${escapeHtml(statusClass)}">${escapeHtml(request.trangThai) || "Chưa xử lý"}</span>
                 </div>
                 <div class="support-request-student">
-                  <i class="fas fa-user"></i> ${request.studentName || "Học sinh"}
+                  <i class="fas fa-user"></i> ${escapeHtml(request.studentName) || "Học sinh"}
                 </div>
                 <div class="support-request-time">
-                  <i class="fas fa-clock"></i> ${timeAgo}
+                  <i class="fas fa-clock"></i> ${escapeHtml(timeAgo)}
                 </div>
               </div>
             `;
@@ -297,11 +297,11 @@
         .map((activity) => `
           <div class="activity-item">
             <div class="activity-icon">
-              <i class="fas ${activity.icon}"></i>
+              <i class="fas ${escapeHtml(activity.icon)}"></i>
             </div>
             <div class="activity-content">
-              <p><strong>${activity.text}</strong></p>
-              <span class="activity-time">${activity.time}</span>
+              <p><strong>${escapeHtml(activity.text)}</strong></p>
+              <span class="activity-time">${escapeHtml(activity.time)}</span>
             </div>
           </div>
         `)
@@ -432,8 +432,8 @@
               return `
                 <div class="consultation-item" onclick="tutorDashboard.switchSection('consultation-schedule')">
                   <div class="consultation-time">
-                    <div class="consultation-time-main">${timeStr}${endTimeStr ? ` - ${endTimeStr}` : ''}</div>
-                    <div class="consultation-date">${dateStr}</div>
+                    <div class="consultation-time-main">${escapeHtml(timeStr)}${endTimeStr ? ` - ${escapeHtml(endTimeStr)}` : ''}</div>
+                    <div class="consultation-date">${escapeHtml(dateStr)}</div>
                   </div>
                   <div class="consultation-info">
                     <div class="consultation-title">${title}</div>
@@ -451,8 +451,8 @@
                       <i class="fas ${consultation.online ? 'fa-laptop' : 'fa-building'}"></i>
                       ${consultation.online ? 'Online' : 'Trực tiếp'}
                     </span>
-                    <span class="status-badge ${statusClass}">
-                      <i class="fas ${statusIcon}"></i>
+                    <span class="status-badge ${escapeHtml(statusClass)}">
+                      <i class="fas ${escapeHtml(statusIcon)}"></i>
                       ${statusText}
                     </span>
                   </div>
@@ -475,10 +475,7 @@
     },
 
     escapeHtml(text) {
-      if (!text) return '';
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return window.escapeHtml(text);
     }
   };
 

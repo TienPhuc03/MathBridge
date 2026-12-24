@@ -203,18 +203,18 @@
       const timeAgo = getTimeAgo(request.thoiDiemTao);
 
       return `
-        <div class="support-card ${isClosed ? "closed" : ""}" data-id="${request.idYc}" data-status="${statusText}">
+        <div class="support-card ${isClosed ? "closed" : ""}" data-id="${escapeHtml(request.idYc)}" data-status="${escapeHtml(statusText)}">
           <div class="support-card-header">
             <div class="support-title-section">
               <h3 class="support-title">
                 <i class="fas fa-question-circle"></i>
-                ${request.tieuDe || "Yêu cầu hỗ trợ"}
+                ${escapeHtml(request.tieuDe) || "Yêu cầu hỗ trợ"}
               </h3>
-              <span class="support-time-ago">${timeAgo}</span>
+              <span class="support-time-ago">${escapeHtml(timeAgo)}</span>
             </div>
-            <span class="status-badge ${statusClass}">
+            <span class="status-badge ${escapeHtml(statusClass)}">
               <i class="fas fa-circle"></i>
-              ${statusText}
+              ${escapeHtml(statusText)}
             </span>
           </div>
           
@@ -224,18 +224,18 @@
                 <i class="fas fa-user-graduate"></i>
               </div>
               <div class="student-details">
-                <h4 class="student-name">${studentName}</h4>
+                <h4 class="student-name">${escapeHtml(studentName)}</h4>
                 <div class="student-contact">
                   ${request.studentEmail ? `
                     <span class="contact-item">
                       <i class="fas fa-envelope"></i>
-                      ${request.studentEmail}
+                      ${escapeHtml(request.studentEmail)}
                     </span>
                   ` : ""}
                   ${request.studentPhone ? `
                     <span class="contact-item">
                       <i class="fas fa-phone"></i>
-                      ${request.studentPhone}
+                      ${escapeHtml(request.studentPhone)}
                     </span>
                   ` : ""}
                 </div>
@@ -244,21 +244,21 @@
             
             <div class="support-class-info">
               <i class="fas fa-book-open"></i>
-              <span>${tenLop}${chuongTrinh}</span>
+              <span>${escapeHtml(tenLop)}${escapeHtml(chuongTrinh)}</span>
             </div>
             
             <div class="support-content">
               <div class="support-type">
                 <i class="fas fa-tag"></i>
-                <span>${loaiYeuCau}</span>
+                <span>${escapeHtml(loaiYeuCau)}</span>
               </div>
-              <p class="support-description">${noiDungShort}</p>
+              <p class="support-description">${escapeHtml(noiDungShort)}</p>
             </div>
             
             ${request.fileUrl ? `
               <div class="support-attachment">
                 <i class="fas fa-paperclip"></i>
-                <a href="${request.fileUrl}" target="_blank" class="attachment-link">
+                <a href="${safeUrl(request.fileUrl)}" target="_blank" class="attachment-link">
                   Xem file đính kèm
                   <i class="fas fa-external-link-alt"></i>
                 </a>
@@ -268,7 +268,7 @@
             <div class="support-meta">
               <span class="meta-item">
                 <i class="fas fa-clock"></i>
-                ${formattedDate}
+                ${escapeHtml(formattedDate)}
               </span>
               ${isClosed ? `
                 <span class="meta-item closed-time">
@@ -285,7 +285,7 @@
               Chi tiết
             </button>
             ${!isClosed ? `
-              <button class="btn btn-sm btn-success" onclick="window.supportModule.markAsProcessed('${request.idYc}')">
+              <button class="btn btn-sm btn-success" onclick="window.supportModule.markAsProcessed('${escapeHtml(request.idYc)}')">
                 <i class="fas fa-check"></i>
                 Đánh dấu đã xử lý
               </button>

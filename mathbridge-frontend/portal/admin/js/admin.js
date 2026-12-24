@@ -1,4 +1,5 @@
 // portal/admin/js/admin.js
+import "../../../assets/js/utils/escape-html.js";
 import { ensureAdminAuthenticated } from "./admin-auth-guard.js";
 
 // Bắt buộc đã login + có role admin

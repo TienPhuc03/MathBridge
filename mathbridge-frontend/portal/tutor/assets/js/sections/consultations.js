@@ -232,52 +232,52 @@
             }">
               <div class="consultation-time-modern">
                 <i class="fas fa-clock"></i>
-                ${timeAgo}
+                ${escapeHtml(timeAgo)}
               </div>
               <div class="consultation-card-header">
                 <div class="consultation-avatar-modern">
-                  <span class="avatar-initials">${initials}</span>
+                  <span class="avatar-initials">${escapeHtml(initials)}</span>
                 </div>
                 <div class="consultation-main-info">
                   <div class="consultation-name-row">
-                    <h3 class="consultation-name">${name}</h3>
-                    <span class="consultation-status-badge ${statusBadgeClass}">
-                      ${consultation.trangThai}
+                    <h3 class="consultation-name">${escapeHtml(name)}</h3>
+                    <span class="consultation-status-badge ${escapeHtml(statusBadgeClass)}">
+                      ${escapeHtml(consultation.trangThai)}
                     </span>
                   </div>
                   <div class="consultation-meta-row">
                     ${consultation.email ? `
                       <div class="consultation-meta-item">
                         <i class="fas fa-envelope"></i>
-                        <span>${consultation.email}</span>
+                        <span>${escapeHtml(consultation.email)}</span>
                       </div>
                     ` : ''}
                     ${consultation.sdt ? `
                       <div class="consultation-meta-item">
                         <i class="fas fa-phone"></i>
-                        <span>${consultation.sdt}</span>
+                        <span>${escapeHtml(consultation.sdt)}</span>
                       </div>
                     ` : ''}
                   </div>
                   <div class="consultation-title">
                     <i class="fas fa-comment-dots"></i>
-                    ${consultation.tieuDe || "Yêu cầu tư vấn"}
+                    ${escapeHtml(consultation.tieuDe) || "Yêu cầu tư vấn"}
                   </div>
                   ${consultation.hinhThucTuVan ? `
                     <div class="consultation-type-badge">
                       <i class="fas fa-tag"></i>
-                      ${consultation.hinhThucTuVan}
+                      ${escapeHtml(consultation.hinhThucTuVan)}
                     </div>
                   ` : ''}
                   ${consultation.noiDung ? `
                     <div class="consultation-content-preview">
-                      ${consultation.noiDung}
+                      ${escapeHtml(consultation.noiDung)}
                     </div>
                   ` : ''}
                   <div class="consultation-actions-modern">
                     <div class="status-update-dropdown">
-                      <label class="status-label" for="statusSelect_${consultation.idTv}">Cập nhật trạng thái:</label>
-                      <select class="status-select" id="statusSelect_${consultation.idTv}" 
+                      <label class="status-label" for="statusSelect_${escapeHtml(consultation.idTv)}">Cập nhật trạng thái:</label>
+                      <select class="status-select" id="statusSelect_${escapeHtml(consultation.idTv)}" 
                               onchange="window.consultationsModule.updateStatus('${consultation.idTv}', this.value)"
                               data-current-status="${consultation.trangThai}">
                         <option value="Chưa xử lý" ${status === "Chưa xử lý" ? "selected" : ""}>Chưa xử lý</option>

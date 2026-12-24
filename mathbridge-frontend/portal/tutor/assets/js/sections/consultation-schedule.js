@@ -359,7 +359,7 @@
           } else {
             badgeClass += ' badge-few';
           }
-          dayBadge = `<div class="${badgeClass}">${consultationCount} tư vấn</div>`;
+          dayBadge = `<div class="${escapeHtml(badgeClass)}">${escapeHtml(consultationCount)} tư vấn</div>`;
         }
 
         if (date < today && consultationCount === 0) {
@@ -367,7 +367,7 @@
         }
 
         calendarHTML += `
-          <div class="${dayClass}" data-date="${dateKey}" onclick="window.consultationScheduleModule && window.consultationScheduleModule.showDaySchedule('${dateKey}')">
+          <div class="${escapeHtml(dayClass)}" data-date="${escapeHtml(dateKey)}" onclick="window.consultationScheduleModule && window.consultationScheduleModule.showDaySchedule('${dateKey}')">
             <span class="day-number">${day}</span>
             ${dayBadge}
           </div>
@@ -446,8 +446,8 @@
           return `
             <div class="schedule-modal-item ${online ? 'online' : 'onsite'}">
               <div class="schedule-modal-time">
-                <div class="time-display">${startTime}</div>
-                <div class="time-end">${endTime}</div>
+                <div class="time-display">${escapeHtml(startTime)}</div>
+                <div class="time-end">${escapeHtml(endTime)}</div>
               </div>
               <div class="schedule-modal-content">
                 <div class="consultation-header">
@@ -455,10 +455,10 @@
                   <div class="consultation-badges">
                     <span class="badge ${online ? 'badge-online' : 'badge-onsite'}">
                       <i class="fas ${online ? 'fa-laptop' : 'fa-building'}"></i>
-                      ${online}
+                      ${escapeHtml(online)}
                     </span>
-                    <span class="badge status-badge ${statusClass}">
-                      <i class="fas ${statusIcon}"></i>
+                    <span class="badge status-badge ${escapeHtml(statusClass)}">
+                      <i class="fas ${escapeHtml(statusIcon)}"></i>
                       ${this.escapeHtml(status)}
                     </span>
                   </div>
@@ -476,7 +476,7 @@
                       <i class="fas fa-clock"></i>
                       <div class="detail-content">
                         <span class="detail-label">Thời gian</span>
-                        <span class="detail-value">${startTime} → ${endTime}</span>
+                        <span class="detail-value">${escapeHtml(startTime)} → ${escapeHtml(endTime)}</span>
                       </div>
                     </div>
                   </div>
@@ -516,9 +516,7 @@
     },
 
     escapeHtml(text) {
-      const div = document.createElement('div');
-      div.textContent = text;
-      return div.innerHTML;
+      return window.escapeHtml(text);
     }
   };
 

@@ -96,9 +96,9 @@ function createStatusChip(status, type = "invoice") {
   else if (status === "HOAN_TIEN") icon = "ri-arrow-go-back-line";
   else if (status === "HUY") icon = "ri-close-circle-line";
 
-  return `<span class="${className}">
-    <i class="${icon}"></i>
-    <span>${status}</span>
+  return `<span class="${escapeHtml(className)}">
+    <i class="${escapeHtml(icon)}"></i>
+    <span>${escapeHtml(status)}</span>
   </span>`;
 }
 
@@ -313,22 +313,22 @@ function renderHoaDonTable() {
       } = hd;
 
       return `
-        <tr data-id="${idHoaDon}">
-          <td>${idHoaDon || ""}</td>
-          <td>${tenHocSinh || idHs || ""}</td>
-          <td>${tenLop || idLh || ""}</td>
-          <td>${soThang || ""}</td>
+        <tr data-id="${escapeHtml(idHoaDon)}">
+          <td>${escapeHtml(idHoaDon) || ""}</td>
+          <td>${escapeHtml(tenHocSinh) || escapeHtml(idHs) || ""}</td>
+          <td>${escapeHtml(tenLop) || escapeHtml(idLh) || ""}</td>
+          <td>${escapeHtml(soThang) || ""}</td>
           <td>${formatCurrency(tongTien)}</td>
-          <td>${safeDateStr(ngayDangKy)}</td>
-          <td>${safeDateStr(hanThanhToan)}</td>
-          <td>${safeDateStr(ngayThanhToan)}</td>
+          <td>${escapeHtml(safeDateStr(ngayDangKy))}</td>
+          <td>${escapeHtml(safeDateStr(hanThanhToan))}</td>
+          <td>${escapeHtml(safeDateStr(ngayThanhToan))}</td>
           <td>${createStatusChip(trangThai, "invoice")}</td>
           <td>
             <div class="tc-actions">
-              <button class="tc-action-btn" data-tc-edit-hoadon="${idHoaDon}">
+              <button class="tc-action-btn" data-tc-edit-hoadon="${escapeHtml(idHoaDon)}">
                 <i class="ri-pencil-line"></i>
               </button>
-              <button class="tc-action-btn" data-tc-delete-hoadon="${idHoaDon}">
+              <button class="tc-action-btn" data-tc-delete-hoadon="${escapeHtml(idHoaDon)}">
                 <i class="ri-delete-bin-line"></i>
               </button>
             </div>
@@ -367,20 +367,20 @@ function renderLichSuTable() {
       } = ls;
 
       return `
-        <tr data-id="${idLs}">
-          <td>${idLs || ""}</td>
+        <tr data-id="${escapeHtml(idLs)}">
+          <td>${escapeHtml(idLs) || ""}</td>
           <td>${formatCurrency(tongTien)}</td>
           <td>${createStatusChip(trangThaiThanhToan, "payment")}</td>
-          <td>${tenPt || idPt || ""}</td>
-          <td>${hinhThuc || ""}</td>
-          <td>${thang || ""}</td>
-          <td>${ghiChu || ""}</td>
+          <td>${escapeHtml(tenPt) || escapeHtml(idPt) || ""}</td>
+          <td>${escapeHtml(hinhThuc) || ""}</td>
+          <td>${escapeHtml(thang) || ""}</td>
+          <td>${escapeHtml(ghiChu) || ""}</td>
           <td>
             <div class="tc-actions">
-              <button class="tc-action-btn" data-tc-edit-ls="${idLs}">
+              <button class="tc-action-btn" data-tc-edit-ls="${escapeHtml(idLs)}">
                 <i class="ri-pencil-line"></i>
               </button>
-              <button class="tc-action-btn" data-tc-delete-ls="${idLs}">
+              <button class="tc-action-btn" data-tc-delete-ls="${escapeHtml(idLs)}">
                 <i class="ri-delete-bin-line"></i>
               </button>
             </div>
@@ -409,17 +409,17 @@ function renderPhuongThucTable() {
     .map((pt) => {
       const { idPt, tenPt, hinhThucTt, ghiChu } = pt;
       return `
-        <tr data-id="${idPt}">
-          <td>${idPt || ""}</td>
-          <td>${tenPt || ""}</td>
-          <td>${hinhThucTt || ""}</td>
-          <td>${ghiChu || ""}</td>
+        <tr data-id="${escapeHtml(idPt)}">
+          <td>${escapeHtml(idPt) || ""}</td>
+          <td>${escapeHtml(tenPt) || ""}</td>
+          <td>${escapeHtml(hinhThucTt) || ""}</td>
+          <td>${escapeHtml(ghiChu) || ""}</td>
           <td>
             <div class="tc-actions">
-              <button class="tc-action-btn" data-tc-edit-pt="${idPt}">
+              <button class="tc-action-btn" data-tc-edit-pt="${escapeHtml(idPt)}">
                 <i class="ri-pencil-line"></i>
               </button>
-              <button class="tc-action-btn" data-tc-delete-pt="${idPt}">
+              <button class="tc-action-btn" data-tc-delete-pt="${escapeHtml(idPt)}">
                 <i class="ri-delete-bin-line"></i>
               </button>
             </div>

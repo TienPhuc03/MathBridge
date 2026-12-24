@@ -137,9 +137,9 @@
         option.className = "custom-select-option";
         option.dataset.value = invoice.idHoaDon;
         option.innerHTML = `
-          <div style="font-weight: 600;">${invoice.studentName || "-"}</div>
+          <div style="font-weight: 600;">${escapeHtml(invoice.studentName) || "-"}</div>
           <div style="font-size: 0.875rem; color: var(--text-secondary);">
-            ${invoice.tenLop || "-"} • ${invoice.tongTien ? invoice.tongTien.toLocaleString("vi-VN") + " VNĐ" : "-"}
+            ${escapeHtml(invoice.tenLop) || "-"} • ${invoice.tongTien ? invoice.tongTien.toLocaleString("vi-VN") + " VNĐ" : "-"}
           </div>
         `;
         option.addEventListener("click", () => {
@@ -235,22 +235,22 @@
               : "Chưa thanh toán";
 
           return `
-            <div class="table-row invoice-row" data-invoice-id="${invoice.idHoaDon}">
-              <div>${invoice.idHoaDon || "-"}</div>
+            <div class="table-row invoice-row" data-invoice-id="${escapeHtml(invoice.idHoaDon)}">
+              <div>${escapeHtml(invoice.idHoaDon) || "-"}</div>
               <div class="col-name">
-                <div class="student-avatar">${getInitials(invoice.studentName)}</div>
+                <div class="student-avatar">${escapeHtml(getInitials(invoice.studentName))}</div>
                 <div class="student-info">
-                  <div class="student-name">${invoice.studentName || "-"}</div>
+                  <div class="student-name">${escapeHtml(invoice.studentName) || "-"}</div>
                 </div>
               </div>
-              <div>${invoice.tenLop || "-"}</div>
+              <div>${escapeHtml(invoice.tenLop) || "-"}</div>
               <div class="amount-info">
-                <span class="amount-value">${amount}</span>
+                <span class="amount-value">${escapeHtml(amount)}</span>
               </div>
-              <div>${ngayDangKy}</div>
-              <div>${ngayThanhToan}</div>
+              <div>${escapeHtml(ngayDangKy)}</div>
+              <div>${escapeHtml(ngayThanhToan)}</div>
               <div>
-                <span class="status-badge ${statusClass}">${statusText}</span>
+                <span class="status-badge ${escapeHtml(statusClass)}">${escapeHtml(statusText)}</span>
               </div>
               <div class="action-buttons">
                 <button class="btn btn-sm btn-primary" onclick="window.paymentsModule.viewInvoice('${invoice.idHoaDon}')" title="Xem chi tiết">
