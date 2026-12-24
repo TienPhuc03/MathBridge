@@ -1,5 +1,6 @@
 package com.mathbridge.service.PortalAdmin;
 
+import com.mathbridge.service.DangKyLHService;
 import com.mathbridge.dto.PortalAdmin.Request.TaiChinhRequest.HoaDonSearchRequest;
 import com.mathbridge.dto.PortalAdmin.Request.TaiChinhRequest.HoaDonUpsertRequest;
 import com.mathbridge.dto.PortalAdmin.Request.TaiChinhRequest.LichSuSearchRequest;
@@ -24,6 +25,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +36,10 @@ public class TaiChinhServiceImpl implements TaiChinhService {
     private final EntityManager entityManager;
 
     private final LichSuThanhToanAdminRepository lichSuThanhToanAdminRepository;
+    private final DangKyLHService dangKyLHService;
+
+    // Trang admin, dữ liệu mẫu và luồng MoMo/cố vấn đang ghi ba kiểu khác nhau
+    private static final Set<String> DA_THANH_TOAN = Set.of("DA_THANH_TOAN", "Đã thanh toán", "Da Thanh Toan");
 
     // ========================================================================
     // Helpers
@@ -160,6 +166,7 @@ public class TaiChinhServiceImpl implements TaiChinhService {
         query.setParameter("trangThai", request.getTrangThai());
 
         query.executeUpdate();
+        ghiDanhNeuDaTra(request);
 
         return getHoaDonById(request.getIdHoaDon());
     }
@@ -198,7 +205,15 @@ public class TaiChinhServiceImpl implements TaiChinhService {
             throw new IllegalArgumentException("Không tìm thấy hóa đơn với ID_HoaDon = " + idHoaDon);
         }
 
+        ghiDanhNeuDaTra(request);
+
         return getHoaDonById(idHoaDon);
+    }
+
+    private void ghiDanhNeuDaTra(HoaDonUpsertRequest request) {
+        if (DA_THANH_TOAN.contains(String.valueOf(request.getTrangThai()))) {
+            dangKyLHService.enrollAfterCounterPayment(request.getIdHs(), request.getIdLh());
+        }
     }
 
     @Override

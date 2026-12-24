@@ -21,12 +21,4 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
     
     // Tìm hóa đơn theo trạng thái
     List<HoaDon> findByTrangThai(String trangThai);
-    
-    // Lấy phần số lớn nhất của ID_HoaDon dạng HD###
-    @org.springframework.data.jpa.repository.Query(
-        value = "SELECT ISNULL(MAX(TRY_CAST(SUBSTRING(ID_HoaDon, 3, 10) AS INT)), 0) FROM HoaDon WHERE ID_HoaDon LIKE 'HD%'",
-        nativeQuery = true
-    )
-    int findMaxHdNumber();
 }
-

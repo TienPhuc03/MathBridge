@@ -170,7 +170,7 @@ public class CourseController {
      * GET /api/public/course/filter?idCT=xxx&hinhThucHoc=xxx&trangThai=xxx
      * @param idCT Mã chương trình (optional)
      * @param hinhThucHoc Hình thức học: ONLINE, OFFLINE, GIA SƯ (optional)
-     * @param trangThai Trạng thái: Đang mở, Dự Kiến (optional)
+     * @param trangThai Trạng thái: Đang mở, Đang tuyển sinh (optional)
      * @return Danh sách lớp học theo filter
      */
     @GetMapping("/filter")

@@ -67,6 +67,8 @@ public class PaymentMomoController {
                         .body(new ApiResponse<>(false, "MoMo trả về lỗi: " + response.getMessage(), null));
             }
 
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(new ApiResponse<>(false, e.getMessage(), null));
         } catch (Exception e) {
             return ResponseEntity.status(500)
                     .body(new ApiResponse<>(false, "Lỗi khi tạo payment: " + e.getMessage(), null));
@@ -77,7 +79,8 @@ public class PaymentMomoController {
      * IPN callback từ MoMo
      * POST /api/portal/payment/momo/ipn
      * 
-     * Endpoint này là PUBLIC (không cần JWT) vì MoMo sẽ gọi từ server
+     * Endpoint này là PUBLIC (không cần JWT): MoMo gọi từ server, và trang Courses gửi lại
+     * tham số có chữ ký khi MoMo chuyển học sinh về. Cả hai đều phải đúng chữ ký HMAC.
      */
     @PostMapping("/ipn")
     public ResponseEntity<?> handleIpn(@RequestBody MomoIpnRequest ipn) {
@@ -94,111 +97,16 @@ public class PaymentMomoController {
     }
 
     /**
-     * Kiểm tra trạng thái payment theo orderId
+     * Kiểm tra trạng thái hóa đơn của học sinh đang đăng nhập
      * GET /api/portal/payment/momo/status?orderId=HD119
-     * 
-     * Public endpoint để frontend có thể check status sau khi redirect về
      */
     @GetMapping("/status")
-    public ResponseEntity<?> checkPaymentStatus(@RequestParam String orderId) {
+    public ResponseEntity<?> checkPaymentStatus(@RequestParam String orderId, Authentication authentication) {
         try {
-            return ipnService.checkPaymentStatus(orderId);
+            return ipnService.checkPaymentStatus(orderId, studentContextService.resolveStudentId(authentication));
         } catch (Exception e) {
             return ResponseEntity.status(500)
                     .body(new ApiResponse<>(false, "Lỗi khi kiểm tra trạng thái: " + e.getMessage(), null));
         }
     }
-    
-    /**
-     * Query và update payment status từ MoMo (khi IPN không được gọi)
-     * GET /api/portal/payment/momo/query-status?orderId=HD119
-     * 
-     * Endpoint này sẽ query từ MoMo và update DB nếu cần
-     */
-    @GetMapping("/query-status")
-    public ResponseEntity<?> queryAndUpdatePaymentStatus(@RequestParam String orderId) {
-        try {
-            return ipnService.queryAndUpdatePaymentStatus(orderId);
-        } catch (Exception e) {
-            return ResponseEntity.status(500)
-                    .body(new ApiResponse<>(false, "Lỗi khi query trạng thái: " + e.getMessage(), null));
-        }
-    }
-
-    /**
-     * Manually update payment status (for testing/debugging)
-     * GET/POST /api/portal/payment/momo/manual-update?orderId=HD119&status=success
-     * 
-     * Chỉ dùng cho testing khi IPN callback không được gọi
-     * Hỗ trợ cả GET và POST để dễ test từ browser
-     * PUBLIC endpoint - không cần authentication
-     */
-    @RequestMapping(value = "/manual-update", method = {RequestMethod.GET, RequestMethod.POST})
-    public ResponseEntity<?> manualUpdatePaymentStatus(
-            @RequestParam String orderId,
-            @RequestParam(defaultValue = "success") String status) {
-        try {
-            System.out.println("[PaymentMomoController] Manual update payment status - OrderId: " + orderId + ", Status: " + status);
-            return ipnService.manualUpdatePaymentStatus(orderId, status);
-        } catch (Exception e) {
-            return ResponseEntity.status(500)
-                    .body(new ApiResponse<>(false, "Lỗi khi cập nhật trạng thái: " + e.getMessage(), null));
-        }
-    }
-    
-    /**
-     * Callback endpoint khi user redirect về từ MoMo sau khi thanh toán
-     * GET /api/portal/payment/momo/callback?orderId=HD119&resultCode=0
-     * 
-     * Endpoint này sẽ tự động update payment status và redirect về trang chính
-     * PUBLIC endpoint - không cần authentication
-     * Tự động redirect về frontend sau khi update DB (ẩn việc update)
-     */
-    @GetMapping("/callback")
-    public ResponseEntity<?> paymentCallback(
-            @RequestParam(required = false) String orderId,
-            @RequestParam(required = false) Integer resultCode,
-            @RequestParam(required = false) String message) {
-        try {
-            System.out.println("[PaymentMomoController] ===== Payment Callback =====");
-            System.out.println("[PaymentMomoController] OrderId: " + orderId);
-            System.out.println("[PaymentMomoController] ResultCode: " + resultCode);
-            System.out.println("[PaymentMomoController] Message: " + message);
-            
-            // URL redirect về frontend
-            String redirectUrl = "http://localhost:8000/pages/Courses.html";
-            
-            if (orderId != null && !orderId.isEmpty()) {
-                // Tự động update status dựa trên resultCode (ẩn - không hiển thị cho user)
-                String status = (resultCode != null && resultCode == 0) ? "success" : "failed";
-                try {
-                    ipnService.manualUpdatePaymentStatus(orderId, status);
-                    System.out.println("[PaymentMomoController] Payment status updated successfully for orderId: " + orderId);
-                    // Thêm orderId vào redirect URL để frontend có thể hiển thị thông báo
-                    redirectUrl += "?payment=success&orderId=" + orderId;
-                } catch (Exception updateError) {
-                    System.err.println("[PaymentMomoController] Error updating payment status: " + updateError.getMessage());
-                    // Vẫn redirect về frontend dù có lỗi update
-                    redirectUrl += "?payment=error&orderId=" + orderId;
-                }
-            } else {
-                // Không có orderId, vẫn redirect về trang chính
-                redirectUrl += "?payment=error";
-            }
-            
-            // HTTP 302 Redirect về frontend (ẩn việc update DB)
-            return ResponseEntity.status(302)
-                    .header("Location", redirectUrl)
-                    .build();
-            
-        } catch (Exception e) {
-            System.out.println("[PaymentMomoController] Callback Error: " + e.getMessage());
-            e.printStackTrace();
-            // Nếu có lỗi, vẫn redirect về frontend
-            return ResponseEntity.status(302)
-                    .header("Location", "http://localhost:8000/pages/Courses.html?payment=error")
-                    .build();
-        }
-    }
 }
-

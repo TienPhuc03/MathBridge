@@ -63,7 +63,7 @@ public class CourseService {
 
     /**
      * Lấy lớp học theo trạng thái
-     * @param trangThai Trạng thái: Đang mở, Dự Kiến
+     * @param trangThai Trạng thái: Đang mở, Đang tuyển sinh
      * @return Danh sách lớp học
      */
     public List<LopHoc> getCoursesByStatus(String trangThai) {

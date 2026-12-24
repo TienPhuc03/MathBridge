@@ -1,6 +1,6 @@
 package com.mathbridge.dto;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 /**
  * DTO cho request đăng ký khóa học (chưa đăng nhập)
@@ -8,7 +8,7 @@ import java.util.Date;
 public class DangKyLHRequest {
     private String hoTen;
     private String soDienThoai;
-    private Date ngaySinh;
+    private LocalDate ngaySinh;
     private String diaChi;
     private Integer gioiTinh; // 1=Nam, 0=Nữ
     private String courseId;
@@ -22,8 +22,8 @@ public class DangKyLHRequest {
     public String getSoDienThoai() { return soDienThoai; }
     public void setSoDienThoai(String soDienThoai) { this.soDienThoai = soDienThoai; }
 
-    public Date getNgaySinh() { return ngaySinh; }
-    public void setNgaySinh(Date ngaySinh) { this.ngaySinh = ngaySinh; }
+    public LocalDate getNgaySinh() { return ngaySinh; }
+    public void setNgaySinh(LocalDate ngaySinh) { this.ngaySinh = ngaySinh; }
 
     public String getDiaChi() { return diaChi; }
     public void setDiaChi(String diaChi) { this.diaChi = diaChi; }

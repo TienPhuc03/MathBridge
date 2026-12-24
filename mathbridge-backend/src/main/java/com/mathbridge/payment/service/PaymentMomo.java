@@ -9,6 +9,7 @@ import com.mathbridge.payment.utils.HmacSignatureUtil;
 import com.mathbridge.repository.HoaDonRepository;
 import com.mathbridge.repository.HocSinhRepository;
 import com.mathbridge.repository.LopHocRepository;
+import com.mathbridge.service.DangKyLHService;
 import com.mathbridge.service.HoaDonIdGenerator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -79,6 +80,8 @@ public class PaymentMomo {
         // 1. Validate và lấy thông tin lớp học
         LopHoc lopHoc = lopHocRepository.findById(req.getCourseId())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lớp học với ID: " + req.getCourseId()));
+
+        DangKyLHService.requireOpen(lopHoc);
 
         // 2. Validate học sinh
         HocSinh hocSinh = hocSinhRepository.findById(studentId)

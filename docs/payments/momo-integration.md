@@ -6,9 +6,9 @@
 
 1. Đăng nhập cổng Merchant của MoMo (https://test-payment.momo.vn/).
 2. Lấy các thông tin cần thiết:
-   - `partnerCode`: `MOMO4MUD20240115_TEST`
-   - `accessKey`: `Ekj9og2VnRfOuIys`
-   - `secretKey`: `PseUbm2s8QVJEbexsh8H3Jz2qa9tDqoa`
+   - `partnerCode`: lấy trên cổng Merchant, chỉ ghi vào `application-local.properties`
+   - `accessKey`: lấy trên cổng Merchant, chỉ ghi vào `application-local.properties`
+   - `secretKey`: lấy trên cổng Merchant, chỉ ghi vào `application-local.properties`
    - `endpoint`: `https://test-payment.momo.vn/v2/gateway/api/create`
 3. Đăng ký/tùy chỉnh URL:
    - `returnUrl`: trang FE dùng hiển thị kết quả (ví dụ `http://localhost:8000/pages/payment-result.html`).
@@ -19,9 +19,9 @@
 # =========================
 # MOMO PAYMENT CONFIGURATION
 # =========================
-momo.partner-code=MOMO4MUD20240115_TEST
-momo.access-key=Ekj9og2VnRfOuIys
-momo.secret-key=PseUbm2s8QVJEbexsh8H3Jz2qa9tDqoa
+momo.partner-code=CHANGE_ME
+momo.access-key=CHANGE_ME
+momo.secret-key=CHANGE_ME
 momo.endpoint=https://test-payment.momo.vn/v2/gateway/api/create
 momo.ipn-url=http://localhost:8080/api/portal/payment/momo/ipn
 momo.return-url=http://localhost:8000/pages/payment-result.html
@@ -593,9 +593,9 @@ ORDER BY NgayDangKy DESC
 **Giải pháp**:
 1. Kiểm tra lại cấu hình trong `application.properties`:
    ```properties
-   momo.partner-code=MOMO4MUD20240115_TEST
-   momo.access-key=Ekj9og2VnRfOuIys
-   momo.secret-key=PseUbm2s8QVJEbexsh8H3Jz2qa9tDqoa
+   momo.partner-code=CHANGE_ME
+   momo.access-key=CHANGE_ME
+   momo.secret-key=CHANGE_ME
    momo.endpoint=https://test-payment.momo.vn/v2/gateway/api/create
    ```
 2. Kiểm tra log backend để xem response từ MoMo:
@@ -607,7 +607,7 @@ ORDER BY NgayDangKy DESC
    ```bash
    curl -X POST https://test-payment.momo.vn/v2/gateway/api/create \
      -H "Content-Type: application/json" \
-     -d '{"partnerCode":"MOMO4MUD20240115_TEST",...}'
+     -d '{"partnerCode":"CHANGE_ME",...}'
    ```
 
 #### Lỗi: IPN callback không được gọi 📞
@@ -655,7 +655,7 @@ ORDER BY NgayDangKy DESC
 2. Đảm bảo thứ tự các field đúng (theo MoMo documentation)
 3. Kiểm tra secret key:
    ```properties
-   momo.secret-key=PseUbm2s8QVJEbexsh8H3Jz2qa9tDqoa
+   momo.secret-key=CHANGE_ME
    ```
 4. Thêm logging để debug:
    ```java
@@ -713,6 +713,3 @@ ORDER BY NgayDangKy DESC
 ---
 
 > **Lưu ý**: Tài liệu này mô tả implementation đã hoàn thành. Khi test, đảm bảo backend và frontend đang chạy, và ngrok được cấu hình đúng để MoMo có thể gọi IPN callback.
-
-
-http://localhost:8080/api/portal/payment/momo/manual-update?orderId=HD123&status=success

@@ -2,8 +2,8 @@ package com.mathbridge.service.portaltutor;
 
 import com.mathbridge.dto.portaltutor.*;
 import com.mathbridge.entity.*;
-import com.mathbridge.repository.HocSinhRepository;
 import com.mathbridge.repository.portaltutor.*;
+import com.mathbridge.service.DangKyLHService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +19,17 @@ public class TuPaymentService {
     private final TuHoaDonRepository hoaDonRepository;
     private final TuLichSuThanhToanRepository lichSuThanhToanRepository;
     private final TuPhuongThucThanhToanRepository phuongThucThanhToanRepository;
+    private final DangKyLHService dangKyLHService;
 
     public TuPaymentService(
             TuHoaDonRepository hoaDonRepository,
-            HocSinhRepository hocSinhRepository,
             TuLichSuThanhToanRepository lichSuThanhToanRepository,
-            TuPhuongThucThanhToanRepository phuongThucThanhToanRepository) {
+            TuPhuongThucThanhToanRepository phuongThucThanhToanRepository,
+            DangKyLHService dangKyLHService) {
         this.hoaDonRepository = hoaDonRepository;
         this.lichSuThanhToanRepository = lichSuThanhToanRepository;
         this.phuongThucThanhToanRepository = phuongThucThanhToanRepository;
+        this.dangKyLHService = dangKyLHService;
     }
 
     // Lấy danh sách học sinh chưa thanh toán
@@ -114,6 +116,8 @@ public class TuPaymentService {
         PhuongThucThanhToan phuongThuc = phuongThucThanhToanRepository.findById(request.getIdPt())
                 .orElseThrow(() -> new RuntimeException("Phương thức thanh toán không tồn tại"));
         
+        dangKyLHService.enrollAfterCounterPayment(hoaDon.getIdHs(), hoaDon.getIdLh());
+
         // Tạo ID_LS mới với retry logic để tránh race condition
         String newIdLs = generateUniqueIdLs();
         

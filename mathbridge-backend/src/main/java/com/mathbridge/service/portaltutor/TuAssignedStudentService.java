@@ -185,8 +185,8 @@ public class TuAssignedStudentService {
                             return trangThai != null && 
                                    (trangThai.equals("Đang mở") || 
                                     trangThai.equals("Dang mo") ||
-                                    trangThai.equals("Dự Kiến") ||
-                                    trangThai.equals("Du Kien"));
+                                    trangThai.equals("Đang tuyển sinh") ||
+                                    trangThai.equals("Dang tuyen sinh"));
                         })
                         .findFirst()
                         .or(() -> hocSinh.getDangKyLhs().stream()

@@ -17,11 +17,16 @@ import com.mathbridge.repository.TaiKhoanRepository;
 import com.mathbridge.repository.TaiKhoanVaiTroRepository;
 import com.mathbridge.repository.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
@@ -47,6 +52,9 @@ public class DangKyLHService {
 
     @Autowired
     private RoleRepository roleRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private static final String STUDENT_ROLE_ID = "R001";
 
@@ -108,51 +116,38 @@ public class DangKyLHService {
    }
 
    /**
-    * Tạo hoặc lấy học sinh từ SĐT
+    * Tạo học sinh mới từ form đăng ký
     * Logic: Tạo TaiKhoan → Tạo HocSinh → Cập nhật TaiKhoan với ID_HS
     */
-   private HocSinh createOrGetStudent(DangKyLHRequest req) {
-        Optional<HocSinh> existingOpt = hocSinhRepository.findBySdt(req.getSoDienThoai());
-        if (existingOpt.isPresent()) {
-            HocSinh existing = existingOpt.get();
-            TaiKhoan tk = existing.getTaiKhoan();
-            if (tk == null && existing.getIdTk() != null) {
-                tk = taiKhoanRepository.findById(existing.getIdTk()).orElse(null);
-            }
-            if (tk != null) {
-                ensureStudentRole(tk);
-            }
-            return existing;
-       }
-
+   private HocSinh createStudent(DangKyLHRequest req, String password) {
        String email = generateUniqueEmail(req.getHoTen());
-       String defaultPassword = generateDefaultPassword(req.getSoDienThoai());
 
        TaiKhoan taiKhoan = new TaiKhoan();
-       String tkId = generateNextTaiKhoanId();
+       String tkId = newId("TK", taiKhoanRepository::existsById);
        taiKhoan.setIdTk(tkId);
        taiKhoan.setEmail(email);
-       taiKhoan.setPassWord(defaultPassword);
+       taiKhoan.setPassWord(passwordEncoder.encode(password));
        taiKhoan.setTrangThai("pending");
        taiKhoan.setThoiDiemTao(LocalDateTime.now());
        taiKhoan = taiKhoanRepository.save(taiKhoan);
         ensureStudentRole(taiKhoan);
 
        HocSinh hs = new HocSinh();
-       String newId = generateNextStudentId();
+       String newId = newId("HS", hocSinhRepository::existsById);
        hs.setIdHs(newId);
        // set khóa ngoại ID_TK đúng với cấu trúc bảng HocSinh (ID_TK NOT NULL)
        hs.setIdTk(taiKhoan.getIdTk());
 
        String[] nameParts = parseFullName(req.getHoTen());
        hs.setHo(nameParts[0]);
-       hs.setTenDem(nameParts.length > 2 ? nameParts[1] : "");
+       hs.setTenDem(nameParts.length > 2 ? String.join(" ", Arrays.copyOfRange(nameParts, 1, nameParts.length - 1)) : "");
        hs.setTen(nameParts[nameParts.length - 1]);
 
        hs.setEmail(email);
        hs.setSdt(req.getSoDienThoai());
        hs.setGioiTinh(req.getGioiTinh() != null && req.getGioiTinh() == 1);
-       hs.setDiaChi(req.getDiaChi());
+       hs.setDiaChi(req.getDiaChi() != null ? req.getDiaChi() : ""); // form không bắt buộc, cột không cho phép null
+       hs.setNgaySinh(req.getNgaySinh());
        hs.setThoiGianTao(LocalDateTime.now());
        hs.setThoiGianCapNhat(LocalDateTime.now());
        hs.setTrangThaiHoatDong(true);
@@ -186,24 +181,18 @@ public class DangKyLHService {
     }
 
    /**
-    * Tạo password mặc định: "HS" + 4 số cuối SĐT
+    * Tạo mật khẩu ngẫu nhiên cho tài khoản mới (chỉ hiện một lần cho người vừa đăng ký)
     */
-   private String generateDefaultPassword(String soDienThoai) {
-       if (soDienThoai == null || soDienThoai.length() < 4) {
-           return "HS1234";
-       }
-       String last4 = soDienThoai.substring(soDienThoai.length() - 4);
-       return "HS" + last4;
+   private String generatePassword() {
+       return UUID.randomUUID().toString().replace("-", "").substring(0, 12);
    }
 
-   private String generateNextTaiKhoanId() {
-       long count = taiKhoanRepository.count();
-       return "TK" + String.format("%03d", count + 1);
-   }
-
-   private String generateNextStudentId() {
-       long count = hocSinhRepository.count();
-       return "HS" + String.format("%03d", count + 1);
+   private static String newId(String prefix, Predicate<String> exists) {
+       String id;
+       do {
+           id = prefix + String.format("%08d", ThreadLocalRandom.current().nextInt(100_000_000));
+       } while (exists.test(id));
+       return id;
    }
 
    /**
@@ -239,67 +228,43 @@ public class DangKyLHService {
        // Ghi lại dạng chuẩn vào request để các bước sau dùng
        req.setSoDienThoai(digitsOnly);
 
-       // Tạo hoặc lấy học sinh
-       HocSinh student = createOrGetStudent(req);
-
-       String password = null;
-       String email = student.getEmail();
-
-       if (student.getTaiKhoan() != null) {
-           String tkId = student.getTaiKhoan().getIdTk();
-           TaiKhoan tk = taiKhoanRepository.findById(tkId).orElse(null);
-           if (tk != null) {
-               password = tk.getPassWord();
-               email = tk.getEmail();
-           }
+       // API này không cần đăng nhập, nên không trả thông tin hay thao tác trên tài khoản đã có
+       if (hocSinhRepository.findBySdt(digitsOnly).isPresent()) {
+           throw new RuntimeException("Số điện thoại này đã có tài khoản. Vui lòng đăng nhập để đăng ký khóa học.");
        }
 
-       if (password == null || password.isEmpty()) {
-           password = generateDefaultPassword(req.getSoDienThoai());
+       if (req.getCourseId() != null && !req.getCourseId().isBlank()) {
+           LopHoc lopHoc = lopHocRepository.findById(req.getCourseId())
+               .orElseThrow(() -> new RuntimeException("Lớp học không tồn tại với mã: " + req.getCourseId()));
+           requireOpen(lopHoc);
        }
 
-       if (email == null || email.isEmpty()) {
-           email = student.getEmail();
-       }
+       // Chỉ tạo tài khoản. Học sinh vào lớp sau khi thanh toán (autoEnrollAfterPayment).
+       String password = generatePassword();
+       HocSinh student = createStudent(req, password);
+       return new DangKyLHResponse(null, student.getIdHs(), student.getEmail(), password);
+   }
 
-       // Nếu không có courseId (đăng ký tài khoản chung từ trang login/register)
-       if (req.getCourseId() == null || req.getCourseId().trim().isEmpty()) {
-           // Không tạo bản ghi DangKyLH, chỉ trả về thông tin tài khoản
-           return new DangKyLHResponse(null, student.getIdHs(), email, password);
-       }
-
-       // Có courseId -> thực hiện đăng ký lớp học
-       LopHoc lopHoc = lopHocRepository.findById(req.getCourseId())
-           .orElseThrow(() -> new RuntimeException("Lớp học không tồn tại với mã: " + req.getCourseId()));
-
-       // Kiểm tra trạng thái lớp học có cho phép đăng ký không
+   /** Chỉ lớp "Đang mở" và "Đang tuyển sinh" nhận học sinh mới. Dùng chung cho đăng ký, tiền mặt và MoMo. */
+   public static void requireOpen(LopHoc lopHoc) {
        String trangThai = lopHoc.getTrangThai();
-       if (trangThai != null && !trangThai.equals("Đang mở") && !trangThai.equals("Dự Kiến")) {
-           throw new RuntimeException("Lớp học này hiện không nhận đăng ký. Trạng thái: " + trangThai);
+       if (!"Đang mở".equals(trangThai) && !"Đang tuyển sinh".equals(trangThai)) {
+           throw new IllegalArgumentException("Lớp học này hiện không nhận đăng ký. Trạng thái: " + trangThai);
        }
+   }
 
-       // Kiểm tra xem đã đăng ký chưa
-       DangKyLhId id = new DangKyLhId(student.getIdHs(), lopHoc.getIdLh());
-       Optional<DangKyLH> existingEnrollment = dangKyLHRepository.findById(id);
-
-       if (existingEnrollment.isPresent()) {
-           // Bảng DangKyLH trong DB hiện chỉ có khóa chính (ID_HS, ID_LH) không có cột TrangThai,
-           // nên chỉ cần báo đã đăng ký là đủ.
-           throw new RuntimeException("Học sinh đã đăng ký lớp học này rồi.");
+   /**
+    * Ghi danh khi trung tâm xác nhận đã thu tiền. Học sinh đang ở trong lớp thì vẫn đóng tiền được
+    * dù lớp đã ngừng nhận đăng ký.
+    */
+   @Transactional
+   public void enrollAfterCounterPayment(String studentId, String classId) {
+       if (dangKyLHRepository.existsById(new DangKyLhId(studentId, classId))) {
+           return;
        }
-
-       // Tạo đăng ký mới
-       DangKyLH enrollment = new DangKyLH();
-       enrollment.setId(id);
-       enrollment.setHocSinh(student);
-       enrollment.setLopHoc(lopHoc);
-
-       dangKyLHRepository.save(enrollment);
-
-       // Tạo registrationId string từ composite key
-       String registrationId = student.getIdHs() + "-" + lopHoc.getIdLh();
-
-       return new DangKyLHResponse(registrationId, student.getIdHs(), email, password);
+       requireOpen(lopHocRepository.findById(classId)
+               .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy lớp học với ID: " + classId)));
+       autoEnrollAfterPayment(studentId, classId);
    }
 
    /**
