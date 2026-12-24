@@ -18,7 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const result = await loginPortalApi(email, password);
-    console.log("login portal result:", result);
 
     if (!result.ok) {
       if (result.error === "NETWORK_ERROR") {

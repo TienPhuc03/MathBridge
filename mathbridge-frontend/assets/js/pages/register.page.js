@@ -142,9 +142,6 @@ function initRegisterForm() {
       // courseId: null - không gửi courseId nếu không có
     };
 
-    // Debug: log payload
-    console.log("Register payload:", payload);
-
     try {
       if (submitBtn) {
         submitBtn.disabled = true;
@@ -153,9 +150,6 @@ function initRegisterForm() {
       }
 
       const result = await enrollCourse(payload);
-
-      // Debug: log response để kiểm tra
-      console.log("Register response:", result);
 
       if (result?.success) {
         // Đăng ký thành công - logic giống hệt courses.page.js
@@ -166,8 +160,6 @@ function initRegisterForm() {
         const responseData = result.data || {};
         const email = responseData.email || result.email || "";
         const password = responseData.password || result.password || "";
-
-        console.log("Email:", email, "Password:", password);
 
         if (email && password) {
           // Hiển thị modal credentials

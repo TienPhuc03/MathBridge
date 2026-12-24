@@ -12,6 +12,7 @@ import com.mathbridge.repository.Admin.TaiKhoanVaiTroAdminRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -28,6 +29,7 @@ public class TkPhanQuyenServiceImpl implements TkPhanQuyenService {
     private final TaiKhoanAdminRepository taiKhoanAdminRepository;
     private final RoleAdminRepository roleAdminRepository;
     private final TaiKhoanVaiTroAdminRepository taiKhoanVaiTroAdminRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // =========================================================
     // ACCOUNTS
@@ -205,7 +207,7 @@ public class TkPhanQuyenServiceImpl implements TkPhanQuyenService {
         TaiKhoan tk = new TaiKhoan();
         tk.setIdTk(generateNewAccountId("TK"));
         tk.setEmail(email);
-        tk.setPassWord(rawPassword); // KHÔNG mã hóa theo yêu cầu hiện tại
+        tk.setPassWord(passwordEncoder.encode(rawPassword));
 
         String status = Optional.ofNullable(request.getTrangThai())
                 .map(String::trim)
@@ -262,7 +264,7 @@ public class TkPhanQuyenServiceImpl implements TkPhanQuyenService {
         if (request.getPassWord() != null) {
             String rawPassword = request.getPassWord().trim();
             if (!rawPassword.isEmpty()) {
-                tk.setPassWord(rawPassword); // KHÔNG mã hóa theo yêu cầu hiện tại
+                tk.setPassWord(passwordEncoder.encode(rawPassword));
             }
         }
 

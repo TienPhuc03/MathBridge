@@ -51,7 +51,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const result = await loginStudentApi(email, password);
-    console.log("login result:", result);
 
     if (!result.ok) {
       if (result.error === "NETWORK_ERROR") {

@@ -9,28 +9,37 @@ import com.mathbridge.repository.HocSinhRepository;
 import com.mathbridge.repository.NhanVienRepository;
 import com.mathbridge.repository.TaiKhoanRepository;
 import com.mathbridge.repository.TaiKhoanVaiTroRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
 
+    private static final Set<String> BLOCKED_STATUSES = Set.of("LOCK", "LOCKED", "INACTIVE");
+    private static final Pattern BCRYPT_HASH = Pattern.compile("\\$2[aby]\\$\\d{2}\\$.{53}");
+
     private final TaiKhoanRepository taiKhoanRepository;
     private final TaiKhoanVaiTroRepository taiKhoanVaiTroRepository;
     private final HocSinhRepository hocSinhRepository;
     private final NhanVienRepository nhanVienRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthService(TaiKhoanRepository taiKhoanRepository,
                        TaiKhoanVaiTroRepository taiKhoanVaiTroRepository,
                        HocSinhRepository hocSinhRepository,
-                       NhanVienRepository nhanVienRepository) {
+                       NhanVienRepository nhanVienRepository,
+                       PasswordEncoder passwordEncoder) {
         this.taiKhoanRepository = taiKhoanRepository;
         this.taiKhoanVaiTroRepository = taiKhoanVaiTroRepository;
         this.hocSinhRepository = hocSinhRepository;
         this.nhanVienRepository = nhanVienRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     /**
@@ -43,14 +52,23 @@ public class AuthService {
         }
         TaiKhoan tk = opt.get();
 
-        // TODO: tạm thời so sánh plaintext
-        if (!tk.getPassWord().equals(rawPassword)) {
+        // Mật khẩu cũ (và dữ liệu mẫu) còn là chữ thường. Chỉ so sánh trực tiếp với loại này,
+        // nếu không thì ai lấy được chuỗi mã hóa cũng dùng nó để đăng nhập được.
+        boolean hashed = BCRYPT_HASH.matcher(tk.getPassWord()).matches();
+        if (rawPassword == null || !(hashed
+                ? passwordEncoder.matches(rawPassword, tk.getPassWord())
+                : tk.getPassWord().equals(rawPassword))) {
             return null;
         }
 
-        // chặn tk bị khóa nếu bạn muốn
-        if (tk.getTrangThai() != null && tk.getTrangThai().equalsIgnoreCase("LOCK")) {
+        // LOCK là giá trị cũ còn trong dữ liệu mẫu, trang admin ghi LOCKED/INACTIVE
+        if (tk.getTrangThai() != null && BLOCKED_STATUSES.contains(tk.getTrangThai().toUpperCase())) {
             return null;
+        }
+
+        if (!hashed) {
+            tk.setPassWord(passwordEncoder.encode(rawPassword));
+            taiKhoanRepository.save(tk);
         }
 
         // lấy roles từ bảng trung gian

@@ -3,6 +3,10 @@ package com.mathbridge.security;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -24,6 +28,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Value("${mathbridge.security.jwt-secret}")
@@ -35,11 +40,15 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(c -> c.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/public/**").permitAll()
+                        .requestMatchers("/api/public/**", "/error").permitAll()
                         .requestMatchers("/api/portal/admin/**").hasAuthority("R005")
                         .requestMatchers("/api/portal/student/**").hasAuthority("R001")
                         .requestMatchers("/api/portal/teacher/**").hasAuthority("R002")
-                        .requestMatchers("/api/portal/covan/**").hasAuthority("R003")
+                        .requestMatchers("/api/portal/tutor/**").hasAuthority("R003")
+                        // Máy chủ MoMo gọi, không có JWT; được xác thực bằng chữ ký HMAC trong service
+                        .requestMatchers(HttpMethod.POST, "/api/portal/payment/momo/ipn").permitAll()
+                        .requestMatchers("/api/portal/payment/**").hasAuthority("R001")
+                        .requestMatchers("/api/portal/support/**").hasAuthority("R001")
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -67,6 +76,11 @@ public class SecurityConfig {
         });
 
         return converter;
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean

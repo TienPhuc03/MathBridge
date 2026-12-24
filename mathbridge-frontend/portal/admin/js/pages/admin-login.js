@@ -96,7 +96,6 @@ async function handleLoginSubmit(event) {
     }
 
     const data = await res.json();
-    console.log("[ADMIN-LOGIN] Response:", data);
 
     // Cấu trúc thực tế từ BE:
     // { success, token, tokenType, expiresIn, user: { idTk, email, roles: [...] } }
