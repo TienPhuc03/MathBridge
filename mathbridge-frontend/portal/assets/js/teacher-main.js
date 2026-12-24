@@ -477,50 +477,50 @@ class TeacherAPI {
     }
 
     async getTeacherProfile(accountId) {
-        return this.get(`/public/nhanvien/account/${accountId}`);
+        return this.get(`/portal/teacher/account/${accountId}`);
     }
 
     async updateTeacherProfile(accountId, profileData) {
-        return this.put(`/public/nhanvien/account/${accountId}`, profileData);
+        return this.put(`/portal/teacher/account/${accountId}`, profileData);
     }
 
     // Get classes by teacher ID (employee ID)
     async getTeacherClasses(idNv) {
-        return this.get(`/public/nhanvien/${idNv}/lophoc`);
+        return this.get(`/portal/teacher/${idNv}/lophoc`);
     }
 
     // ===== HỌC SINH =====
     async getHocSinhByLopHoc(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/hocsinh`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/hocsinh`);
     }
 
     // ===== BÀI TẬP =====
     async getBaiTapByLopHoc(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/baitap`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/baitap`);
     }
 
     async getBaiTapByGiaoVien(idNv) {
-        return this.get(`/public/giaovien/${idNv}/baitap`);
+        return this.get(`/portal/teacher/${idNv}/baitap`);
     }
 
     async createBaiTap(baiTapData) {
-        return this.post(`/public/giaovien/baitap`, baiTapData);
+        return this.post(`/portal/teacher/baitap`, baiTapData);
     }
 
     async updateBaiTap(idBt, baiTapData) {
-        return this.put(`/public/giaovien/baitap/${idBt}`, baiTapData);
+        return this.put(`/portal/teacher/baitap/${idBt}`, baiTapData);
     }
 
     async deleteBaiTap(idBt) {
-        return this.delete(`/public/giaovien/baitap/${idBt}`);
+        return this.delete(`/portal/teacher/baitap/${idBt}`);
     }
 
     async getBaiNopByBaiTap(idBt) {
-        return this.get(`/public/giaovien/baitap/${idBt}/bainop`);
+        return this.get(`/portal/teacher/baitap/${idBt}/bainop`);
     }
 
     async chamDiemBaiNop(idBn, diemSo, nhanXet) {
-        let url = `/public/giaovien/bainop/${idBn}/chamdiem?`;
+        let url = `/portal/teacher/bainop/${idBn}/chamdiem?`;
         const params = [];
         if (diemSo != null && diemSo !== undefined && diemSo !== '') {
             params.push(`diemSo=${diemSo}`);
@@ -534,11 +534,11 @@ class TeacherAPI {
 
     // ===== ĐIỂM SỐ =====
     async getDiemSoByLopHoc(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/diemso`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/diemso`);
     }
 
     async updateDiemSo(idLh, idHs, loaiDiem, diemSo) {
-        let url = `/public/giaovien/lophoc/${idLh}/hocsinh/${idHs}/diemso?loaiDiem=${loaiDiem}`;
+        let url = `/portal/teacher/lophoc/${idLh}/hocsinh/${idHs}/diemso?loaiDiem=${loaiDiem}`;
         if (diemSo !== null && diemSo !== undefined) {
             url += `&diemSo=${diemSo}`;
         }
@@ -546,16 +546,16 @@ class TeacherAPI {
     }
 
     async exportBaoCaoDiemSo(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/diemso/export`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/diemso/export`);
     }
 
     // ===== LỊCH DẠY =====
     async getBuoiHocByLopHoc(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/buoihoc`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/buoihoc`);
     }
 
     async getBuoiHocByGiaoVien(idNv) {
-        return this.get(`/public/giaovien/${idNv}/buoihoc`);
+        return this.get(`/portal/teacher/${idNv}/buoihoc`);
     }
 
     async getTeacherSchedule(idNv, { date, days } = {}) {
@@ -563,27 +563,27 @@ class TeacherAPI {
         if (date) params.append('date', date);
         if (days) params.append('days', days);
         const query = params.toString();
-        return this.get(`/public/giaovien/${idNv}/schedule${query ? `?${query}` : ''}`);
+        return this.get(`/portal/teacher/${idNv}/schedule${query ? `?${query}` : ''}`);
     }
 
     async getSessionDetail(idBh) {
-        return this.get(`/public/giaovien/buoihoc/${idBh}/details`);
+        return this.get(`/portal/teacher/buoihoc/${idBh}/details`);
     }
 
     async getClassEvaluations(idLh) {
-        return this.get(`/public/giaovien/lophoc/${idLh}/danhgia`);
+        return this.get(`/portal/teacher/lophoc/${idLh}/danhgia`);
     }
 
     async createBuoiHoc(buoiHocData) {
-        return this.post(`/public/giaovien/buoihoc`, buoiHocData);
+        return this.post(`/portal/teacher/buoihoc`, buoiHocData);
     }
 
     async updateBuoiHoc(idBh, buoiHocData) {
-        return this.put(`/public/giaovien/buoihoc/${idBh}`, buoiHocData);
+        return this.put(`/portal/teacher/buoihoc/${idBh}`, buoiHocData);
     }
 
     async deleteBuoiHoc(idBh) {
-        return this.delete(`/public/giaovien/buoihoc/${idBh}`);
+        return this.delete(`/portal/teacher/buoihoc/${idBh}`);
     }
 
     // Class management methods
@@ -753,8 +753,8 @@ class NotificationManager {
 
         notification.innerHTML = `
             <div class="notification-content">
-                <i class="${icon}"></i>
-                <span>${message}</span>
+                <i class="${escapeHtml(icon)}"></i>
+                <span>${escapeHtml(message)}</span>
             </div>
             <button class="notification-close" onclick="this.parentElement.remove()">
                 <i class="fas fa-times"></i>
@@ -873,15 +873,7 @@ class TeacherDashboard {
     }
 
     escapeHtml(text) {
-        if (typeof text !== 'string') {
-            return '';
-        }
-        return text
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
+        return window.escapeHtml(text);
     }
 
     getCachedClassesArray() {
@@ -1127,7 +1119,7 @@ class TeacherDashboard {
                         // Load diem so to calculate average
                         const diemSos = await this.api.getDiemSoByLopHoc(cls.idLh);
                         const diemTB = diemSos && diemSos.length > 0
-                            ? (diemSos.reduce((sum, ds) => sum + (parseFloat(ds.diemTrungBinh) || 0), 0) / diemSos.length).toFixed(1)
+                            ? (diemSos.reduce((sum, ds) => sum + (parseFloat(ds.diemTongKet) || 0), 0) / diemSos.length).toFixed(1)
                             : '-';
 
                         return { ...cls, diemTB };
@@ -1145,7 +1137,7 @@ class TeacherDashboard {
                     return `
                         <div class="class-card">
                             <div class="class-header">
-                                <h3>${cls.tenLop || 'Chưa có tên'}</h3>
+                                <h3>${escapeHtml(cls.tenLop) || 'Chưa có tên'}</h3>
                                 <div class="class-actions">
                                     <button class="btn-icon" title="Xem học sinh" onclick="viewClassStudents('${cls.idLh}')">
                                         <i class="fas fa-users"></i>
@@ -1158,11 +1150,11 @@ class TeacherDashboard {
                             <div class="class-body">
                                 <div class="class-stats">
                                     <div class="stat">
-                                        <span class="stat-value">${cls.soHocSinh || 0}</span>
+                                        <span class="stat-value">${escapeHtml(cls.soHocSinh) || 0}</span>
                                         <span class="stat-label">HỌC SINH</span>
                                     </div>
                                     <div class="stat">
-                                        <span class="stat-value">${cls.diemTB || '-'}</span>
+                                        <span class="stat-value">${escapeHtml(cls.diemTB) || '-'}</span>
                                         <span class="stat-label">ĐIỂM TB</span>
                                     </div>
                                     <div class="stat">
@@ -1171,10 +1163,10 @@ class TeacherDashboard {
                                     </div>
                                 </div>
                                 <div class="class-schedule">
-                                    <p><i class="fas fa-calendar"></i> ${cls.loaiNgay || 'Chưa có'} - ${cls.soBuoi || 'Chưa có'}</p>
-                                    <p><i class="fas fa-clock"></i> Bắt đầu: ${dateStr}</p>
-                                    <p><i class="fas fa-info-circle"></i> ${cls.hinhThucHoc || 'Chưa có'}</p>
-                                    <p><i class="fas fa-tag"></i> Trạng thái: ${cls.trangThai || 'Chưa có'}</p>
+                                    <p><i class="fas fa-calendar"></i> ${escapeHtml(cls.loaiNgay) || 'Chưa có'} - ${escapeHtml(cls.soBuoi) || 'Chưa có'}</p>
+                                    <p><i class="fas fa-clock"></i> Bắt đầu: ${escapeHtml(dateStr)}</p>
+                                    <p><i class="fas fa-info-circle"></i> ${escapeHtml(cls.hinhThucHoc) || 'Chưa có'}</p>
+                                    <p><i class="fas fa-tag"></i> Trạng thái: ${escapeHtml(cls.trangThai) || 'Chưa có'}</p>
                                 </div>
                                 <div class="class-actions-full">
                                     <button class="btn btn-sm btn-primary" onclick="viewClassDetails('${cls.idLh}')">
@@ -1279,9 +1271,9 @@ class TeacherDashboard {
             return `
                 <button type="button"
                         class="class-filter-chip ${isActive ? 'active' : ''}"
-                        data-class-id="${key}">
+                        data-class-id="${escapeHtml(key)}">
                     <strong>${name}</strong>
-                    <span>${total} học sinh • Điểm TB: ${avg || '--'}</span>
+                    <span>${escapeHtml(total)} học sinh • Điểm TB: ${escapeHtml(avg) || '--'}</span>
                 </button>
             `;
         }).join('');
@@ -1314,7 +1306,7 @@ class TeacherDashboard {
                 const key = String(id);
                 const label = this.escapeHtml(cls.tenLop || `Lớp ${key}`);
                 const isSelected = selectedKey && key === selectedKey;
-                return `<option value="${key}" ${isSelected ? 'selected' : ''}>${label}</option>`;
+                return `<option value="${escapeHtml(key)}" ${isSelected ? 'selected' : ''}>${label}</option>`;
             })
         ].join('');
 
@@ -1329,7 +1321,7 @@ class TeacherDashboard {
 
         const list = Array.isArray(diemSos) ? diemSos : [];
         const trungBinhList = list
-            .map((item) => parseFloat(item.diemTrungBinh ?? item.diemTB))
+            .map((item) => parseFloat(item.diemTongKet))
             .filter((value) => !Number.isNaN(value));
 
         const average = trungBinhList.length > 0
@@ -1338,13 +1330,13 @@ class TeacherDashboard {
 
         const excellentCount = list.filter((item) => {
             const rank = (item.xepLoai || '').toLowerCase();
-            const score = parseFloat(item.diemTrungBinh ?? item.diemTB);
+            const score = parseFloat(item.diemTongKet);
             return rank.includes('giỏi') || rank.includes('gioi') || (!Number.isNaN(score) && score >= 8);
         }).length;
 
         const needsSupportCount = list.filter((item) => {
             const rank = (item.xepLoai || '').toLowerCase();
-            const score = parseFloat(item.diemTrungBinh ?? item.diemTB);
+            const score = parseFloat(item.diemTongKet);
             return rank.includes('yếu') || rank.includes('yeu') || rank.includes('kém') || rank.includes('kem')
                 || (!Number.isNaN(score) && score < 5);
         }).length;
@@ -1371,7 +1363,7 @@ class TeacherDashboard {
 
         const list = Array.isArray(diemSos) ? diemSos : [];
         const trungBinhList = list
-            .map((item) => parseFloat(item.diemTrungBinh ?? item.diemTB ?? item.diemTongKet))
+            .map((item) => parseFloat(item.diemTongKet))
             .filter((value) => !Number.isNaN(value) && value >= 0);
 
         if (trungBinhList.length === 0) {
@@ -1409,8 +1401,8 @@ class TeacherDashboard {
                             <div class="bar-track">
                                 <div class="bar-fill" style="height: ${height}%;"></div>
                             </div>
-                            <span class="bar-label">${bucket.label}</span>
-                            <span class="bar-value">${bucket.count}</span>
+                            <span class="bar-label">${escapeHtml(bucket.label)}</span>
+                            <span class="bar-value">${escapeHtml(bucket.count)}</span>
                         </div>
                     `;
                 }).join('')}
@@ -1446,26 +1438,7 @@ class TeacherDashboard {
             const diem45 = this.formatScore(item.diem45Phut ?? item.diem45p);
             const diemHK = this.formatScore(item.diemThiHK ?? item.diemThiHocKy ?? item.diemThi);
 
-            // Tính DiemTrungBinh tạm thời nếu backend chưa có (khi giáo viên vừa nhập)
-            let diemTB = item.diemTrungBinh ?? item.diemTB;
-            if (!diemTB || diemTB === '-' || diemTB === 0) {
-                // Tính tạm thời từ 3 điểm đã nhập: (15p + 45p + thi) / 3
-                const diem15Num = parseFloat(item.diem15Phut ?? item.diem15p ?? 0);
-                const diem45Num = parseFloat(item.diem45Phut ?? item.diem45p ?? 0);
-                const diemHKNum = parseFloat(item.diemThiHK ?? item.diemThiHocKy ?? item.diemThi ?? 0);
-
-                // Chỉ tính nếu có ít nhất 1 điểm
-                const scores = [diem15Num, diem45Num, diemHKNum].filter(s => s > 0);
-                if (scores.length > 0) {
-                    const sum = scores.reduce((a, b) => a + b, 0);
-                    diemTB = (sum / scores.length).toFixed(2);
-                } else {
-                    diemTB = null;
-                }
-            }
-
-            // Format để hiển thị
-            diemTB = this.formatScore(diemTB);
+            const diemTB = this.formatScore(item.diemTongKet);
             let xepLoai = item.xepLoai || this.classifyScore(diemTB);
             // Normalize xepLoai: fix encoding issues and convert variations
             if (xepLoai) {
@@ -1482,7 +1455,7 @@ class TeacherDashboard {
             const initials = getInitials(studentName, studentEmail);
 
             return `
-                <tr data-student-id="${studentId}">
+                <tr data-student-id="${escapeHtml(studentId)}">
                     <td>
                         <div class="student-info">
                             <div class="student-avatar">${this.escapeHtml(initials)}</div>
@@ -1494,39 +1467,39 @@ class TeacherDashboard {
                     <td>${this.escapeHtml(classLabel)}</td>
                     <td>
                         <input type="number" class="grade-input-small"
-                               data-student-id="${studentId}"
-                               data-class-id="${classId}"
+                               data-student-id="${escapeHtml(studentId)}"
+                               data-class-id="${escapeHtml(classId)}"
                                data-loai-diem="15P"
-                               data-original-value="${diem15 || ''}"
-                               value="${diem15}"
+                               data-original-value="${escapeHtml(diem15) || ''}"
+                               value="${escapeHtml(diem15)}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                disabled>
                     </td>
                     <td>
                         <input type="number" class="grade-input-small"
-                               data-student-id="${studentId}"
-                               data-class-id="${classId}"
+                               data-student-id="${escapeHtml(studentId)}"
+                               data-class-id="${escapeHtml(classId)}"
                                data-loai-diem="45P"
-                               data-original-value="${diem45 || ''}"
-                               value="${diem45}"
+                               data-original-value="${escapeHtml(diem45) || ''}"
+                               value="${escapeHtml(diem45)}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                disabled>
                     </td>
                     <td>
                         <input type="number" class="grade-input-small"
-                               data-student-id="${studentId}"
-                               data-class-id="${classId}"
+                               data-student-id="${escapeHtml(studentId)}"
+                               data-class-id="${escapeHtml(classId)}"
                                data-loai-diem="HK"
-                               data-original-value="${diemHK || ''}"
-                               value="${diemHK}"
+                               data-original-value="${escapeHtml(diemHK) || ''}"
+                               value="${escapeHtml(diemHK)}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                disabled>
                     </td>
-                    <td class="diem-tb-cell" data-student-id="${studentId}">${diemTB || '-'}</td>
-                    <td><span class="grade-badge ${badgeClass} xep-loai-cell" data-student-id="${studentId}">${(xepLoai || 'N')}</span></td>
+                    <td class="diem-tb-cell" data-student-id="${escapeHtml(studentId)}">${escapeHtml(diemTB) || '-'}</td>
+                    <td><span class="grade-badge ${escapeHtml(badgeClass)} xep-loai-cell" data-student-id="${escapeHtml(studentId)}">${(escapeHtml(xepLoai) || 'N')}</span></td>
                 </tr>
             `;
         }).join('');
@@ -1572,16 +1545,22 @@ class TeacherDashboard {
         return number % 1 === 0 ? number.toFixed(0) : number.toFixed(1);
     }
 
-    classifyScore(scoreText) {
-        const score = Number(scoreText);
-        if (Number.isNaN(score)) {
-            return '';
+    /** Điểm tổng kết: 20% 15 phút + 30% 45 phút + 50% thi. Trả về null khi chưa đủ 3 điểm (0 vẫn là có điểm). */
+    tinhTongKet(diem15, diem45, diemHK) {
+        const diem = [diem15, diem45, diemHK].map(parseFloat);
+        if (diem.some(Number.isNaN)) {
+            return null;
         }
-        if (score >= 8.5) return 'Giỏi';
-        if (score >= 7) return 'Khá';
-        if (score >= 5.5) return 'TB';
-        if (score >= 4) return 'Yếu';
-        return 'Kém';
+        return (Math.round(diem[0] * 20 + diem[1] * 30 + diem[2] * 50) / 100).toFixed(2);
+    }
+
+    classifyScore(scoreText) {
+        const score = parseFloat(scoreText);
+        if (Number.isNaN(score)) return 'N';
+        if (score >= 8) return 'Giỏi';
+        if (score >= 6.5) return 'Khá';
+        if (score >= 5) return 'TB';
+        return 'Yếu';
     }
 
     getGradeBadgeClass(label, scoreText) {
@@ -1693,14 +1672,14 @@ class TeacherDashboard {
                         return `
                             <div class="assignment-item">
                                 <div class="assignment-info">
-                                    <h4>${bt.tieuDe || 'Chưa có tiêu đề'}</h4>
-                                    <p>${bt.tenLop || 'Chưa có lớp'} • ${bt.soBaiNop || 0} bài nộp</p>
+                                    <h4>${escapeHtml(bt.tieuDe) || 'Chưa có tiêu đề'}</h4>
+                                    <p>${escapeHtml(bt.tenLop) || 'Chưa có lớp'} • ${escapeHtml(bt.soBaiNop) || 0} bài nộp</p>
                                 </div>
                                 <div class="assignment-progress">
                                     <div class="progress-bar">
                                         <div class="progress-fill" style="width: ${progress}%"></div>
                                     </div>
-                                    <span>${bt.soBaiDaCham || 0}/${bt.soBaiNop || 0}</span>
+                                    <span>${escapeHtml(bt.soBaiDaCham) || 0}/${escapeHtml(bt.soBaiNop) || 0}</span>
                                 </div>
                             </div>
                         `;
@@ -1804,11 +1783,11 @@ class TeacherDashboard {
                 return `
                     <div class="class-item">
                         <div class="class-info">
-                            <h4>${cls.tenLop || 'Chưa có tên'}</h4>
-                            <p>${cls.soHocSinh || 0} học sinh • ${dateStr} ${timeStr ? `• ${timeStr}` : ''}</p>
+                            <h4>${escapeHtml(cls.tenLop) || 'Chưa có tên'}</h4>
+                            <p>${escapeHtml(cls.soHocSinh) || 0} học sinh • ${escapeHtml(dateStr)} ${timeStr ? `• ${escapeHtml(timeStr)}` : ''}</p>
                         </div>
                         <div class="class-status">
-                            <span class="status-badge ${statusClass}">${statusText}</span>
+                            <span class="status-badge ${escapeHtml(statusClass)}">${escapeHtml(statusText)}</span>
                         </div>
                     </div>
                 `;
@@ -1848,8 +1827,8 @@ class TeacherDashboard {
                                 <i class="fas fa-${this.getActivityIcon(activity.type)}"></i>
                             </div>
                             <div class="activity-content">
-                                <p>${activity.message}</p>
-                                <span class="activity-time">${activity.time}</span>
+                                <p>${escapeHtml(activity.message)}</p>
+                                <span class="activity-time">${escapeHtml(activity.time)}</span>
                             </div>
                         </div>
                     `).join('');
@@ -1908,11 +1887,11 @@ class TeacherDashboard {
 
                         return `
                             <div class="upcoming-class">
-                                <div class="class-time">${timeStr}</div>
+                                <div class="class-time">${escapeHtml(timeStr)}</div>
                                 <div class="class-info">
-                                    <h4>${bh.tenLop || 'Chưa có tên'}</h4>
-                                    <p>${bh.tenCaHoc || 'Chưa có'}</p>
-                                    <span class="class-room">${bh.tenPhong || 'Chưa có phòng'}</span>
+                                    <h4>${escapeHtml(bh.tenLop) || 'Chưa có tên'}</h4>
+                                    <p>${escapeHtml(bh.tenCaHoc) || 'Chưa có'}</p>
+                                    <span class="class-room">${escapeHtml(bh.tenPhong) || 'Chưa có phòng'}</span>
                                 </div>
                             </div>
                         `;
@@ -1989,7 +1968,7 @@ class TeacherDashboard {
             if (classFilter && classes) {
                 const currentValue = classFilter.value;
                 classFilter.innerHTML = '<option value="">Tất cả lớp</option>' +
-                    classes.map(c => `<option value="${c.idLh}">${c.tenLop}</option>`).join('');
+                    classes.map(c => `<option value="${escapeHtml(c.idLh)}">${escapeHtml(c.tenLop)}</option>`).join('');
 
                 if (currentValue) {
                     classFilter.value = currentValue;
@@ -2229,7 +2208,7 @@ window.loadAttendanceData = function(classId) {
 
         const html = `
             <div class="attendance-header">
-                <h3>Điểm danh lớp ${className} - ${new Date().toLocaleDateString('vi-VN')}</h3>
+                <h3>Điểm danh lớp ${escapeHtml(className)} - ${new Date().toLocaleDateString('vi-VN')}</h3>
                 <div class="attendance-stats">
                     <div class="stat-item">
                         <span class="stat-number">8</span>
@@ -2274,23 +2253,23 @@ window.loadAttendanceData = function(classId) {
                         <div class="col-checkbox">
                             <input type="checkbox" class="student-checkbox"
                                    ${student.status === 'present' ? 'checked' : ''}
-                                   onchange="toggleAttendance(${student.id})">
+                                   onchange="toggleAttendance(${escapeHtml(student.id)})">
                         </div>
                         <div class="col-name">
                             <div class="student-info">
-                                <div class="student-name">${student.name}</div>
+                                <div class="student-name">${escapeHtml(student.name)}</div>
                             </div>
                         </div>
-                        <div class="col-id">${student.studentId}</div>
+                        <div class="col-id">${escapeHtml(student.studentId)}</div>
                         <div class="col-status">
-                            <span class="status-badge ${student.status}">
+                            <span class="status-badge ${escapeHtml(student.status)}">
                                 ${student.status === 'present' ? 'Có mặt' :
                                   student.status === 'absent' ? 'Vắng mặt' : 'Đi muộn'}
                             </span>
                         </div>
-                        <div class="col-time">${student.time}</div>
+                        <div class="col-time">${escapeHtml(student.time)}</div>
                         <div class="col-note">
-                            <input type="text" class="note-input" value="${student.note}"
+                            <input type="text" class="note-input" value="${escapeHtml(student.note)}"
                                    placeholder="Ghi chú...">
                         </div>
                     </div>
@@ -2331,7 +2310,7 @@ window.loadGradingData = function(classId) {
 
         const html = `
             <div class="grading-header">
-                <h3>Chấm điểm lớp ${className} - ${new Date().toLocaleDateString('vi-VN')}</h3>
+                <h3>Chấm điểm lớp ${escapeHtml(className)} - ${new Date().toLocaleDateString('vi-VN')}</h3>
                 <div class="grading-stats">
                     <div class="stat-item">
                         <span class="stat-number">3</span>
@@ -2366,12 +2345,12 @@ window.loadGradingData = function(classId) {
                         ${assignments.map(assignment => `
                             <div class="assignment-item">
                                 <div class="assignment-info">
-                                    <h5>${assignment.name}</h5>
-                                    <p>Hạn nộp: ${assignment.dueDate}</p>
+                                    <h5>${escapeHtml(assignment.name)}</h5>
+                                    <p>Hạn nộp: ${escapeHtml(assignment.dueDate)}</p>
                                     <div class="progress-bar">
                                         <div class="progress-fill" style="width: ${(assignment.graded / assignment.totalStudents) * 100}%"></div>
                                     </div>
-                                    <span class="progress-text">${assignment.graded}/${assignment.totalStudents} đã chấm</span>
+                                    <span class="progress-text">${escapeHtml(assignment.graded)}/${escapeHtml(assignment.totalStudents)} đã chấm</span>
                                 </div>
                             </div>
                         `).join('')}
@@ -2383,8 +2362,8 @@ window.loadGradingData = function(classId) {
                         ${students.map(student => `
                             <div class="student-grade-item">
                                 <div class="student-info">
-                                    <span class="student-name">${student.name}</span>
-                                    <span class="student-id">${student.studentId}</span>
+                                    <span class="student-name">${escapeHtml(student.name)}</span>
+                                    <span class="student-id">${escapeHtml(student.studentId)}</span>
                                 </div>
                                 <div class="grade-inputs">
                                     <input type="number" class="grade-input" placeholder="Điểm" min="0" max="10" step="0.1">
@@ -2432,7 +2411,7 @@ window.loadEvaluationData = function(classId) {
 
         const html = `
             <div class="evaluation-header">
-                <h3>Đánh giá lớp ${className} - ${new Date().toLocaleDateString('vi-VN')}</h3>
+                <h3>Đánh giá lớp ${escapeHtml(className)} - ${new Date().toLocaleDateString('vi-VN')}</h3>
                 <div class="evaluation-stats">
                     <div class="stat-item">
                         <span class="stat-number">5</span>
@@ -2465,20 +2444,20 @@ window.loadEvaluationData = function(classId) {
                     <h4>Đánh giá gần đây</h4>
                     <div class="evaluations-list">
                         ${evaluations.map(evaluation => `
-                            <div class="evaluation-item ${evaluation.type}">
+                            <div class="evaluation-item ${escapeHtml(evaluation.type)}">
                                 <div class="evaluation-content">
-                                    <h5>${evaluation.student}</h5>
-                                    <p>${evaluation.content}</p>
+                                    <h5>${escapeHtml(evaluation.student)}</h5>
+                                    <p>${escapeHtml(evaluation.content)}</p>
                                     <div class="evaluation-meta">
-                                        <span class="evaluation-date">${evaluation.date}</span>
+                                        <span class="evaluation-date">${escapeHtml(evaluation.date)}</span>
                                         <span class="evaluation-teacher">Giáo viên: Nguyễn Văn A</span>
                                     </div>
                                 </div>
                                 <div class="evaluation-actions">
-                                    <button class="btn-icon" onclick="editEvaluation(${evaluation.id})" title="Chỉnh sửa">
+                                    <button class="btn-icon" onclick="editEvaluation(${escapeHtml(evaluation.id)})" title="Chỉnh sửa">
                                         <i class="fas fa-edit"></i>
                                     </button>
-                                    <button class="btn-icon" onclick="deleteEvaluation(${evaluation.id})" title="Xóa">
+                                    <button class="btn-icon" onclick="deleteEvaluation(${escapeHtml(evaluation.id)})" title="Xóa">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </div>
@@ -2492,14 +2471,14 @@ window.loadEvaluationData = function(classId) {
                         ${students.map(student => `
                             <div class="student-evaluation-item">
                                 <div class="student-info">
-                                    <span class="student-name">${student.name}</span>
+                                    <span class="student-name">${escapeHtml(student.name)}</span>
                                 </div>
                                 <div class="evaluation-count">
-                                    <span class="count">${student.evaluations}</span>
+                                    <span class="count">${escapeHtml(student.evaluations)}</span>
                                     <span class="label">đánh giá</span>
                                 </div>
                                 <div class="last-evaluation">
-                                    <span class="date">${student.lastEvaluation}</span>
+                                    <span class="date">${escapeHtml(student.lastEvaluation)}</span>
                                 </div>
                             </div>
                         `).join('')}
@@ -2643,10 +2622,10 @@ window.loadSessionsData = function(classId) {
 
         sessionsList.innerHTML = sessions.map(session => `
             <div class="session-item">
-                <div class="session-date">${session.date}</div>
-                <div class="session-time">${session.time}</div>
-                <div class="session-topic">${session.topic}</div>
-                <div class="session-status ${session.status}">${getSessionStatusText(session.status)}</div>
+                <div class="session-date">${escapeHtml(session.date)}</div>
+                <div class="session-time">${escapeHtml(session.time)}</div>
+                <div class="session-topic">${escapeHtml(session.topic)}</div>
+                <div class="session-status ${escapeHtml(session.status)}">${escapeHtml(getSessionStatusText(session.status))}</div>
                 <div class="session-actions">
                     <button class="btn btn-sm btn-primary" onclick="viewSessionDetails(${session.id})">
                         <i class="fas fa-eye"></i> Xem
@@ -2723,25 +2702,25 @@ window.loadClassStudentsData = function() {
                                 <div class="student-avatar">
                                     <i class="fas fa-user"></i>
                                 </div>
-                                <div class="student-name">${student.name}</div>
+                                <div class="student-name">${escapeHtml(student.name)}</div>
                             </div>
                         </div>
-                        <div class="col-id">${student.studentId}</div>
+                        <div class="col-id">${escapeHtml(student.studentId)}</div>
                         <div class="col-grade">
                             <span class="grade-badge ${student.grade >= 8 ? 'good' : student.grade >= 6.5 ? 'average' : 'poor'}">
-                                ${student.grade}
+                                ${escapeHtml(student.grade)}
                             </span>
                         </div>
                         <div class="col-attendance">
                             <span class="status-badge ${student.attendance >= 90 ? 'present' : student.attendance >= 80 ? 'late' : 'absent'}">
-                                ${student.attendance}%
+                                ${escapeHtml(student.attendance)}%
                             </span>
                         </div>
                         <div class="col-actions">
-                            <button class="btn-icon" onclick="editStudent(${student.id})" title="Chỉnh sửa">
+                            <button class="btn-icon" onclick="editStudent(${escapeHtml(student.id)})" title="Chỉnh sửa">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="btn-icon" onclick="removeStudent(${student.id})" title="Xóa">
+                            <button class="btn-icon" onclick="removeStudent(${escapeHtml(student.id)})" title="Xóa">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -2774,25 +2753,25 @@ window.loadClassAssignmentsData = function() {
             </div>
             <div class="assignments-grid">
                 ${assignments.map(assignment => `
-                    <div class="assignment-card ${assignment.status}">
+                    <div class="assignment-card ${escapeHtml(assignment.status)}">
                         <div class="assignment-type">
                             <i class="fas fa-file-alt"></i>
                             ${assignment.status === 'active' ? 'Đang hoạt động' :
                               assignment.status === 'upcoming' ? 'Sắp tới' : 'Hoàn thành'}
                         </div>
-                        <h5>${assignment.name}</h5>
-                        <p class="due-date">Hạn nộp: ${assignment.dueDate}</p>
+                        <h5>${escapeHtml(assignment.name)}</h5>
+                        <p class="due-date">Hạn nộp: ${escapeHtml(assignment.dueDate)}</p>
                         <div class="assignment-progress">
                             <div class="progress-bar">
-                                <div class="progress-fill" style="width: ${assignment.progress}%"></div>
+                                <div class="progress-fill" style="width: ${escapeHtml(assignment.progress)}%"></div>
                             </div>
-                            <span class="progress-text">${assignment.progress}% hoàn thành</span>
+                            <span class="progress-text">${escapeHtml(assignment.progress)}% hoàn thành</span>
                         </div>
                         <div class="assignment-actions">
-                            <button class="btn btn-sm btn-primary" onclick="viewAssignment(${assignment.id})">
+                            <button class="btn btn-sm btn-primary" onclick="viewAssignment(${escapeHtml(assignment.id)})">
                                 <i class="fas fa-eye"></i> Xem
                             </button>
-                            <button class="btn btn-sm btn-success" onclick="gradeAssignment(${assignment.id})">
+                            <button class="btn btn-sm btn-success" onclick="gradeAssignment(${escapeHtml(assignment.id)})">
                                 <i class="fas fa-check"></i> Chấm
                             </button>
                         </div>
@@ -2847,11 +2826,11 @@ window.viewSessionDetails = async function(sessionId) {
             } else {
                 commentsContainer.innerHTML = detail.sessionEvaluations.map(ev => `
                     <div class="comment-item">
-                        <p>${ev.comment || 'Không có nội dung'}</p>
+                        <p>${escapeHtml(ev.comment) || 'Không có nội dung'}</p>
                         <div class="comment-meta">
-                            <span>${ev.studentName || 'Học sinh'}</span>
+                            <span>${escapeHtml(ev.studentName) || 'Học sinh'}</span>
                             <span>${formatDateTime(ev.createdAt)}</span>
-                            <span>${ev.score ?? '-'} / 10</span>
+                            <span>${escapeHtml(ev.score ?? '-')} / 10</span>
                         </div>
                     </div>
                 `).join('');
@@ -2865,8 +2844,8 @@ window.viewSessionDetails = async function(sessionId) {
             } else {
                 homeworkList.innerHTML = detail.assignments.map(bt => `
                     <div class="homework-item">
-                        <strong>${bt.tieuDe || 'Bài tập'}</strong>
-                        <p>${bt.moTa || ''}</p>
+                        <strong>${escapeHtml(bt.tieuDe) || 'Bài tập'}</strong>
+                        <p>${escapeHtml(bt.moTa) || ''}</p>
                         <span>Hạn nộp: ${bt.ngayKetThuc ? new Date(bt.ngayKetThuc).toLocaleString('vi-VN') : 'Chưa có'}</span>
                     </div>
                 `).join('');
@@ -2957,25 +2936,25 @@ window.viewMessages = function() {
             
             <div class="messages-list">
                 ${messages.map(message => `
-                    <div class="message-item ${message.type}" data-sender-type="${message.senderType}">
+                    <div class="message-item ${escapeHtml(message.type)}" data-sender-type="${escapeHtml(message.senderType)}">
                         <div class="message-header">
-                            <div class="message-sender">${message.sender}</div>
-                            <div class="message-time">${message.time}</div>
+                            <div class="message-sender">${escapeHtml(message.sender)}</div>
+                            <div class="message-time">${escapeHtml(message.time)}</div>
                         </div>
-                        <div class="message-subject">${message.subject}</div>
-                        <div class="message-content">${message.content}</div>
+                        <div class="message-subject">${escapeHtml(message.subject)}</div>
+                        <div class="message-content">${escapeHtml(message.content)}</div>
                         <div class="message-actions">
-                            <button class="btn btn-sm btn-primary" onclick="viewMessage(${message.id})">
+                            <button class="btn btn-sm btn-primary" onclick="viewMessage(${escapeHtml(message.id)})">
                                 <i class="fas fa-eye"></i> Xem
                             </button>
-                            <button class="btn btn-sm btn-success" onclick="replyMessage(${message.id})">
+                            <button class="btn btn-sm btn-success" onclick="replyMessage(${escapeHtml(message.id)})">
                                 <i class="fas fa-reply"></i> Trả lời
                             </button>
                             ${message.type === 'unread' ? 
-                                `<button class="btn btn-sm btn-warning" onclick="markAsRead(${message.id})">
+                                `<button class="btn btn-sm btn-warning" onclick="markAsRead(${escapeHtml(message.id)})">
                                     <i class="fas fa-check"></i> Đánh dấu đã đọc
                                 </button>` :
-                                `<button class="btn btn-sm btn-info" onclick="markAsUnread(${message.id})">
+                                `<button class="btn btn-sm btn-info" onclick="markAsUnread(${escapeHtml(message.id)})">
                                     <i class="fas fa-envelope"></i> Đánh dấu chưa đọc
                                 </button>`
                             }
@@ -3314,8 +3293,8 @@ window.showNotification = function(message, type = 'info') {
     
     notification.innerHTML = `
         <div class="notification-content">
-            <i class="${icon}"></i>
-            <span>${message}</span>
+            <i class="${escapeHtml(icon)}"></i>
+            <span>${escapeHtml(message)}</span>
         </div>
         <button class="notification-close" onclick="this.parentElement.remove()">
             <i class="fas fa-times"></i>
@@ -3391,7 +3370,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     console.error('❌ Error loading assignments from navigation:', error);
                                     const assignmentsGrid = document.querySelector('.assignments-grid');
                                     if (assignmentsGrid) {
-                                        assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi tải bài tập: ' + error.message + '</p></div>';
+                                        assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi tải bài tập: ' + escapeHtml(error.message) + '</p></div>';
                                     }
                                 });
                                 return true;

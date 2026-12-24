@@ -115,82 +115,16 @@ window.saveAllGrades = async function() {
             editBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang lưu...';
         }
         
-        // Group updates by student - collect all 3 scores for each student with changes
-        const updatesByStudent = new Map();
-        const studentsWithChanges = new Set();
-        
-        // First pass: identify students with changes
-        gradeInputs.forEach(input => {
-            const studentId = input.getAttribute('data-student-id');
-            const classId = input.getAttribute('data-class-id');
-            const loaiDiem = input.getAttribute('data-loai-diem');
-            const originalValue = input.getAttribute('data-original-value') || '';
-            const currentValue = input.value.trim();
-            
-            if (!studentId || !classId || !loaiDiem) {
-                console.warn('Missing attributes:', { studentId, classId, loaiDiem });
-                return;
-            }
-            
-            // Check if value has changed
-            if (currentValue !== originalValue) {
-                const key = `${classId}_${studentId}`;
-                studentsWithChanges.add(key);
+        // Chỉ gửi ô đã đổi: các ô khác đang hiển thị số đã làm tròn
+        const changedInputs = Array.from(gradeInputs)
+            .filter(input => input.value.trim() !== (input.getAttribute('data-original-value') || ''));
+        changedInputs.forEach(input => {
+            if (input.validity.badInput || (input.value !== '' && !(input.value >= 0 && input.value <= 10))) {
+                throw new Error(`Điểm số không hợp lệ cho học sinh ${input.getAttribute('data-student-id')}: ${input.value}`);
             }
         });
-        
-        // Second pass: collect ALL 3 scores for students with changes
-        gradeInputs.forEach(input => {
-            const studentId = input.getAttribute('data-student-id');
-            const classId = input.getAttribute('data-class-id');
-            const loaiDiem = input.getAttribute('data-loai-diem');
-            const currentValue = input.value.trim();
-            
-            if (!studentId || !classId || !loaiDiem) {
-                return;
-            }
-            
-            const key = `${classId}_${studentId}`;
-            
-            // Only process students with changes
-            if (!studentsWithChanges.has(key)) {
-                return;
-            }
-            
-            if (!updatesByStudent.has(key)) {
-                updatesByStudent.set(key, {
-                    classId,
-                    studentId,
-                    diem15: null,
-                    diem45: null,
-                    diemHK: null,
-                    hasChanges: true
-                });
-            }
-            
-            const update = updatesByStudent.get(key);
-            const diemValue = currentValue === '' ? null : parseFloat(currentValue);
-            
-            // Validate
-            if (diemValue !== null && (isNaN(diemValue) || diemValue < 0 || diemValue > 10)) {
-                throw new Error(`Điểm số không hợp lệ cho học sinh ${studentId}: ${currentValue}`);
-            }
-            
-            // Collect all 3 scores (not just changed ones)
-            if (loaiDiem === '15P') {
-                update.diem15 = diemValue;
-            } else if (loaiDiem === '45P') {
-                update.diem45 = diemValue;
-            } else if (loaiDiem === 'HK') {
-                update.diemHK = diemValue;
-            }
-        });
-        
-        // Filter to only students with changes
-        const studentsToUpdate = Array.from(updatesByStudent.values()).filter(u => u.hasChanges);
-        
-        console.log('Students to update:', studentsToUpdate.length, studentsToUpdate);
-        
+        const studentsToUpdate = [...new Set(changedInputs.map(input => input.getAttribute('data-student-id')))];
+
         if (studentsToUpdate.length === 0) {
             showNotification('Không có thay đổi nào để lưu.', 'info');
             
@@ -214,78 +148,16 @@ window.saveAllGrades = async function() {
         let successCount = 0;
         let errorCount = 0;
         
-        for (const update of studentsToUpdate) {
+        for (const studentId of studentsToUpdate) {
             try {
-                console.log('Updating student:', update.studentId, update);
-                // Update all 3 scores together to ensure no data loss
-                // Always send all 3 scores (null if empty) to preserve existing values
-                const result15 = await api.updateDiemSo(update.classId, update.studentId, '15P', update.diem15);
-                const result45 = await api.updateDiemSo(update.classId, update.studentId, '45P', update.diem45);
-                const resultHK = await api.updateDiemSo(update.classId, update.studentId, 'HK', update.diemHK);
-                
-                // Get the latest result (should have all 3 scores and calculated DiemTrungBinh)
-                const latestResult = resultHK || result45 || result15;
-                
-                // Update display immediately with the latest data
-                if (latestResult) {
-                    // Calculate DiemTrungBinh tạm thời nếu backend chưa có
-                    let diemTB = latestResult.diemTrungBinh || latestResult.diemTB;
-                    if (!diemTB || diemTB === 0) {
-                        const diem15Num = parseFloat(update.diem15 || 0);
-                        const diem45Num = parseFloat(update.diem45 || 0);
-                        const diemHKNum = parseFloat(update.diemHK || 0);
-                        const scores = [diem15Num, diem45Num, diemHKNum].filter(s => s > 0);
-                        if (scores.length > 0) {
-                            const sum = scores.reduce((a, b) => a + b, 0);
-                            diemTB = (sum / scores.length).toFixed(2);
-                        }
-                    }
-                    
-                    const xepLoai = latestResult.xepLoai;
-                    
-                    // Update the DiemTB cell in the table
-                    const diemTBCell = document.querySelector(`.diem-tb-cell[data-student-id="${update.studentId}"]`);
-                    if (diemTBCell) {
-                        const formattedTB = diemTB ? parseFloat(diemTB).toFixed(1) : '-';
-                        diemTBCell.textContent = formattedTB;
-                        console.log(`Updated DiemTB display for ${update.studentId}: ${formattedTB}`);
-                    }
-                    
-                    // Update xepLoai badge if needed
-                    const row = document.querySelector(`tr[data-student-id="${update.studentId}"]`) || 
-                               diemTBCell?.closest('tr');
-                    if (row) {
-                        // Update xepLoai if available from backend
-                        if (xepLoai) {
-                            const xepLoaiCell = row.querySelector('.xep-loai-badge, .badge, [class*="badge"]');
-                            if (xepLoaiCell && window.teacherDashboard) {
-                                xepLoaiCell.textContent = xepLoai;
-                                // Update badge class using teacherDashboard method
-                                const badgeClass = window.teacherDashboard.getGradeBadgeClass(xepLoai, diemTB || '0');
-                                xepLoaiCell.className = `badge ${badgeClass}`;
-                            }
-                        }
-                        
-                        // Also update xepLoai based on calculated diemTB if no xepLoai from backend
-                        if (!xepLoai && diemTB) {
-                            const diemTBNum = parseFloat(diemTB);
-                            if (!isNaN(diemTBNum) && window.teacherDashboard) {
-                                const calculatedXepLoai = window.teacherDashboard.classifyScore(diemTB);
-                                const xepLoaiCell = row.querySelector('.xep-loai-badge, .badge, [class*="badge"]');
-                                if (xepLoaiCell) {
-                                    xepLoaiCell.textContent = calculatedXepLoai;
-                                    const badgeClass = window.teacherDashboard.getGradeBadgeClass(calculatedXepLoai, diemTB);
-                                    xepLoaiCell.className = `badge ${badgeClass}`;
-                                }
-                            }
-                        }
-                    }
+                for (const input of changedInputs.filter(el => el.getAttribute('data-student-id') === studentId)) {
+                    const value = input.value.trim();
+                    await api.updateDiemSo(input.getAttribute('data-class-id'), studentId,
+                        input.getAttribute('data-loai-diem'), value === '' ? null : parseFloat(value));
                 }
-                
                 successCount++;
-                console.log('Successfully updated student:', update.studentId);
             } catch (error) {
-                console.error(`Error updating grades for student ${update.studentId}:`, error);
+                console.error(`Error updating grades for student ${studentId}:`, error);
                 errorCount++;
             }
         }
@@ -312,16 +184,16 @@ window.saveAllGrades = async function() {
         }
         
         // Refresh grades section - force reload from server
-        const firstUpdate = Array.from(updatesByStudent.values())[0];
-        if (firstUpdate && window.teacherDashboard) {
+        const classId = changedInputs[0].getAttribute('data-class-id');
+        if (window.teacherDashboard) {
             console.log('Refreshing grades section...');
             // Add small delay to ensure backend has saved the data
             await new Promise(resolve => setTimeout(resolve, 300));
             // Force refresh by clearing cache
             if (window.teacherDashboard.gradeDataByClass) {
-                window.teacherDashboard.gradeDataByClass.delete(String(firstUpdate.classId));
+                window.teacherDashboard.gradeDataByClass.delete(String(classId));
             }
-            await window.teacherDashboard.loadGradesSection(firstUpdate.classId, { preserveSelection: true });
+            await window.teacherDashboard.loadGradesSection(classId, { preserveSelection: true });
         }
     } catch (error) {
         console.error('Error saving all grades:', error);
@@ -452,8 +324,8 @@ window.loadAssignmentsSection = async function() {
                                             <div class="assignment-meta">
                                                 <p><i class="fas fa-chalkboard-teacher"></i> ${escapeFn(bt.tenLop || 'Chưa có lớp')}</p>
                                                 <p><i class="fas fa-tag"></i> ${escapeFn(loaiBtLabel)}</p>
-                                                <p><i class="fas fa-calendar"></i> ${startStr !== 'Chưa có' ? `Bắt đầu: ${startStr}` : 'Chưa có ngày bắt đầu'}</p>
-                                                <p><i class="fas fa-hourglass-end"></i> Hạn nộp: ${endStr}</p>
+                                                <p><i class="fas fa-calendar"></i> ${startStr !== 'Chưa có' ? `Bắt đầu: ${escapeHtml(startStr)}` : 'Chưa có ngày bắt đầu'}</p>
+                                                <p><i class="fas fa-hourglass-end"></i> Hạn nộp: ${escapeHtml(endStr)}</p>
                                             </div>
                                             ${description ? `
                                                 <div class="assignment-description">
@@ -465,7 +337,7 @@ window.loadAssignmentsSection = async function() {
                                                 </div>` : ''}
                                             <div class="assignment-progress">
                                                 <div class="progress-info">
-                                                    <span>${bt.soBaiDaCham || 0}/${bt.soBaiNop || 0} đã chấm</span>
+                                                    <span>${escapeHtml(bt.soBaiDaCham) || 0}/${escapeHtml(bt.soBaiNop) || 0} đã chấm</span>
                                                     <span>${progress}%</span>
                                                 </div>
                                                 <div class="progress-bar">
@@ -495,7 +367,7 @@ window.loadAssignmentsSection = async function() {
                     } catch (renderError) {
                         console.error('Error rendering assignments HTML:', renderError);
                         console.error('Error stack:', renderError.stack);
-                        assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi hiển thị danh sách bài tập: ' + renderError.message + '</p></div>';
+                        assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi hiển thị danh sách bài tập: ' + escapeHtml(renderError.message) + '</p></div>';
                     }
                 }
             } else {
@@ -516,7 +388,7 @@ window.loadAssignmentsSection = async function() {
         
         const assignmentsGrid = document.querySelector('.assignments-grid');
         if (assignmentsGrid) {
-            assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi tải danh sách bài tập: ' + (error.message || 'Unknown error') + '</p></div>';
+            assignmentsGrid.innerHTML = '<div class="empty-state"><p style="color: red;">Lỗi khi tải danh sách bài tập: ' + (escapeHtml(error.message) || 'Unknown error') + '</p></div>';
         }
     }
     console.log('=== loadAssignmentsSection completed ===');
@@ -525,18 +397,6 @@ window.loadAssignmentsSection = async function() {
 // Mark as loaded
 window.__teacherFunctionsLoaded = true;
 console.log('✅ teacher-functions.js: loadAssignmentsSection defined at top level');
-
-function escapeHtml(text) {
-    if (typeof text !== 'string') {
-        return '';
-    }
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
 
 function buildReferenceHtml(assignment) {
     if (!assignment) {
@@ -778,12 +638,12 @@ function renderQuestionBuilder() {
                     ${q.options.map((opt, optIndex) => `
                         <div class="qb-option">
                             <label>
-                                <input type="radio" name="correct_${q.uid}" ${q.correctAnswerIndex === optIndex ? 'checked' : ''} onclick="selectCorrectAnswer('${q.uid}', ${optIndex})">
+                                <input type="radio" name="correct_${escapeHtml(q.uid)}" ${q.correctAnswerIndex === optIndex ? 'checked' : ''} onclick="selectCorrectAnswer('${escapeHtml(q.uid)}', ${optIndex})">
                                 <span>Đáp án đúng</span>
                             </label>
-                            <input type="text" class="form-input" placeholder="Lựa chọn #${optIndex + 1}" value="${opt || ''}"
-                                   oninput="updateQuestionOption('${q.uid}', ${optIndex}, this.value)">
-                            ${q.options.length > 2 ? `<button type="button" class="btn-icon" onclick="removeQuestionOption('${q.uid}', ${optIndex})"><i class="fas fa-times"></i></button>` : ''}
+                            <input type="text" class="form-input" placeholder="Lựa chọn #${optIndex + 1}" value="${escapeHtml(opt) || ''}"
+                                   oninput="updateQuestionOption('${escapeHtml(q.uid)}', ${optIndex}, this.value)">
+                            ${q.options.length > 2 ? `<button type="button" class="btn-icon" onclick="removeQuestionOption('${escapeHtml(q.uid)}', ${optIndex})"><i class="fas fa-times"></i></button>` : ''}
                         </div>
                     `).join('')}
                     <button type="button" class="btn btn-sm btn-light" onclick="addQuestionOption('${q.uid}')">
@@ -793,19 +653,19 @@ function renderQuestionBuilder() {
             `
             : `
                 <textarea class="form-input" rows="3" placeholder="Hướng dẫn cho câu hỏi tự luận..."
-                          oninput="updateQuestionField('${q.uid}', 'guideline', this.value)">${q.guideline || ''}</textarea>
+                          oninput="updateQuestionField('${q.uid}', 'guideline', this.value)">${escapeHtml(q.guideline) || ''}</textarea>
             `;
 
         return `
             <div class="question-card">
                 <div class="question-card-header">
                     <div>
-                        <span class="question-index">Câu ${questionOrder}</span>
+                        <span class="question-index">Câu ${escapeHtml(questionOrder)}</span>
                         <span class="question-type-badge">${q.type === 'MULTIPLE_CHOICE' ? 'Trắc nghiệm' : 'Tự luận'}</span>
                     </div>
                     <div class="question-actions">
                         <label>Điểm:</label>
-                        <input type="number" min="0.5" step="0.5" value="${q.points}" class="points-input"
+                        <input type="number" min="0.5" step="0.5" value="${escapeHtml(q.points)}" class="points-input"
                                oninput="updateQuestionField('${q.uid}', 'points', this.value)">
                         <button type="button" class="btn-icon danger" onclick="removeAssignmentQuestion('${q.uid}')">
                             <i class="fas fa-trash"></i>
@@ -814,7 +674,7 @@ function renderQuestionBuilder() {
                 </div>
                 <div class="question-card-body">
                     <textarea class="form-input" rows="3" placeholder="Nội dung câu hỏi..."
-                              oninput="updateQuestionField('${q.uid}', 'content', this.value)">${q.content || ''}</textarea>
+                              oninput="updateQuestionField('${q.uid}', 'content', this.value)">${escapeHtml(q.content) || ''}</textarea>
                     ${q.type === 'MULTIPLE_CHOICE' ? `
                         <small class="helper-text">Đánh dấu lựa chọn đúng bằng cách chọn nút tròn bên trái.</small>
                     ` : `
@@ -823,7 +683,7 @@ function renderQuestionBuilder() {
                     ${optionsHtml}
                     <div class="question-attachment">
                         <input type="url" class="form-input" placeholder="Link tài liệu/hình ảnh minh họa (tuỳ chọn)"
-                               value="${q.fileUrl || ''}" oninput="updateQuestionField('${q.uid}', 'fileUrl', this.value)">
+                               value="${escapeHtml(q.fileUrl) || ''}" oninput="updateQuestionField('${escapeHtml(q.uid)}', 'fileUrl', this.value)">
                     </div>
                 </div>
             </div>
@@ -1134,11 +994,11 @@ window.viewClassStudents = async function(classId) {
                         <span class="summary-label">Tổng học sinh</span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-number">${approved}</span>
+                        <span class="summary-number">${escapeHtml(approved)}</span>
                         <span class="summary-label">Đã duyệt</span>
                     </div>
                     <div class="summary-item">
-                        <span class="summary-number">${pending}</span>
+                        <span class="summary-number">${escapeHtml(pending)}</span>
                         <span class="summary-label">Chờ duyệt</span>
                     </div>
                 </div>
@@ -1159,21 +1019,21 @@ window.viewClassStudents = async function(classId) {
                             <div class="student-card">
                                 <div class="student-card-header">
                                     <div class="student-order">#${index + 1}</div>
-                                    <span class="status-badge ${statusClass}">${statusLabel}</span>
+                                    <span class="status-badge ${escapeHtml(statusClass)}">${escapeHtml(statusLabel)}</span>
                                 </div>
                                 <div class="student-card-body">
-                                    <div class="student-avatar large">${avatar}</div>
+                                    <div class="student-avatar large">${escapeHtml(avatar)}</div>
                                     <div class="student-card-info">
-                                        <div class="student-name">${hoTen}</div>
-                                        <div class="student-meta"><i class="fas fa-envelope"></i> ${email}</div>
-                                        <div class="student-meta"><i class="fas fa-phone"></i> ${phone}</div>
+                                        <div class="student-name">${escapeHtml(hoTen)}</div>
+                                        <div class="student-meta"><i class="fas fa-envelope"></i> ${escapeHtml(email)}</div>
+                                        <div class="student-meta"><i class="fas fa-phone"></i> ${escapeHtml(phone)}</div>
                                     </div>
                                 </div>
                                 <div class="student-card-footer">
-                                    <button class="btn btn-sm btn-primary" onclick="viewStudentDetails('${hs.idHs}')">
+                                    <button class="btn btn-sm btn-primary" onclick="viewStudentDetails('${escapeHtml(hs.idHs)}')">
                                         <i class="fas fa-eye"></i> Xem hồ sơ
                                     </button>
-                                    <button class="btn btn-sm btn-secondary" onclick="contactStudent('${email}', '${phone}')">
+                                    <button class="btn btn-sm btn-secondary" data-email="${escapeHtml(email)}" data-phone="${escapeHtml(phone)}" onclick="contactStudent(this.dataset.email, this.dataset.phone)">
                                         <i class="fas fa-paper-plane"></i> Liên hệ
                                     </button>
                                 </div>
@@ -1274,11 +1134,11 @@ window.viewClassDetails = async function(classId) {
                         <tr>
                             <td>
                                 <div class="student-info">
-                                    <div class="student-avatar">${(hs.ho || '').charAt(0)}${(hs.ten || '').charAt(0)}</div>
-                                    <span>${hoTen.trim()}</span>
+                                    <div class="student-avatar">${escapeHtml((hs.ho || '').charAt(0))}${escapeHtml((hs.ten || '').charAt(0))}</div>
+                                    <span>${escapeHtml(hoTen.trim())}</span>
                                 </div>
                             </td>
-                            <td>${hs.email || '-'}</td>
+                            <td>${escapeHtml(hs.email) || '-'}</td>
                             <td>-</td>
                             <td>
                                 <span class="status-badge ${hs.trangThaiDangKy === 'approved' ? 'active' : 'pending'}">
@@ -1313,17 +1173,17 @@ window.viewClassDetails = async function(classId) {
                     return `
                         <div class="assignment-card">
                             <div class="assignment-header">
-                                <h4>${bt.tieuDe || 'Chưa có tiêu đề'}</h4>
-                                <span class="assignment-type ${bt.loaiBt}">${getLoaiBaiTapLabel(bt.loaiBt)}</span>
+                                <h4>${escapeHtml(bt.tieuDe) || 'Chưa có tiêu đề'}</h4>
+                                <span class="assignment-type ${escapeHtml(bt.loaiBt)}">${escapeHtml(getLoaiBaiTapLabel(bt.loaiBt))}</span>
                             </div>
                             <div class="assignment-body">
-                                <p><i class="fas fa-calendar"></i> Từ ${startStr} đến ${endStr}</p>
-                                <p><i class="fas fa-users"></i> ${bt.soBaiNop || 0} bài nộp</p>
+                                <p><i class="fas fa-calendar"></i> Từ ${escapeHtml(startStr)} đến ${escapeHtml(endStr)}</p>
+                                <p><i class="fas fa-users"></i> ${escapeHtml(bt.soBaiNop) || 0} bài nộp</p>
                                 <div class="assignment-progress">
                                     <div class="progress-bar">
                                         <div class="progress-fill" style="width: ${progress}%"></div>
                                     </div>
-                                    <span>${bt.soBaiDaCham || 0}/${bt.soBaiNop || 0} đã chấm</span>
+                                    <span>${escapeHtml(bt.soBaiDaCham) || 0}/${escapeHtml(bt.soBaiNop) || 0} đã chấm</span>
                                 </div>
                             </div>
                             <div class="assignment-actions">
@@ -1362,16 +1222,16 @@ window.viewClassDetails = async function(classId) {
                         <div class="session-item">
                             <div class="session-info">
                                 <div>
-                                    <div class="session-date">${dateStr}</div>
-                                    <div class="session-time">${timeStr}</div>
+                                    <div class="session-date">${escapeHtml(dateStr)}</div>
+                                    <div class="session-time">${escapeHtml(timeStr)}</div>
                                 </div>
                                 <div>
-                                    <div class="session-topic">${bh.tenCaHoc || 'Chưa có tên'}</div>
-                                    <div class="session-room"><i class="fas fa-door-closed"></i> ${bh.tenPhong || 'Chưa có phòng'}</div>
+                                    <div class="session-topic">${escapeHtml(bh.tenCaHoc) || 'Chưa có tên'}</div>
+                                    <div class="session-room"><i class="fas fa-door-closed"></i> ${escapeHtml(bh.tenPhong) || 'Chưa có phòng'}</div>
                                 </div>
                             </div>
                             <div class="session-actions">
-                                <span class="status-badge ${statusInfo.className}">${statusInfo.label}</span>
+                                <span class="status-badge ${escapeHtml(statusInfo.className)}">${escapeHtml(statusInfo.label)}</span>
                                 <button class="btn btn-sm btn-primary" onclick="viewSessionDetails('${bh.idBh}')">
                                     <i class="fas fa-eye"></i> Xem
                                 </button>
@@ -1400,12 +1260,12 @@ window.viewClassDetails = async function(classId) {
                             <div class="evaluation-card">
                                 <div class="evaluation-head">
                                     <div>
-                                        <strong>${ev.studentName || 'Học sinh'}</strong>
+                                        <strong>${escapeHtml(ev.studentName) || 'Học sinh'}</strong>
                                         <span class="evaluation-date">${formatDateTime(ev.createdAt)}</span>
                                     </div>
-                                    <span class="score-badge">${ev.score ?? '-'}/10</span>
+                                    <span class="score-badge">${escapeHtml(ev.score ?? '-')}/10</span>
                                 </div>
-                                <p class="evaluation-comment">${ev.comment || 'Không có nhận xét'}</p>
+                                <p class="evaluation-comment">${escapeHtml(ev.comment) || 'Không có nhận xét'}</p>
                             </div>
                         `).join('')}
                     </div>
@@ -1599,7 +1459,7 @@ D. Vịnh Hạ Long - Đúng"></textarea>
         const classSelect = document.getElementById('assignmentClass');
         if (classSelect && classes) {
             classSelect.innerHTML = '<option value="">Chọn lớp</option>' +
-                classes.map(c => `<option value="${c.idLh}">${c.tenLop}</option>`).join('');
+                classes.map(c => `<option value="${escapeHtml(c.idLh)}">${escapeHtml(c.tenLop)}</option>`).join('');
             if (isEdit) {
                 const preselected = existingAssignment?.idLh
                     || existingAssignment?.lopHoc?.idLh
@@ -2038,13 +1898,13 @@ window.gradeAssignment = async function(assignmentId) {
 
                                         const avatar = (bn.hoTen || 'HS').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
                                         return `
-                                            <tr class="grading-row ${statusClass}">
+                                            <tr class="grading-row ${escapeHtml(statusClass)}">
                                                 <td class="col-stt">
                                                     <span class="row-number">${index + 1}</span>
                                                 </td>
                                                 <td class="col-student">
                                                     <div class="student-info">
-                                                        <div class="student-avatar">${avatar}</div>
+                                                        <div class="student-avatar">${escapeHtml(avatar)}</div>
                                                         <div class="student-details">
                                                             <div class="student-name">${escapeHtml(bn.hoTen || '-')}</div>
                                                             ${bn.thoiGianNop ? `<div class="student-meta"><i class="fas fa-clock"></i> ${formatDateTime(bn.thoiGianNop)}</div>` : ''}
@@ -2053,30 +1913,30 @@ window.gradeAssignment = async function(assignmentId) {
                                                 </td>
                                                 <td class="col-questions">
                                                     <div class="question-stats">
-                                                        <span class="stat-value">${bn.tongSoCau ?? (bn.soCauDung != null ? bn.soCauDung : '-')}</span>
-                                                        ${bn.soCauDung != null && bn.tongSoCau != null ? `<span class="stat-label">(${bn.soCauDung}/${bn.tongSoCau})</span>` : ''}
+                                                        <span class="stat-value">${escapeHtml(bn.tongSoCau ?? (bn.soCauDung != null ? bn.soCauDung : '-'))}</span>
+                                                        ${bn.soCauDung != null && bn.tongSoCau != null ? `<span class="stat-label">(${escapeHtml(bn.soCauDung)}/${escapeHtml(bn.tongSoCau)})</span>` : ''}
                                                     </div>
                                                 </td>
                                                 <td class="col-score">
                                                     <div class="score-input-wrapper">
-                                                        <input type="number" class="grade-input-modern" id="grade_${bn.idBn}"
-                                                               value="${bn.diemSo || ''}" min="0" max="10" step="0.1"
+                                                        <input type="number" class="grade-input-modern" id="grade_${escapeHtml(bn.idBn)}"
+                                                               value="${escapeHtml(bn.diemSo) || ''}" min="0" max="10" step="0.1"
                                                                placeholder="0.0">
                                                         <span class="score-max">/ 10</span>
                                                     </div>
                                                 </td>
                                                 <td class="col-comment">
-                                                    <textarea class="comment-input-modern" id="comment_${bn.idBn}"
+                                                    <textarea class="comment-input-modern" id="comment_${escapeHtml(bn.idBn)}"
                                                               rows="2" placeholder="Nhập nhận xét...">${escapeHtml(bn.nhanXet || '')}</textarea>
                                                 </td>
                                                 <td class="col-status">
-                                                    <span class="status-badge-modern ${statusClass}">
+                                                    <span class="status-badge-modern ${escapeHtml(statusClass)}">
                                                         <i class="fas ${statusClass === 'graded' ? 'fa-check-circle' : statusClass === 'in-progress' ? 'fa-spinner fa-spin' : statusClass === 'expired' ? 'fa-exclamation-triangle' : 'fa-clock'}"></i>
-                                                        ${statusText}
+                                                        ${escapeHtml(statusText)}
                                                     </span>
                                                 </td>
                                                 <td class="col-action">
-                                                    <button class="btn-save-grade" onclick="saveGrade('${bn.idBn}')" title="Lưu điểm">
+                                                    <button class="btn-save-grade" onclick="saveGrade('${escapeHtml(bn.idBn)}')" title="Lưu điểm">
                                                         <i class="fas fa-save"></i>
                                                     </button>
                                                 </td>
@@ -2101,7 +1961,7 @@ window.gradeAssignment = async function(assignmentId) {
                         <i class="fas fa-times"></i> Đóng
                     </button>
                     ${baiNops && baiNops.length > 0 ? `
-                        <button class="btn btn-primary btn-save-all" onclick="bulkSaveGrades('${assignmentId}')">
+                        <button class="btn btn-primary btn-save-all" onclick="bulkSaveGrades('${escapeHtml(assignmentId)}')">
                             <i class="fas fa-save"></i> Lưu tất cả
                         </button>
                     ` : ''}
@@ -2450,7 +2310,7 @@ window.editGrade = async function(studentId, classId, event) {
                 <div class="modal-body">
                     <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1rem; background: #f8fafc; border-radius: 12px;">
                         <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #e11d48, #be123c); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1.125rem; flex-shrink: 0;">
-                            ${avatar}
+                            ${escapeHtml(avatar)}
                         </div>
                         <div>
                             <div style="font-weight: 600; color: #0f172a; font-size: 1.125rem;">${escapeHtml(hoTen)}</div>
@@ -2464,7 +2324,7 @@ window.editGrade = async function(studentId, classId, event) {
                         <input type="number"
                                id="editDiem15"
                                class="form-input"
-                               value="${studentGrade.diem15Phut ?? studentGrade.diem15p ?? ''}"
+                               value="${escapeHtml(studentGrade.diem15Phut ?? studentGrade.diem15p ?? '')}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                style="font-size: 1rem; padding: 0.75rem;">
@@ -2476,7 +2336,7 @@ window.editGrade = async function(studentId, classId, event) {
                         <input type="number"
                                id="editDiem45"
                                class="form-input"
-                               value="${studentGrade.diem45Phut ?? studentGrade.diem45p ?? ''}"
+                               value="${escapeHtml(studentGrade.diem45Phut ?? studentGrade.diem45p ?? '')}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                style="font-size: 1rem; padding: 0.75rem;">
@@ -2488,7 +2348,7 @@ window.editGrade = async function(studentId, classId, event) {
                         <input type="number"
                                id="editDiemHK"
                                class="form-input"
-                               value="${studentGrade.diemThiHK ?? studentGrade.diemThiHocKy ?? studentGrade.diemThi ?? ''}"
+                               value="${escapeHtml(studentGrade.diemThiHK ?? studentGrade.diemThiHocKy ?? studentGrade.diemThi ?? '')}"
                                min="0" max="10" step="0.1"
                                placeholder="0.0"
                                style="font-size: 1rem; padding: 0.75rem;">
@@ -2496,16 +2356,16 @@ window.editGrade = async function(studentId, classId, event) {
                     <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                             <span style="font-weight: 600; color: #0f172a;">Điểm trung bình:</span>
-                            <span id="editDiemTB" style="font-size: 1.25rem; font-weight: 700; color: #e11d48;">${studentGrade.diemTrungBinh ?? studentGrade.diemTB ?? '-'}</span>
+                            <span id="editDiemTB" style="font-size: 1.25rem; font-weight: 700; color: #e11d48;">${escapeHtml(studentGrade.diemTongKet ?? '-')}</span>
                         </div>
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-weight: 600; color: #0f172a;">Xếp loại:</span>
-                            <span id="editXepLoai" style="font-weight: 600; color: #64748b;">${(() => {
+                            <span id="editXepLoai" style="font-weight: 600; color: #64748b;">${escapeHtml((() => {
                                 let xl = studentGrade.xepLoai || 'Chưa có';
                                 if (xl.includes('Gi?i') || xl === 'Gi?i') xl = 'Giỏi';
                                 if (xl.toLowerCase().includes('trung bình') || xl.toLowerCase().includes('trung binh')) xl = 'TB';
                                 return xl;
-                            })()}</span>
+                            })())}</span>
                         </div>
                     </div>
                 </div>
@@ -2528,41 +2388,9 @@ window.editGrade = async function(studentId, classId, event) {
         const xepLoaiDisplay = document.getElementById('editXepLoai');
 
         const calculateAverage = () => {
-            const diem15 = parseFloat(diem15Input.value) || 0;
-            const diem45 = parseFloat(diem45Input.value) || 0;
-            const diemHK = parseFloat(diemHKInput.value) || 0;
-
-            // Weighted average: 15p (20%), 45p (30%), HK (50%)
-            let total = 0;
-            let weight = 0;
-            if (diem15 > 0) {
-                total += diem15 * 0.2;
-                weight += 0.2;
-            }
-            if (diem45 > 0) {
-                total += diem45 * 0.3;
-                weight += 0.3;
-            }
-            if (diemHK > 0) {
-                total += diemHK * 0.5;
-                weight += 0.5;
-            }
-
-            const diemTB = weight > 0 ? (total / weight).toFixed(2) : null;
-            diemTBDisplay.textContent = diemTB || '-';
-
-            // Update classification
-            if (diemTB) {
-                const tb = parseFloat(diemTB);
-                let xepLoai = 'Chưa có';
-                if (tb >= 8.0) xepLoai = 'Giỏi';
-                else if (tb >= 6.5) xepLoai = 'Khá';
-                else if (tb >= 5.0) xepLoai = 'TB';
-                else xepLoai = 'Yếu';
-                xepLoaiDisplay.textContent = xepLoai;
-            } else {
-                xepLoaiDisplay.textContent = 'Chưa có';
-            }
+            const tongKet = window.teacherDashboard.tinhTongKet(diem15Input.value, diem45Input.value, diemHKInput.value);
+            diemTBDisplay.textContent = tongKet ?? '-';
+            xepLoaiDisplay.textContent = window.teacherDashboard.classifyScore(tongKet);
         };
 
         diem15Input.addEventListener('input', calculateAverage);
@@ -2636,39 +2464,20 @@ function updateDiemTBForStudent(studentId) {
             return; // Không tìm thấy đủ 3 input
         }
 
-        // Get values from inputs
-        const diem15 = parseFloat(diem15Input.value) || 0;
-        const diem45 = parseFloat(diem45Input.value) || 0;
-        const diemHK = parseFloat(diemHKInput.value) || 0;
+        const dashboard = window.teacherDashboard;
+        const tongKet = dashboard.tinhTongKet(diem15Input.value, diem45Input.value, diemHKInput.value);
 
-        // Tính điểm TB: (15p + 45p + thi) / 3 (chỉ tính các điểm > 0)
-        const scores = [diem15, diem45, diemHK].filter(s => s > 0);
-        let diemTB = null;
-
-        if (scores.length > 0) {
-            const sum = scores.reduce((a, b) => a + b, 0);
-            diemTB = (sum / scores.length).toFixed(2);
-        }
-
-        // Update DiemTB cell
         const diemTBCell = document.querySelector(`.diem-tb-cell[data-student-id="${studentId}"]`);
         if (diemTBCell) {
-            diemTBCell.textContent = diemTB ? parseFloat(diemTB).toFixed(1) : '-';
+            diemTBCell.textContent = dashboard.formatScore(tongKet) || '-';
         }
 
-        // Update XepLoai badge
-        const row = document.querySelector(`tr[data-student-id="${studentId}"]`);
-        if (row && diemTB && window.teacherDashboard) {
-            const xepLoai = window.teacherDashboard.classifyScore(diemTB);
-            const xepLoaiCell = row.querySelector('.xep-loai-badge, .badge, [class*="badge"]');
-            if (xepLoaiCell) {
-                xepLoaiCell.textContent = xepLoai;
-                const badgeClass = window.teacherDashboard.getGradeBadgeClass(xepLoai, diemTB);
-                xepLoaiCell.className = `badge ${badgeClass}`;
-            }
+        const xepLoaiCell = document.querySelector(`.xep-loai-cell[data-student-id="${studentId}"]`);
+        if (xepLoaiCell) {
+            const xepLoai = dashboard.classifyScore(tongKet);
+            xepLoaiCell.textContent = xepLoai;
+            xepLoaiCell.className = `grade-badge ${dashboard.getGradeBadgeClass(xepLoai, tongKet)} xep-loai-cell`;
         }
-
-        console.log(`Updated DiemTB for ${studentId}: ${diemTB} (15p: ${diem15}, 45p: ${diem45}, HK: ${diemHK})`);
     } catch (error) {
         console.error('Error updating DiemTB for student:', error);
     }
@@ -2756,7 +2565,7 @@ window.exportGradesAsExcel = async function(classId) {
             const diem15 = ds.diem15Phut ?? ds.diem15p ?? '-';
             const diem45 = ds.diem45Phut ?? ds.diem45p ?? '-';
             const diemHK = ds.diemThiHK ?? ds.diemThiHocKy ?? ds.diemThi ?? '-';
-            const diemTB = ds.diemTrungBinh ?? ds.diemTB ?? '-';
+            const diemTB = ds.diemTongKet ?? '-';
             csvContent += `${index + 1},"${safeName}","${safeEmail}",${diem15},${diem45},${diemHK},${diemTB},"${safeRank}"\n`;
         });
 
@@ -2812,7 +2621,7 @@ window.exportGradesAsPDF = async function(classId) {
                 <h1>BÁO CÁO ĐIỂM SỐ</h1>
                 <div class="header-info">
                     <p><strong>Lớp:</strong> ${escapeHtml(classLabel)}</p>
-                    <p><strong>Ngày xuất:</strong> ${dateStr}</p>
+                    <p><strong>Ngày xuất:</strong> ${escapeHtml(dateStr)}</p>
                 </div>
                 <table>
                     <thead>
@@ -2834,22 +2643,22 @@ window.exportGradesAsPDF = async function(classId) {
             const diem15 = ds.diem15Phut ?? ds.diem15p ?? '-';
             const diem45 = ds.diem45Phut ?? ds.diem45p ?? '-';
             const diemHK = ds.diemThiHK ?? ds.diemThiHocKy ?? ds.diemThi ?? '-';
-            const diemTB = ds.diemTrungBinh ?? ds.diemTB ?? '-';
+            const diemTB = ds.diemTongKet ?? '-';
             htmlContent += `
                         <tr>
                             <td>${index + 1}</td>
                             <td>${escapeHtml(ds.hoTen || '')}</td>
                             <td>${escapeHtml(ds.email || '')}</td>
-                            <td>${diem15}</td>
-                            <td>${diem45}</td>
-                            <td>${diemHK}</td>
-                            <td><strong>${diemTB}</strong></td>
-                            <td>${(() => {
+                            <td>${escapeHtml(diem15)}</td>
+                            <td>${escapeHtml(diem45)}</td>
+                            <td>${escapeHtml(diemHK)}</td>
+                            <td><strong>${escapeHtml(diemTB)}</strong></td>
+                            <td>${escapeHtml((() => {
                                 let xl = ds.xepLoai || 'Chưa có';
                                 if (xl.includes('Gi?i') || xl === 'Gi?i') xl = 'Giỏi';
                                 if (xl.toLowerCase().includes('trung bình') || xl.toLowerCase().includes('trung binh')) xl = 'TB';
                                 return xl;
-                            })()}</td>
+                            })())}</td>
                         </tr>
             `;
         });
@@ -2900,10 +2709,10 @@ window.getLoaiBaiTapLabel = getLoaiBaiTapLabel;
 window.contactStudent = function(email, phone) {
     const actions = [];
     if (email && email !== 'Chưa cập nhật') {
-        actions.push(`<a href="mailto:${email}" class="btn btn-sm btn-link"><i class="fas fa-envelope"></i> Gửi email</a>`);
+        actions.push(`<a href="mailto:${escapeHtml(email)}" class="btn btn-sm btn-link"><i class="fas fa-envelope"></i> Gửi email</a>`);
     }
     if (phone && phone !== 'Chưa cập nhật') {
-        actions.push(`<a href="tel:${phone}" class="btn btn-sm btn-link"><i class="fas fa-phone"></i> Gọi</a>`);
+        actions.push(`<a href="tel:${escapeHtml(phone)}" class="btn btn-sm btn-link"><i class="fas fa-phone"></i> Gọi</a>`);
     }
 
     if (actions.length === 0) {
@@ -3035,11 +2844,11 @@ window.viewAssignmentDetails = async function(assignmentId) {
                         <div class="assignment-datetime" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; background: #f8fafc; padding: 1rem; border-radius: 12px;">
                             <div>
                                 <span class="label" style="display: block; font-size: 0.875rem; color: #64748b; margin-bottom: 0.25rem;">Bắt đầu</span>
-                                <span class="value" style="display: block; font-weight: 600; color: #0f172a;">${startStr}</span>
+                                <span class="value" style="display: block; font-weight: 600; color: #0f172a;">${escapeHtml(startStr)}</span>
                             </div>
                             <div>
                                 <span class="label" style="display: block; font-size: 0.875rem; color: #64748b; margin-bottom: 0.25rem;">Hạn nộp</span>
-                                <span class="value" style="display: block; font-weight: 600; color: #0f172a;">${endStr}</span>
+                                <span class="value" style="display: block; font-weight: 600; color: #0f172a;">${escapeHtml(endStr)}</span>
                             </div>
                         </div>
                     </div>
@@ -3056,11 +2865,11 @@ window.viewAssignmentDetails = async function(assignmentId) {
                     <div class="assignment-stats" style="display: flex; gap: 1.5rem; padding: 1.5rem; background: #f8fafc; border-radius: 12px;">
                         <div class="stat-item" style="text-align: center;">
                             <span class="stat-label" style="display: block; font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">Bài nộp</span>
-                            <span class="stat-value" style="display: block; font-size: 2rem; font-weight: 700; color: #e11d48;">${assignment.soBaiNop || 0}</span>
+                            <span class="stat-value" style="display: block; font-size: 2rem; font-weight: 700; color: #e11d48;">${escapeHtml(assignment.soBaiNop) || 0}</span>
                         </div>
                         <div class="stat-item" style="text-align: center;">
                             <span class="stat-label" style="display: block; font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">Đã chấm</span>
-                            <span class="stat-value" style="display: block; font-size: 2rem; font-weight: 700; color: #059669;">${assignment.soBaiDaCham || 0}</span>
+                            <span class="stat-value" style="display: block; font-size: 2rem; font-weight: 700; color: #059669;">${escapeHtml(assignment.soBaiDaCham) || 0}</span>
                         </div>
                     </div>
                 </div>
@@ -3205,14 +3014,14 @@ window.loadScheduleSection = async function() {
             return `
                 <div class="schedule-item">
                     <div class="schedule-time">
-                        <span class="time">${timeStr}</span>
-                        <span class="duration">${duration ? `${duration} phút` : ''}</span>
+                        <span class="time">${escapeHtml(timeStr)}</span>
+                        <span class="duration">${duration ? `${escapeHtml(duration)} phút` : ''}</span>
                     </div>
                     <div class="schedule-details">
-                        <h4>${session.className || 'Chưa xác định'} - ${session.tenCaHoc || 'Chưa đặt tên'}</h4>
-                        <p><i class="fas fa-map-marker-alt"></i> ${session.roomName || 'Chưa có phòng'}</p>
-                        <p><i class="fas fa-users"></i> ${session.soHocSinh ?? 0} học sinh • ĐTB buổi: ${formatScore(session.sessionAverageScore)} (${session.sessionReviewCount || 0} đánh giá)</p>
-                        <span class="status-badge ${status.className}">${status.label}</span>
+                        <h4>${escapeHtml(session.className) || 'Chưa xác định'} - ${escapeHtml(session.tenCaHoc) || 'Chưa đặt tên'}</h4>
+                        <p><i class="fas fa-map-marker-alt"></i> ${escapeHtml(session.roomName) || 'Chưa có phòng'}</p>
+                        <p><i class="fas fa-users"></i> ${escapeHtml(session.soHocSinh ?? 0)} học sinh • ĐTB buổi: ${escapeHtml(formatScore(session.sessionAverageScore))} (${escapeHtml(session.sessionReviewCount) || 0} đánh giá)</p>
+                        <span class="status-badge ${escapeHtml(status.className)}">${escapeHtml(status.label)}</span>
                         ${conflictBadge}
                     </div>
                     <div class="schedule-actions">
@@ -3307,12 +3116,12 @@ async function loadClassStudents(classId, preselectedStudentIds = []) {
                 <label class="student-selection-item" style="display: flex; align-items: center; padding: 0.75rem; margin-bottom: 0.5rem; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.2s; background: ${isChecked ? '#fef2f2' : '#ffffff'};"
                        onmouseover="this.style.background='${isChecked ? '#fee2e2' : '#f8fafc'}'; this.style.borderColor='#e11d48';"
                        onmouseout="this.style.background='${isChecked ? '#fef2f2' : '#ffffff'}'; this.style.borderColor='#e2e8f0';">
-                    <input type="checkbox" value="${studentId}" ${isChecked ? 'checked' : ''}
+                    <input type="checkbox" value="${escapeHtml(studentId)}" ${isChecked ? 'checked' : ''}
                            style="margin-right: 0.75rem; cursor: pointer; width: 18px; height: 18px; accent-color: #e11d48;"
                            onchange="this.closest('label').style.background = this.checked ? '#fef2f2' : '#ffffff';">
                     <div style="display: flex; align-items: center; flex: 1;">
                         <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #e11d48, #be123c); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; margin-right: 0.75rem; flex-shrink: 0;">
-                            ${avatar}
+                            ${escapeHtml(avatar)}
                         </div>
                         <div style="flex: 1;">
                             <div style="font-weight: 500; color: #0f172a; font-size: 0.95rem;">${escapeHtml(hoTen)}</div>

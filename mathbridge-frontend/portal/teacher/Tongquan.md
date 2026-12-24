@@ -41,19 +41,19 @@
 
 #### 4. Controllers
 - ✅ `GiaoVienController` - REST API endpoints:
-  - `/api/public/giaovien/lophoc/{idLh}/hocsinh` - Lấy danh sách học sinh
-  - `/api/public/giaovien/lophoc/{idLh}/baitap` - Lấy bài tập theo lớp
-  - `/api/public/giaovien/{idNv}/baitap` - Lấy bài tập theo giáo viên
-  - `/api/public/giaovien/baitap` - Tạo bài tập mới
-  - `/api/public/giaovien/baitap/{idBt}` - Cập nhật/xóa bài tập
-  - `/api/public/giaovien/baitap/{idBt}/bainop` - Lấy bài nộp
-  - `/api/public/giaovien/bainop/{idBn}/chamdiem` - Chấm điểm
-  - `/api/public/giaovien/lophoc/{idLh}/diemso` - Lấy điểm số
-  - `/api/public/giaovien/lophoc/{idLh}/hocsinh/{idHs}/diemso` - Cập nhật điểm số
-  - `/api/public/giaovien/lophoc/{idLh}/diemso/export` - Xuất báo cáo
-  - `/api/public/giaovien/lophoc/{idLh}/buoihoc` - Lấy buổi học theo lớp
-  - `/api/public/giaovien/{idNv}/buoihoc` - Lấy buổi học theo giáo viên
-  - `/api/public/giaovien/buoihoc` - Tạo/cập nhật/xóa buổi học
+  - `/api/portal/teacher/lophoc/{idLh}/hocsinh` - Lấy danh sách học sinh
+  - `/api/portal/teacher/lophoc/{idLh}/baitap` - Lấy bài tập theo lớp
+  - `/api/portal/teacher/{idNv}/baitap` - Lấy bài tập theo giáo viên
+  - `/api/portal/teacher/baitap` - Tạo bài tập mới
+  - `/api/portal/teacher/baitap/{idBt}` - Cập nhật/xóa bài tập
+  - `/api/portal/teacher/baitap/{idBt}/bainop` - Lấy bài nộp
+  - `/api/portal/teacher/bainop/{idBn}/chamdiem` - Chấm điểm
+  - `/api/portal/teacher/lophoc/{idLh}/diemso` - Lấy điểm số
+  - `/api/portal/teacher/lophoc/{idLh}/hocsinh/{idHs}/diemso` - Cập nhật điểm số
+  - `/api/portal/teacher/lophoc/{idLh}/diemso/export` - Xuất báo cáo
+  - `/api/portal/teacher/lophoc/{idLh}/buoihoc` - Lấy buổi học theo lớp
+  - `/api/portal/teacher/{idNv}/buoihoc` - Lấy buổi học theo giáo viên
+  - `/api/portal/teacher/buoihoc` - Tạo/cập nhật/xóa buổi học
 
 ### Frontend (JavaScript/HTML)
 
