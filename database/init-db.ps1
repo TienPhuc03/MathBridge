@@ -82,7 +82,7 @@ if ($accounts -eq 0) {
 }
 
 Write-Host ''
-Write-Host 'XONG. Tai khoan demo (mat khau luu dang chu thuong):'
+Write-Host 'XONG. Tai khoan demo:'
 Write-Host '  admin@mathbridge.local  / admin123  (quan tri)'
 Write-Host '  gv1@mathbridge.local    / gv123     (giao vien)'
 Write-Host '  covan1@mathbridge.local / cv123     (co van)'

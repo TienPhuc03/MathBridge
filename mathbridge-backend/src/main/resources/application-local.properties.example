@@ -17,4 +17,6 @@ mathbridge.security.jwt-secret=CHANGE_ME_TO_A_RANDOM_STRING_AT_LEAST_32_CHARS
 momo.partner-code=CHANGE_ME
 momo.access-key=CHANGE_ME
 momo.secret-key=CHANGE_ME
+# Chỉ cần khi có URL công khai (ngrok) để máy chủ MoMo gọi vào:
+# momo.ipn-url=https://<ten-mien-ngrok>/api/portal/payment/momo/ipn
 gemini.api.key=CHANGE_ME

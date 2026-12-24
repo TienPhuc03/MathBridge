@@ -142,7 +142,7 @@ INSERT INTO BaiTap (ID_BT, ID_BH, TieuDe, MoTa, LoaiBT, NgayBatDau, NgayKetThuc,
  (N'BT002', N'BH003', N'Bài tập Tập hợp', N'Giải bài tập tự luận', N'Tự luận', '2026-12-15 19:00', '2026-12-22 23:59', 45, 1, N'test');
 
 INSERT INTO BaiNop (ID_BN, ID_BT, ID_HS, NoiDungBai, DiemSo, SoCauDung, TongSoCau, TrangThai, NhanXet) VALUES
- (N'BN001', N'BT001', N'HS001', N'Bài làm của HS001', 8.50, 4, 5, N'Đã chấm', N'Làm tốt, cẩn thận hơn ở câu 5'),
+ (N'BN001', N'BT001', N'HS001', N'Bài làm của HS001', 8.50, 4, 5, N'DA_CHAM', N'Làm tốt, cẩn thận hơn ở câu 5'),
  (N'BN002', N'BT002', N'HS002', N'Bài làm của HS002', NULL, NULL, NULL, N'Đã nộp', NULL);
 
 -- Phương thức thanh toán, lịch sử & hóa đơn
@@ -161,9 +161,9 @@ INSERT INTO HoaDon (ID_HoaDon, ID_HS, ID_LH, ID_LS, NgayDangKy, HanThanhToan, Ng
 INSERT INTO DanhGiaLopHoc (ID_DGLH, ID_HS, ID_LH, DiemDanhGia, NhanXet, ThoiDiemDanhGia) VALUES
  (N'DG001', N'HS001', N'LH001', 5, N'Giáo viên giảng dễ hiểu', GETDATE());
 
-INSERT INTO KetQuaHocTap (ID_KQ, ID_HS, DiemTrungBinh, DiemTongKet, XepLoai) VALUES
- (N'KQ001', N'HS001', 8.50, 8.75, N'Giỏi'),
- (N'KQ002', N'HS002', 7.80, 8.00, N'Khá');
+INSERT INTO KetQuaHocTap (ID_KQ, ID_HS, ID_LH, DiemTrungBinh, DiemTongKet, XepLoai) VALUES
+ (N'KQ001', N'HS001', N'LH001', 8.50, 8.75, N'Giỏi'),
+ (N'KQ002', N'HS002', N'LH002', 7.80, 8.00, N'Giỏi');
 
 INSERT INTO YeuCauHoTro (ID_YC, ID_HS, ID_LH, LoaiYeuCau, TieuDe, NoiDung, TrangThai, ThoiDiemTao) VALUES
  (N'YC001', N'HS002', N'LH002', N'Học vụ', N'Xin đổi ca học', N'Em muốn xin chuyển sang ca tối thứ 2-4-6', N'Đang xử lý', GETDATE());
@@ -261,10 +261,10 @@ INSERT INTO BaiTap (ID_BT, ID_BH, TieuDe, MoTa, LoaiBT, NgayBatDau, NgayKetThuc,
  (N'BT004', N'BH006', N'Trắc nghiệm Vectơ', N'10 câu trắc nghiệm cơ bản', N'Trắc nghiệm', '2026-12-18 19:00', '2026-12-25 23:59', 20, 1, N'test');
 
 INSERT INTO BaiNop (ID_BN, ID_BT, ID_HS, NoiDungBai, DiemSo, SoCauDung, TongSoCau, TrangThai, NhanXet) VALUES
- (N'BN003', N'BT001', N'HS006', N'Bài làm của HS006', 9.00, 5, 5, N'Đã chấm', N'Xuất sắc'),
- (N'BN004', N'BT001', N'HS007', N'Bài làm của HS007', 7.00, 3, 5, N'Đã chấm', N'Cần ôn lại phần đồ thị'),
+ (N'BN003', N'BT001', N'HS006', N'Bài làm của HS006', 9.00, 5, 5, N'DA_CHAM', N'Xuất sắc'),
+ (N'BN004', N'BT001', N'HS007', N'Bài làm của HS007', 7.00, 3, 5, N'DA_CHAM', N'Cần ôn lại phần đồ thị'),
  (N'BN005', N'BT003', N'HS009', N'Bài làm của HS009', NULL, NULL, NULL, N'Đã nộp', NULL),
- (N'BN006', N'BT004', N'HS013', N'Bài làm của HS013', 8.00, 8, 10, N'Đã chấm', N'Tốt');
+ (N'BN006', N'BT004', N'HS013', N'Bài làm của HS013', 8.00, 8, 10, N'DA_CHAM', N'Tốt');
 
 INSERT INTO BinhLuanBaiNop (ID_BL, ID_BN, ID_TK_Gui, NoiDung, ThoiDiemTao, DaDoc) VALUES
  (N'BL001', N'BN001', N'TK002', N'Em xem lại câu 5 nhé.', GETDATE(), 1),
@@ -286,10 +286,10 @@ INSERT INTO DanhGiaBuoiHoc (ID_DGBH, ID_BH, ID_HS, DiemDanhGia, NhanXet, ThoiDie
  (N'DGB01', N'BH001', N'HS001', 5, N'Buổi học rất hay', GETDATE()),
  (N'DGB02', N'BH003', N'HS002', 4, N'Bài tập hơi nhanh nhưng dễ hiểu', GETDATE());
 
-INSERT INTO KetQuaHocTap (ID_KQ, ID_HS, DiemTrungBinh, DiemTongKet, XepLoai) VALUES
- (N'KQ003', N'HS006', 9.20, 9.40, N'Giỏi'),
- (N'KQ004', N'HS007', 6.80, 7.00, N'Trung bình'),
- (N'KQ005', N'HS009', 8.10, 8.25, N'Giỏi');
+INSERT INTO KetQuaHocTap (ID_KQ, ID_HS, ID_LH, DiemTrungBinh, DiemTongKet, XepLoai) VALUES
+ (N'KQ003', N'HS006', N'LH001', 9.20, 9.40, N'Giỏi'),
+ (N'KQ004', N'HS007', N'LH001', 6.80, 7.00, N'Khá'),
+ (N'KQ005', N'HS009', N'LH004', 8.10, 8.25, N'Giỏi');
 
 INSERT INTO YeuCauHoTro (ID_YC, ID_HS, ID_LH, LoaiYeuCau, TieuDe, NoiDung, TrangThai, ThoiDiemTao) VALUES
  (N'YC002', N'HS006', N'LH001', N'Kỹ thuật', N'Không tải được tài liệu', N'Em bấm tải PDF nhưng báo lỗi', N'Đã xử lý', GETDATE()),
