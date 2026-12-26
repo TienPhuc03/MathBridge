@@ -61,6 +61,96 @@
               "path": ["api", "public", "auth", "login"]
             }
           }
+        },
+        {
+          "name": "Login Wrong Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs1@mathbridge.local\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Missing Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 401\", () => pm.expect(pm.response.code).to.be.oneOf([400, 401]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Locked Account (hs5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401 or 403\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs5@mathbridge.local\",\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
         }
       ]
     },
@@ -214,6 +304,233 @@
               "path": ["api", "portal", "student", "assignments", "BT001"]
             }
           }
+        },
+        {
+          "name": "Start Assignment (BT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success true\", () => pm.expect(res.success).to.eql(true));",
+                  "if (res.data && res.data.submissionId) {",
+                  "    pm.collectionVariables.set(\"submissionId\", res.data.submissionId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/assignments/BT001/start",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "assignments", "BT001", "start"]
+            }
+          }
+        },
+        {
+          "name": "Submit Assignment (BT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success true\", () => pm.expect(res.success).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"submissionId\": \"{{submissionId}}\",\n  \"answers\": []\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/assignments/BT001/submit",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "assignments", "BT001", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Verify Assignment After Submit (BT001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Data exists\", () => pm.expect(res.data).to.be.an(\"object\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/assignments/BT001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "assignments", "BT001"]
+            }
+          }
+        },
+        {
+          "name": "Rate Session Invalid Stars (6 stars)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success false\", () => pm.expect(res.success).to.eql(false));",
+                  "pm.test(\"Message mentions 1 den 5 sao\", () => pm.expect(res.message).to.include(\"1 đến 5 sao\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"BH001\",\n  \"rating\": 6,\n  \"comment\": \"Test danh gia sai so sao\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/rate-session",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "rate-session"]
+            }
+          }
+        },
+        {
+          "name": "Create Support Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200 or 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success true\", () => pm.expect(res.success).to.eql(true));",
+                  "if (res.data && (res.data.id || res.data.idYc)) {",
+                  "    pm.collectionVariables.set(\"supportRequestId\", res.data.id || res.data.idYc);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"HOC_TAP\",\n  \"title\": \"Ho tro bai tap Newman\",\n  \"description\": \"Mo ta chi tiet yeu cau ho tro\",\n  \"classId\": \"LH001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/support",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "support"]
+            }
+          }
+        },
+        {
+          "name": "Verify Support Request Created",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Title matches\", () => pm.expect(res.data.title).to.eql(\"Ho tro bai tap Newman\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/support/{{supportRequestId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "support", "{{supportRequestId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Student Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success true\", () => pm.expect(res.success).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"An\",\n  \"middleName\": \"Van\",\n  \"lastName\": \"Nguyen\",\n  \"phone\": \"0901234567\",\n  \"address\": \"123 Duong ABC\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Verify Student Profile After Update",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Success true\", () => pm.expect(res.success).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/student/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "student", "dashboard"]
+            }
+          }
         }
       ]
     },
@@ -297,6 +614,564 @@
               "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
               "host": ["{{baseUrl}}"],
               "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+            }
+          }
+        },
+        {
+          "name": "Create Assignment (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Has idBt\", () => pm.expect(res.idBt).to.be.a(\"string\").and.not.empty);",
+                  "if (res.idBt) {",
+                  "    pm.collectionVariables.set(\"createdBaiTapId\", res.idBt);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"tieuDe\": \"Bai tap Newman Test\",\n  \"moTa\": \"Mo ta bai tap\",\n  \"loaiBt\": \"BAI_TAP\",\n  \"choPhepLamBai\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/baitap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "baitap"]
+            }
+          }
+        },
+        {
+          "name": "Verify Assignment Created (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "const idBt = pm.collectionVariables.get(\"createdBaiTapId\");",
+                  "pm.test(\"Created assignment in list\", () => pm.expect(list.some(x => x.idBt === idBt)).to.eql(true));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+            }
+          }
+        },
+        {
+          "name": "Update Assignment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Title updated\", () => pm.expect(res.tieuDe).to.eql(\"Bai tap Newman Updated\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"tieuDe\": \"Bai tap Newman Updated\",\n  \"moTa\": \"Mo ta da cap nhat\",\n  \"loaiBt\": \"BAI_TAP\",\n  \"choPhepLamBai\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/baitap/{{createdBaiTapId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "baitap", "{{createdBaiTapId}}"]
+            }
+          }
+        },
+        {
+          "name": "Verify Assignment Updated (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "const idBt = pm.collectionVariables.get(\"createdBaiTapId\");",
+                  "const item = list.find(x => x.idBt === idBt);",
+                  "pm.test(\"Updated title persisted\", () => pm.expect(item && item.tieuDe).to.eql(\"Bai tap Newman Updated\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+            }
+          }
+        },
+        {
+          "name": "Delete Assignment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/baitap/{{createdBaiTapId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "baitap", "{{createdBaiTapId}}"]
+            }
+          }
+        },
+        {
+          "name": "Verify Assignment Deleted (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "const idBt = pm.collectionVariables.get(\"createdBaiTapId\");",
+                  "pm.test(\"Deleted assignment removed\", () => pm.expect(list.some(x => x.idBt === idBt)).to.eql(false));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+            }
+          }
+        },
+        {
+          "name": "Grade Submission Valid (8.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Score is 8.5\", () => pm.expect(Number(res.diemSo)).to.eql(8.5));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/bainop/BN001/chamdiem?diemSo=8.5&nhanXet=Lam%20bai%20tot",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "bainop", "BN001", "chamdiem"],
+              "query": [
+                { "key": "diemSo", "value": "8.5" },
+                { "key": "nhanXet", "value": "Lam bai tot" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Verify Submission Graded (BN001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "const item = list.find(x => x.idBn === \"BN001\");",
+                  "pm.test(\"Saved score is 8.5\", () => pm.expect(item && Number(item.diemSo)).to.eql(8.5));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+            }
+          }
+        },
+        {
+          "name": "[BUG-01] Grade Submission Out of Range (15)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 for score > 10\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/bainop/BN001/chamdiem?diemSo=15&nhanXet=Diem%20ngoai%20thang",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "bainop", "BN001", "chamdiem"],
+              "query": [
+                { "key": "diemSo", "value": "15" },
+                { "key": "nhanXet", "value": "Diem ngoai thang" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "[BUG-02] Export Grades CSV (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type is text/csv\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/diemso/export",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "giaovien", "lophoc", "LH001", "diemso", "export"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public - Enroll",
+      "item": [
+        {
+          "name": "Enroll Invalid Phone (9 digits)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Nguyen Van Test\",\n  \"sdt\": \"090123456\",\n  \"email\": \"test9digits@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Enroll Non-existent Class (LH999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 404\", () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH999\",\n  \"hoTen\": \"Nguyen Van Test\",\n  \"sdt\": \"0901234567\",\n  \"email\": \"testlh999@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Enroll Duplicate Registration (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 409\", () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Hoc Sinh 1\",\n  \"sdt\": \"0901111111\",\n  \"email\": \"hs1@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portal - Payment (Cash)",
+      "item": [
+        {
+          "name": "Cash Payment With Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200 or 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        },
+        {
+          "name": "Cash Payment Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        },
+        {
+          "name": "Cash Payment Zero Months (soThang = 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Lock Account",
+      "item": [
+        {
+          "name": "Admin Login (Auto-save adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "const tk = res.token || res.accessToken || (res.data && res.data.token);",
+                  "if (tk) {",
+                  "    pm.collectionVariables.set(\"adminToken\", tk);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mathbridge.local\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Admin Lock Account (TK002 -> LOCKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{adminToken}}", "type": "string" }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trangThai\": \"LOCKED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/admin/tk-phanquyen/accounts/TK002",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "admin", "tk-phanquyen", "accounts", "TK002"]
+            }
+          }
+        },
+        {
+          "name": "[BUG-03] Login After Admin Lock (LOCKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401 or 403\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs2@mathbridge.local\",\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
             }
           }
         }
