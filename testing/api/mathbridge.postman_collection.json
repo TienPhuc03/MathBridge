@@ -61,6 +61,96 @@
               "path": ["api", "public", "auth", "login"]
             }
           }
+        },
+        {
+          "name": "Login Wrong Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs1@mathbridge.local\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Missing Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 401\", () => pm.expect(pm.response.code).to.be.oneOf([400, 401]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Locked Account (hs5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401 or 403\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs5@mathbridge.local\",\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
         }
       ]
     },
@@ -789,6 +879,299 @@
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/diemso/export",
               "host": ["{{baseUrl}}"],
               "path": ["api", "public", "giaovien", "lophoc", "LH001", "diemso", "export"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public - Enroll",
+      "item": [
+        {
+          "name": "Enroll Invalid Phone (9 digits)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Nguyen Van Test\",\n  \"sdt\": \"090123456\",\n  \"email\": \"test9digits@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Enroll Non-existent Class (LH999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 404\", () => pm.expect(pm.response.code).to.be.oneOf([400, 404]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH999\",\n  \"hoTen\": \"Nguyen Van Test\",\n  \"sdt\": \"0901234567\",\n  \"email\": \"testlh999@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Enroll Duplicate Registration (LH001)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400 or 409\", () => pm.expect(pm.response.code).to.be.oneOf([400, 409]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Hoc Sinh 1\",\n  \"sdt\": \"0901111111\",\n  \"email\": \"hs1@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "enroll", "pending"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portal - Payment (Cash)",
+      "item": [
+        {
+          "name": "Cash Payment With Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200 or 201\", () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        },
+        {
+          "name": "Cash Payment Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        },
+        {
+          "name": "Cash Payment Zero Months (soThang = 0)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"soThang\": 0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/payment/cash",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "payment", "cash"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Lock Account",
+      "item": [
+        {
+          "name": "Admin Login (Auto-save adminToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "const tk = res.token || res.accessToken || (res.data && res.data.token);",
+                  "if (tk) {",
+                  "    pm.collectionVariables.set(\"adminToken\", tk);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mathbridge.local\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Admin Lock Account (TK002 -> LOCKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{adminToken}}", "type": "string" }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trangThai\": \"LOCKED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/portal/admin/tk-phanquyen/accounts/TK002",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "portal", "admin", "tk-phanquyen", "accounts", "TK002"]
+            }
+          }
+        },
+        {
+          "name": "[BUG-03] Login After Admin Lock (LOCKED)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 401 or 403\", () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hs2@mathbridge.local\",\n  \"password\": \"hs123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "public", "auth", "login"]
             }
           }
         }
