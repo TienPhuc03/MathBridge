@@ -476,21 +476,17 @@ function closePaymentSuccessModal() {
 }
 
 let savedEmail = "";
-let savedPassword = "";
 
-function openCredentialsModal(email, password) {
+function openCredentialsModal(email) {
   const modal = document.getElementById("credentials-modal");
   if (!modal) return;
 
   const emailEl = document.getElementById("cred-email");
-  const passEl = document.getElementById("cred-password");
 
-  // Lưu email/password để dùng khi đóng modal
+  // Lưu email để dùng khi đóng modal
   savedEmail = email || "";
-  savedPassword = password || "";
 
   if (emailEl) emailEl.value = savedEmail;
-  if (passEl) passEl.value = savedPassword;
 
   modal.style.display = "flex";
   modal.setAttribute("aria-hidden", "false");
@@ -520,20 +516,15 @@ function closeCredentialsModal() {
     setEnrollTab("login");
 
     const usernameInput = document.getElementById("lf-username");
-    const passwordInput = document.getElementById("lf-password");
     if (usernameInput) {
       usernameInput.value = savedEmail || "";
       usernameInput.focus();
       usernameInput.select?.();
     }
-    if (passwordInput) {
-      passwordInput.value = savedPassword || "";
-    }
   }
 
   // Clear cache
   savedEmail = "";
-  savedPassword = "";
 }
 
 function initModalEvents() {
@@ -741,10 +732,9 @@ function initEnrollForm() {
         if (msgEl) msgEl.textContent = "Đăng ký thành công!";
         closeEnrollModal();
 
-        // Lấy email và password từ response (DangKyLHResponse có email và password)
+        // Lấy email từ response (DangKyLHResponse không trả mật khẩu)
         const responseData = res.data || {};
         const email = responseData.email || res.email || "";
-        const password = responseData.password || res.password || "";
 
         // Lấy thông tin khóa học để hiển thị confirmation modal
         const courseId = payload.courseId;
@@ -757,9 +747,9 @@ function initEnrollForm() {
             setTimeout(() => {
               openCourseInfoModal(course);
               // Sau đó hiển thị credentials modal nếu có
-              if (email && password) {
+              if (email) {
                 setTimeout(() => {
-                  openCredentialsModal(email, password);
+                  openCredentialsModal(email);
                 }, 500);
               }
             }, 300);
@@ -768,8 +758,8 @@ function initEnrollForm() {
         }
 
         // Nếu không có courseId, chỉ hiển thị credentials
-        if (email && password) {
-          openCredentialsModal(email, password);
+        if (email) {
+          openCredentialsModal(email);
         }
       } else {
         if (msgEl) {
@@ -783,9 +773,7 @@ function initEnrollForm() {
   // copy button trong modal credentials
   document.querySelectorAll(".cred-copy-btn[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const type = btn.getAttribute("data-copy");
-      const input =
-        type === "email" ? document.getElementById("cred-email") : document.getElementById("cred-password");
+      const input = document.getElementById("cred-email");
       if (input && input.value) {
         navigator.clipboard?.writeText(input.value).catch(() => {});
         btn.textContent = "Đã copy";
