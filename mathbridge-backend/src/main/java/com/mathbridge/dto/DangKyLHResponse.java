@@ -7,7 +7,6 @@ public class DangKyLHResponse {
     private String registrationId;
     private String studentId;
     private String email;
-    private String password;
 
     public DangKyLHResponse() {}
 
@@ -15,13 +14,6 @@ public class DangKyLHResponse {
         this.registrationId = registrationId;
         this.studentId = studentId;
         this.email = email;
-    }
-
-    public DangKyLHResponse(String registrationId, String studentId, String email, String password) {
-        this.registrationId = registrationId;
-        this.studentId = studentId;
-        this.email = email;
-        this.password = password;
     }
 
     public String getRegistrationId() { return registrationId; }
@@ -32,8 +24,5 @@ public class DangKyLHResponse {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
-
-    public String getPassword() { return password; }
-    public void setPassword(String password) { this.password = password; }
 }
 

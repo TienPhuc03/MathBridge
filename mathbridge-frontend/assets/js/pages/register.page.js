@@ -21,21 +21,17 @@ function initRegisterForm() {
 
   // Modal credentials functions
   let savedEmail = "";
-  let savedPassword = "";
 
-  function openCredentialsModal(email, password) {
+  function openCredentialsModal(email) {
     const modal = document.getElementById("credentials-modal");
     if (!modal) return;
 
     const emailEl = document.getElementById("cred-email");
-    const passEl = document.getElementById("cred-password");
 
-    // Lưu email/password để dùng khi đóng modal
+    // Lưu email để dùng khi đóng modal
     savedEmail = email || "";
-    savedPassword = password || "";
 
     if (emailEl) emailEl.value = savedEmail;
-    if (passEl) passEl.value = savedPassword;
 
     modal.style.display = "flex";
     modal.setAttribute("aria-hidden", "false");
@@ -47,8 +43,8 @@ function initRegisterForm() {
     modal.style.display = "none";
     modal.setAttribute("aria-hidden", "true");
 
-    // Chuyển sang tab login và điền email/password
-    if (savedEmail && savedPassword) {
+    // Chuyển sang tab login và điền email
+    if (savedEmail) {
       // Gọi setTab từ login.html (nếu có)
       if (typeof setTab === "function") {
         setTab("login");
@@ -60,12 +56,10 @@ function initRegisterForm() {
         }
       }
 
-      // Điền email/password vào form đăng nhập
+      // Điền email vào form đăng nhập
       setTimeout(() => {
         const emailInput = document.getElementById("email");
-        const passwordInput = document.getElementById("password");
         if (emailInput) emailInput.value = savedEmail;
-        if (passwordInput) passwordInput.value = savedPassword;
 
         // Focus vào email input
         if (emailInput) {
@@ -83,9 +77,7 @@ function initRegisterForm() {
   // Copy button events
   document.querySelectorAll(".cred-copy-btn[data-copy]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const type = btn.getAttribute("data-copy");
-      const input =
-        type === "email" ? document.getElementById("cred-email") : document.getElementById("cred-password");
+      const input = document.getElementById("cred-email");
       if (input && input.value) {
         navigator.clipboard?.writeText(input.value).catch(() => {});
         btn.textContent = "Đã copy";
@@ -161,20 +153,16 @@ function initRegisterForm() {
         // Đăng ký thành công - logic giống hệt courses.page.js
         hideError();
 
-        // Lấy email và password từ response (DangKyLHResponse có email và password)
-        // Response từ backend: {success: true, message: "...", data: {email, password, ...}}
+        // Response từ backend: {success: true, message: "...", data: {email, ...}}, không có mật khẩu
         const responseData = result.data || {};
         const email = responseData.email || result.email || "";
-        const password = responseData.password || result.password || "";
 
-        console.log("Email:", email, "Password:", password);
-
-        if (email && password) {
+        if (email) {
           // Hiển thị modal credentials
-          openCredentialsModal(email, password);
+          openCredentialsModal(email);
         } else {
-          // Nếu không có email/password, vẫn hiển thị thông báo thành công
-          showError("Đăng ký thành công! Vui lòng kiểm tra email để nhận thông tin đăng nhập.");
+          // Nếu không có email, vẫn hiển thị thông báo thành công
+          showError("Đăng ký thành công! Liên hệ trung tâm để nhận mật khẩu.");
         }
       } else {
         // Lỗi đăng ký

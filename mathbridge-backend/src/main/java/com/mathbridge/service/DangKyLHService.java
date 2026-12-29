@@ -242,20 +242,14 @@ public class DangKyLHService {
        // Tạo hoặc lấy học sinh
        HocSinh student = createOrGetStudent(req);
 
-       String password = null;
        String email = student.getEmail();
 
        if (student.getTaiKhoan() != null) {
            String tkId = student.getTaiKhoan().getIdTk();
            TaiKhoan tk = taiKhoanRepository.findById(tkId).orElse(null);
            if (tk != null) {
-               password = tk.getPassWord();
                email = tk.getEmail();
            }
-       }
-
-       if (password == null || password.isEmpty()) {
-           password = generateDefaultPassword(req.getSoDienThoai());
        }
 
        if (email == null || email.isEmpty()) {
@@ -265,7 +259,7 @@ public class DangKyLHService {
        // Nếu không có courseId (đăng ký tài khoản chung từ trang login/register)
        if (req.getCourseId() == null || req.getCourseId().trim().isEmpty()) {
            // Không tạo bản ghi DangKyLH, chỉ trả về thông tin tài khoản
-           return new DangKyLHResponse(null, student.getIdHs(), email, password);
+           return new DangKyLHResponse(null, student.getIdHs(), email);
        }
 
        // Có courseId -> thực hiện đăng ký lớp học
@@ -299,7 +293,7 @@ public class DangKyLHService {
        // Tạo registrationId string từ composite key
        String registrationId = student.getIdHs() + "-" + lopHoc.getIdLh();
 
-       return new DangKyLHResponse(registrationId, student.getIdHs(), email, password);
+       return new DangKyLHResponse(registrationId, student.getIdHs(), email);
    }
 
    /**
