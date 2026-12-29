@@ -3,6 +3,7 @@ package com.mathbridge.security;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -35,6 +36,10 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(c -> c.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
+                        // Phải đứng trước "/api/public/**" vì Spring lấy dòng khớp đầu tiên
+                        .requestMatchers("/api/public/giaovien/**").hasAuthority("R002")
+                        .requestMatchers("/api/public/nhanvien/account/**").hasAuthority("R002")
+                        .requestMatchers(HttpMethod.PUT, "/api/public/jobs/applications/**").hasAuthority("R005")
                         .requestMatchers("/api/public/**").permitAll()
                         .requestMatchers("/api/portal/admin/**").hasAuthority("R005")
                         .requestMatchers("/api/portal/student/**").hasAuthority("R001")
