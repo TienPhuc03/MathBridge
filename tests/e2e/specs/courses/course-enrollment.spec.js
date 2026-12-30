@@ -44,12 +44,14 @@ test.describe('Luồng đăng ký lớp học (/pages/Courses.html)', () => {
       soDienThoai: phone,
     });
 
-    // Modal đăng ký đóng, hiện modal thông báo đăng ký thành công kèm tài khoản học thử
+    // Modal đăng ký đóng, hiện modal thông báo đăng ký thành công kèm email (không hiện mật khẩu theo MB-88)
     await expect(coursesPage.enrollModal).toHaveAttribute('aria-hidden', 'true');
     await expect(coursesPage.credentialsModal).toBeVisible();
     await expect(coursesPage.credentialsTitle).toHaveText('Chúc mừng bạn đã đăng ký thành công!');
     await expect(coursesPage.credentialsEmail).toHaveValue(/@mathbridge\.vn$/);
-    await expect(coursesPage.credentialsPassword).toHaveValue(`HS${phone.slice(-4)}`);
+    await expect(coursesPage.credentialsPassword).toHaveCount(0);
+    await expect(coursesPage.credentialsModal).toContainText('Liên hệ trung tâm để nhận mật khẩu.');
+    await expect(coursesPage.credentialsModal).not.toContainText(`HS${phone.slice(-4)}`);
   });
 
   test('ENROLL-02: Báo lỗi khi nhập số điện thoại 9 số không hợp lệ', async ({ page }) => {
@@ -97,7 +99,10 @@ test.describe('Luồng đăng ký lớp học (/pages/Courses.html)', () => {
 
     await expect(coursesPage.credentialsModal).toBeVisible();
     await expect(coursesPage.credentialsTitle).toHaveText('Chúc mừng bạn đã đăng ký thành công!');
-    await expect(coursesPage.credentialsPassword).toHaveValue(`HS${phone.slice(-4)}`);
+    await expect(coursesPage.credentialsEmail).toHaveValue(/@mathbridge\.vn$/);
+    await expect(coursesPage.credentialsPassword).toHaveCount(0);
+    await expect(coursesPage.credentialsModal).toContainText('Liên hệ trung tâm để nhận mật khẩu.');
+    await expect(coursesPage.credentialsModal).not.toContainText(`HS${phone.slice(-4)}`);
   });
 
   test('ENROLL-04: Báo lỗi khi dùng cùng SĐT đăng ký trùng một lớp học', async ({ page }) => {
@@ -112,6 +117,8 @@ test.describe('Luồng đăng ký lớp học (/pages/Courses.html)', () => {
       soDienThoai: duplicatePhone,
     });
     await expect(coursesPage.credentialsModal).toBeVisible();
+    await expect(coursesPage.credentialsEmail).toHaveValue(/@mathbridge\.vn$/);
+    await expect(coursesPage.credentialsPassword).toHaveCount(0);
 
     // Lần 2: tải lại trang và đăng ký lại chính lớp LH001 với cùng SĐT -> phải bị chặn
     await coursesPage.goto();

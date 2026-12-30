@@ -21,6 +21,7 @@ class CoursesPage {
     this.enrollModal = page.locator('#enroll-modal');
     this.enrollModalCourse = page.locator('#enroll-modal-course');
     this.enrollForm = page.locator('#enroll-form');
+    this.loginForm = page.locator('#login-form');
     this.fullNameInput = page.locator('#ef-hoTen');
     this.phoneInput = page.locator('#ef-sdt');
     this.dobInput = page.locator('#ef-ngaySinh');
