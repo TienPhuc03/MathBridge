@@ -46,10 +46,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -57,8 +62,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -76,10 +88,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -87,8 +104,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -106,10 +130,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -117,8 +146,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -136,10 +172,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -147,8 +188,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         }
@@ -163,18 +211,28 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/course",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "course"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "course"
+              ]
             }
           }
         },
@@ -184,18 +242,30 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/course/program/CT001",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "course", "program", "CT001"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "course",
+                "program",
+                "CT001"
+              ]
             }
           }
         },
@@ -205,18 +275,29 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/course/LH001",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "course", "LH001"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "course",
+                "LH001"
+              ]
             }
           }
         }
@@ -231,7 +312,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -240,8 +323,15 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/dashboard",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "dashboard"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "dashboard"
+              ]
             }
           }
         },
@@ -251,7 +341,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -260,8 +352,15 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/schedule",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "schedule"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "schedule"
+              ]
             }
           }
         },
@@ -271,7 +370,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -280,8 +381,15 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/grades",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "grades"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "grades"
+              ]
             }
           }
         },
@@ -291,7 +399,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -300,8 +410,16 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/assignments/BT001",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "assignments", "BT001"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "assignments",
+                "BT001"
+              ]
             }
           }
         },
@@ -327,8 +445,17 @@
             "method": "POST",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/assignments/BT001/start",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "assignments", "BT001", "start"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "assignments",
+                "BT001",
+                "start"
+              ]
             }
           }
         },
@@ -350,7 +477,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -358,8 +488,17 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/assignments/BT001/submit",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "assignments", "BT001", "submit"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "assignments",
+                "BT001",
+                "submit"
+              ]
             }
           }
         },
@@ -382,8 +521,16 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/assignments/BT001",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "assignments", "BT001"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "assignments",
+                "BT001"
+              ]
             }
           }
         },
@@ -406,7 +553,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -414,8 +564,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/rate-session",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "rate-session"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "rate-session"
+              ]
             }
           }
         },
@@ -440,7 +597,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -448,8 +608,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/support",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "support"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "support"
+              ]
             }
           }
         },
@@ -472,8 +638,15 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/support/{{supportRequestId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "support", "{{supportRequestId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "support",
+                "{{supportRequestId}}"
+              ]
             }
           }
         },
@@ -495,7 +668,10 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -503,8 +679,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/profile",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "profile"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "profile"
+              ]
             }
           }
         },
@@ -527,8 +710,15 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/portal/student/dashboard",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "student", "dashboard"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "student",
+                "dashboard"
+              ]
             }
           }
         }
@@ -538,12 +728,60 @@
       "name": "Portal - Teacher",
       "item": [
         {
+          "name": "Login Teacher (gv1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Đăng nhập gv1 trả 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "const tk = res.token || res.accessToken || (res.data && res.data.token);",
+                  "pm.test(\"Có token\", () => pm.expect(tk).to.be.a(\"string\").and.not.empty);",
+                  "if (tk) { pm.collectionVariables.set(\"token\", tk); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gv1@mathbridge.local\",\n  \"password\": \"gv123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
           "name": "Get Teacher Sessions (NV001)",
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -552,8 +790,16 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/NV001/buoihoc",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "NV001", "buoihoc"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "NV001",
+                "buoihoc"
+              ]
             }
           }
         },
@@ -563,7 +809,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -572,8 +820,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/hocsinh",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "hocsinh"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "hocsinh"
+              ]
             }
           }
         },
@@ -583,7 +840,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -592,8 +851,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "baitap"
+              ]
             }
           }
         },
@@ -603,7 +871,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"Status 200\", () => pm.response.to.have.status(200));"],
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
+                ],
                 "type": "text/javascript"
               }
             }
@@ -612,8 +882,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "baitap",
+                "BT001",
+                "bainop"
+              ]
             }
           }
         },
@@ -638,7 +917,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -646,8 +928,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/baitap",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "baitap"
+              ]
             }
           }
         },
@@ -671,8 +960,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "baitap"
+              ]
             }
           }
         },
@@ -694,7 +992,10 @@
           "request": {
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -702,8 +1003,16 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/baitap/{{createdBaiTapId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap", "{{createdBaiTapId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "baitap",
+                "{{createdBaiTapId}}"
+              ]
             }
           }
         },
@@ -728,8 +1037,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "baitap"
+              ]
             }
           }
         },
@@ -750,8 +1068,16 @@
             "method": "DELETE",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/baitap/{{createdBaiTapId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap", "{{createdBaiTapId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "baitap",
+                "{{createdBaiTapId}}"
+              ]
             }
           }
         },
@@ -775,8 +1101,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/baitap",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "baitap"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "baitap"
+              ]
             }
           }
         },
@@ -799,11 +1134,26 @@
             "method": "PUT",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/bainop/BN001/chamdiem?diemSo=8.5&nhanXet=Lam%20bai%20tot",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "bainop", "BN001", "chamdiem"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "bainop",
+                "BN001",
+                "chamdiem"
+              ],
               "query": [
-                { "key": "diemSo", "value": "8.5" },
-                { "key": "nhanXet", "value": "Lam bai tot" }
+                {
+                  "key": "diemSo",
+                  "value": "8.5"
+                },
+                {
+                  "key": "nhanXet",
+                  "value": "Lam bai tot"
+                }
               ]
             }
           }
@@ -828,8 +1178,17 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/baitap/BT001/bainop",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "baitap", "BT001", "bainop"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "baitap",
+                "BT001",
+                "bainop"
+              ]
             }
           }
         },
@@ -850,11 +1209,26 @@
             "method": "PUT",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/bainop/BN001/chamdiem?diemSo=15&nhanXet=Diem%20ngoai%20thang",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "bainop", "BN001", "chamdiem"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "bainop",
+                "BN001",
+                "chamdiem"
+              ],
               "query": [
-                { "key": "diemSo", "value": "15" },
-                { "key": "nhanXet", "value": "Diem ngoai thang" }
+                {
+                  "key": "diemSo",
+                  "value": "15"
+                },
+                {
+                  "key": "nhanXet",
+                  "value": "Diem ngoai thang"
+                }
               ]
             }
           }
@@ -877,8 +1251,51 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/diemso/export",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "giaovien", "lophoc", "LH001", "diemso", "export"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "lophoc",
+                "LH001",
+                "diemso",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Teacher Sessions (No Token - 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Không có token trả về 401\", () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/public/giaovien/NV001/buoihoc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "giaovien",
+                "NV001",
+                "buoihoc"
+              ]
             }
           }
         }
@@ -901,10 +1318,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -912,8 +1334,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/enroll/pending",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "enroll", "pending"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "enroll",
+                "pending"
+              ]
             }
           }
         },
@@ -931,10 +1360,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -942,8 +1376,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/enroll/pending",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "enroll", "pending"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "enroll",
+                "pending"
+              ]
             }
           }
         },
@@ -961,10 +1402,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -972,8 +1418,107 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/enroll/pending",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "enroll", "pending"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "enroll",
+                "pending"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Enroll New Phone (No Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"JSON không chứa trường password\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "    pm.expect(JSON.stringify(json)).to.not.include('\"password\"');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Hoc Sinh Moi MB88\",\n  \"sdt\": \"0988776655\",\n  \"email\": \"newstudent.mb88@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "enroll",
+                "pending"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Enroll hs1 Phone (No Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"JSON không chứa trường password\", () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.not.have.property(\"password\");",
+                  "    pm.expect(JSON.stringify(json)).to.not.include('\"password\"');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idLh\": \"LH001\",\n  \"hoTen\": \"Nguyen Van An\",\n  \"sdt\": \"0900000001\",\n  \"email\": \"hs1@mathbridge.local\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/public/enroll/pending",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "enroll",
+                "pending"
+              ]
             }
           }
         }
@@ -998,7 +1543,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1006,8 +1554,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/payment/cash",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "payment", "cash"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "payment",
+                "cash"
+              ]
             }
           }
         },
@@ -1025,10 +1580,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1036,8 +1596,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/payment/cash",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "payment", "cash"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "payment",
+                "cash"
+              ]
             }
           }
         },
@@ -1057,7 +1624,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1065,8 +1635,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/payment/cash",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "payment", "cash"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "payment",
+                "cash"
+              ]
             }
           }
         }
@@ -1094,10 +1671,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1105,8 +1687,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -1127,12 +1716,19 @@
             "auth": {
               "type": "bearer",
               "bearer": [
-                { "key": "token", "value": "{{adminToken}}", "type": "string" }
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
               ]
             },
             "method": "PUT",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1140,8 +1736,17 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/portal/admin/tk-phanquyen/accounts/TK002",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "portal", "admin", "tk-phanquyen", "accounts", "TK002"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "portal",
+                "admin",
+                "tk-phanquyen",
+                "accounts",
+                "TK002"
+              ]
             }
           }
         },
@@ -1159,10 +1764,15 @@
             }
           ],
           "request": {
-            "auth": { "type": "noauth" },
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -1170,8 +1780,15 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/public/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "public", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "public",
+                "auth",
+                "login"
+              ]
             }
           }
         }
