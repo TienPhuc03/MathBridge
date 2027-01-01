@@ -4,110 +4,752 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token_hs1", "value": "" },
-    { "key": "token_gv1", "value": "" },
-    { "key": "token_covan1", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token_hs1",
+      "value": ""
+    },
+    {
+      "key": "token_gv1",
+      "value": ""
+    },
+    {
+      "key": "token_covan1",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "0a. Login hs1",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('Login hs1 -> 200', function () { pm.response.to.have.status(200); });",
-        "var j = pm.response.json(); pm.collectionVariables.set('token_hs1', j.token || (j.data && j.data.token) || '');"
-      ], "type": "text/javascript" } }],
-      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"hs1@mathbridge.local\",\"password\":\"hs123\"}"}, "url": {"raw":"{{baseUrl}}/api/public/auth/login","host":["{{baseUrl}}"],"path":["api","public","auth","login"]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login hs1 -> 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('token_hs1', j.token || (j.data && j.data.token) || '');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"hs1@mathbridge.local\",\"password\":\"hs123\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "auth",
+            "login"
+          ]
+        }
+      }
     },
     {
       "name": "0b. Login gv1",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('Login gv1 -> 200', function () { pm.response.to.have.status(200); });",
-        "var j = pm.response.json(); pm.collectionVariables.set('token_gv1', j.token || (j.data && j.data.token) || '');"
-      ], "type": "text/javascript" } }],
-      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"gv1@mathbridge.local\",\"password\":\"gv123\"}"}, "url": {"raw":"{{baseUrl}}/api/public/auth/login","host":["{{baseUrl}}"],"path":["api","public","auth","login"]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login gv1 -> 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('token_gv1', j.token || (j.data && j.data.token) || '');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"gv1@mathbridge.local\",\"password\":\"gv123\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "auth",
+            "login"
+          ]
+        }
+      }
     },
     {
       "name": "0c. Login covan1",
-      "event": [{ "listen": "test", "script": { "exec": [
-        "pm.test('Login covan1 -> 200', function () { pm.response.to.have.status(200); });",
-        "var j = pm.response.json(); pm.collectionVariables.set('token_covan1', j.token || (j.data && j.data.token) || '');"
-      ], "type": "text/javascript" } }],
-      "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"email\":\"covan1@mathbridge.local\",\"password\":\"cv123\"}"}, "url": {"raw":"{{baseUrl}}/api/public/auth/login","host":["{{baseUrl}}"],"path":["api","public","auth","login"]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login covan1 -> 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('token_covan1', j.token || (j.data && j.data.token) || '');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"covan1@mathbridge.local\",\"password\":\"cv123\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "auth",
+            "login"
+          ]
+        }
+      }
     },
     {
-      "name": "1. hs1 GET /api/portal/support/YC001 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/support/YC001","host":["{{baseUrl}}"],"path":["api","portal","support","YC001"]} }
+      "name": "1. [MB-117] hs1 GET /api/portal/support/YC001 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/support/YC001",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "support",
+            "YC001"
+          ]
+        }
+      }
     },
     {
-      "name": "2. hs1 PUT /api/portal/support/YC003 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "PUT", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"status\":\"closed\"}"}, "url": {"raw":"{{baseUrl}}/api/portal/support/YC003","host":["{{baseUrl}}"],"path":["api","portal","support","YC003"]} }
+      "name": "2. [MB-117] hs1 PUT /api/portal/support/YC003 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"closed\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/support/YC003",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "support",
+            "YC003"
+          ]
+        }
+      }
     },
     {
-      "name": "3. hs1 DELETE /api/portal/support/YC002 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "DELETE", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/support/YC002","host":["{{baseUrl}}"],"path":["api","portal","support","YC002"]} }
+      "name": "3. [MB-117] hs1 DELETE /api/portal/support/YC002 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/support/YC002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "support",
+            "YC002"
+          ]
+        }
+      }
     },
     {
-      "name": "4. hs1 GET /api/portal/payment/momo/status?orderId=HD002 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/payment/momo/status?orderId=HD002","host":["{{baseUrl}}"],"path":["api","portal","payment","momo","status"],"query":[{"key":"orderId","value":"HD002"}]} }
+      "name": "4. [MB-118] hs1 GET /api/portal/payment/momo/status?orderId=HD002 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/payment/momo/status?orderId=HD002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "payment",
+            "momo",
+            "status"
+          ],
+          "query": [
+            {
+              "key": "orderId",
+              "value": "HD002"
+            }
+          ]
+        }
+      }
     },
     {
-      "name": "5. hs1 POST /api/portal/payment/momo/manual-update?orderId=HD002&status=success (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "POST", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/payment/momo/manual-update?orderId=HD002&status=success","host":["{{baseUrl}}"],"path":["api","portal","payment","momo","manual-update"],"query":[{"key":"orderId","value":"HD002"},{"key":"status","value":"success"}]} }
+      "name": "5. [MB-118] hs1 POST /api/portal/payment/momo/manual-update?orderId=HD002&status=success (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/payment/momo/manual-update?orderId=HD002&status=success",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "payment",
+            "momo",
+            "manual-update"
+          ],
+          "query": [
+            {
+              "key": "orderId",
+              "value": "HD002"
+            },
+            {
+              "key": "status",
+              "value": "success"
+            }
+          ]
+        }
+      }
     },
     {
-      "name": "6. [BUG-MB99-01] hs1 GET /api/portal/tutor/payments/all (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/tutor/payments/all","host":["{{baseUrl}}"],"path":["api","portal","tutor","payments","all"]} }
+      "name": "6. [MB-119] hs1 GET /api/portal/tutor/payments/all (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/tutor/payments/all",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "tutor",
+            "payments",
+            "all"
+          ]
+        }
+      }
     },
     {
-      "name": "7. hs1 GET /api/portal/tutor/students/HS002/dashboard?idNv=NV002 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/tutor/students/HS002/dashboard?idNv=NV002","host":["{{baseUrl}}"],"path":["api","portal","tutor","students","HS002","dashboard"],"query":[{"key":"idNv","value":"NV002"}]} }
+      "name": "7. [MB-119] hs1 GET /api/portal/tutor/students/HS002/dashboard?idNv=NV002 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/tutor/students/HS002/dashboard?idNv=NV002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "tutor",
+            "students",
+            "HS002",
+            "dashboard"
+          ],
+          "query": [
+            {
+              "key": "idNv",
+              "value": "NV002"
+            }
+          ]
+        }
+      }
     },
     {
-      "name": "8. [BUG-MB99-02] gv1 GET /api/public/giaovien/lophoc/LH003/hocsinh (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_gv1}}"}], "url": {"raw":"{{baseUrl}}/api/public/giaovien/lophoc/LH003/hocsinh","host":["{{baseUrl}}"],"path":["api","public","giaovien","lophoc","LH003","hocsinh"]} }
+      "name": "8. [MB-120] gv1 GET /api/public/giaovien/lophoc/LH003/hocsinh (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_gv1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH003/hocsinh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "giaovien",
+            "lophoc",
+            "LH003",
+            "hocsinh"
+          ]
+        }
+      }
     },
     {
-      "name": "9. [BUG-MB99-02] gv1 PUT /api/public/giaovien/bainop/BN005/chamdiem?diemSo=1 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "PUT", "header": [{"key":"Authorization","value":"Bearer {{token_gv1}}"}], "url": {"raw":"{{baseUrl}}/api/public/giaovien/bainop/BN005/chamdiem?diemSo=1","host":["{{baseUrl}}"],"path":["api","public","giaovien","bainop","BN005","chamdiem"],"query":[{"key":"diemSo","value":"1"}]} }
+      "name": "9. [MB-120] gv1 PUT /api/public/giaovien/bainop/BN005/chamdiem?diemSo=1 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_gv1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/giaovien/bainop/BN005/chamdiem?diemSo=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "giaovien",
+            "bainop",
+            "BN005",
+            "chamdiem"
+          ],
+          "query": [
+            {
+              "key": "diemSo",
+              "value": "1"
+            }
+          ]
+        }
+      }
     },
     {
-      "name": "10. gv1 PUT /api/public/nhanvien/account/TK005 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "PUT", "header": [{"key":"Authorization","value":"Bearer {{token_gv1}}"},{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"chuyenMon\":\"Test\"}"}, "url": {"raw":"{{baseUrl}}/api/public/nhanvien/account/TK005","host":["{{baseUrl}}"],"path":["api","public","nhanvien","account","TK005"]} }
+      "name": "10. [MB-121] gv1 PUT /api/public/nhanvien/account/TK005 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_gv1}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"chuyenMon\":\"Test\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/nhanvien/account/TK005",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "nhanvien",
+            "account",
+            "TK005"
+          ]
+        }
+      }
     },
     {
-      "name": "11. covan1 GET /api/portal/tutor/students/HS004/dashboard?idNv=NV004 (expected 403)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 403', function () { pm.response.to.have.status(403); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_covan1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/tutor/students/HS004/dashboard?idNv=NV004","host":["{{baseUrl}}"],"path":["api","portal","tutor","students","HS004","dashboard"],"query":[{"key":"idNv","value":"NV004"}]} }
+      "name": "11. [MB-119] covan1 GET /api/portal/tutor/students/HS004/dashboard?idNv=NV004 (expected 403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 403', function () { pm.response.to.have.status(403); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_covan1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/tutor/students/HS004/dashboard?idNv=NV004",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "tutor",
+            "students",
+            "HS004",
+            "dashboard"
+          ],
+          "query": [
+            {
+              "key": "idNv",
+              "value": "NV004"
+            }
+          ]
+        }
+      }
     },
     {
-      "name": "12. [BUG-MB99-03] NoToken PUT /api/public/nhanvien/account/TK002 (expected 401)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 401', function () { pm.response.to.have.status(401); });"], "type": "text/javascript" } }],
-      "request": { "method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "body": {"mode":"raw","raw":"{\"chuyenMon\":\"Test\"}"}, "url": {"raw":"{{baseUrl}}/api/public/nhanvien/account/TK002","host":["{{baseUrl}}"],"path":["api","public","nhanvien","account","TK002"]} }
+      "name": "12. NoToken PUT /api/public/nhanvien/account/TK002 (expected 401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 401', function () { pm.response.to.have.status(401); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"chuyenMon\":\"Test\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/nhanvien/account/TK002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "nhanvien",
+            "account",
+            "TK002"
+          ]
+        }
+      }
     },
     {
       "name": "13. hs1 GET /api/portal/payment/momo/status?orderId=HD001 (expected 200)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_hs1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/payment/momo/status?orderId=HD001","host":["{{baseUrl}}"],"path":["api","portal","payment","momo","status"],"query":[{"key":"orderId","value":"HD001"}]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_hs1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/payment/momo/status?orderId=HD001",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "payment",
+            "momo",
+            "status"
+          ],
+          "query": [
+            {
+              "key": "orderId",
+              "value": "HD001"
+            }
+          ]
+        }
+      }
     },
     {
       "name": "14. gv1 GET /api/public/giaovien/lophoc/LH001/hocsinh (expected 200)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_gv1}}"}], "url": {"raw":"{{baseUrl}}/api/public/giaovien/lophoc/LH001/hocsinh","host":["{{baseUrl}}"],"path":["api","public","giaovien","lophoc","LH001","hocsinh"]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_gv1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/giaovien/lophoc/LH001/hocsinh",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "giaovien",
+            "lophoc",
+            "LH001",
+            "hocsinh"
+          ]
+        }
+      }
     },
     {
       "name": "15. covan1 GET /api/portal/tutor/students/HS001/dashboard?idNv=NV002 (expected 200)",
-      "event": [{ "listen": "test", "script": { "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }],
-      "request": { "method": "GET", "header": [{"key":"Authorization","value":"Bearer {{token_covan1}}"}], "url": {"raw":"{{baseUrl}}/api/portal/tutor/students/HS001/dashboard?idNv=NV002","host":["{{baseUrl}}"],"path":["api","portal","tutor","students","HS001","dashboard"],"query":[{"key":"idNv","value":"NV002"}]} }
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_covan1}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/portal/tutor/students/HS001/dashboard?idNv=NV002",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "portal",
+            "tutor",
+            "students",
+            "HS001",
+            "dashboard"
+          ],
+          "query": [
+            {
+              "key": "idNv",
+              "value": "NV002"
+            }
+          ]
+        }
+      }
     }
   ]
 }
