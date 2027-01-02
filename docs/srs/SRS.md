@@ -321,30 +321,31 @@ Các quy tắc BR-01 đến BR-06 được **chốt ngày 23/12/2026** trong MB-
 
 ## 9. Vấn đề đã biết (code lệch yêu cầu)
 
-Mã lỗi giữ theo `BAO_CAO_DANH_GIA_REPO.md`. Mỗi lỗi cần được tái hiện và ghi Bug theo quy tắc Sprint 2 (không tự sửa code).
+Mã lỗi giữ theo `BAO_CAO_DANH_GIA_REPO.md`. Mỗi lỗi cần được tái hiện và ghi Bug theo quy tắc Sprint 2 (không tự sửa code). Cập nhật đối chiếu theo phiên bản `baseline-2` (`MB-98`).
 
-| Mã | Mức | Lệch với yêu cầu | Ảnh hưởng đến |
-|---|---|---|---|
-| C1 | Critical | Đăng ký chờ trả email và mật khẩu của tài khoản đã có | REQ-AUTH-005, REQ-PAY-001 |
-| C2 | Critical | Mật khẩu lưu và so sánh dạng văn bản thường | REQ-AUTH-001, NFR-SEC-01 |
-| C3 | Critical | Log mật khẩu ra console; giao diện hứa gửi email nhưng không có chức năng gửi | REQ-AUTH-005 |
-| C4 | Critical | Ghi dữ liệu không cần đăng nhập (giáo viên, nhân viên, trạng thái ứng viên) | REQ-AUTH-006, REQ-TEA-001 đến 008 |
-| C5 | Critical | IPN bị 401; `/callback` và `/manual-update` đổi trạng thái hóa đơn không kiểm chữ ký | REQ-PAY-004, 005, 006 |
-| H1 | High | Không có test tự động | NFR-TST-01 |
-| H3 | High | Chưa tách cấu hình test | NFR-CFG-01 |
-| H4 | High | Chatbot không giới hạn tần suất; có endpoint `/test` | REQ-PUB-006 |
-| H5 | High | `pending` đăng nhập được (đúng BR-04), nhưng tutor không kiểm vai trò; đăng ký ghi danh ngay | REQ-AUTH-001, 006; REQ-PAY-001 |
-| H7 | High | Hai entity cùng bảng `CoVan_HocSinh` | Phân công cố vấn (Sprint 3) |
-| H8 | High | 407 chỗ `innerHTML`, nguy cơ XSS | NFR-SEC-05 |
-| H9 | High | Sinh ID bằng `count()`, dễ trùng | NFR-REL-02 |
-| H10 | High | Kiểu điểm bị làm tròn (đã sửa, cần đối chiếu DDL gốc) | REQ-TEA-005, BR-01 |
-| M2 | Medium | Định dạng lỗi API không thống nhất, lộ thông báo nội bộ | NFR-MNT-02 |
-| M3 | Medium | Log không thống nhất | NFR-MNT-01 |
-| M8 | Medium | Upload CV ghi đè file trùng tên | REQ-PUB-005, NFR-SEC-06 |
-| M11 | Medium | Cột khóa ngoại thiếu độ dài khi sinh schema | Mục 5.1 |
-| — | Medium | Lịch dạy chỉ hiển thị khi lớp có từ 2 học sinh; dữ liệu mẫu có 1 | REQ-TEA-006 |
-| — | Medium | `/api/portal/covan/**` trong `SecurityConfig` không khớp đường dẫn thực tế `/api/portal/tutor/**` | REQ-AUTH-006 |
-| — | Medium | Lớp `Đang tuyển sinh` không nhận đăng ký; `Dự Kiến` còn được nhận | REQ-PAY-001, BR-03 |
+| Mã | Mức | Lệch với yêu cầu | Ảnh hưởng đến | Trạng thái | Mã Bug |
+|---|---|---|---|---|---|
+| C1 | Critical | Đăng ký chờ trả email và mật khẩu của tài khoản đã có | REQ-AUTH-005, REQ-PAY-001 | Đã sửa (`baseline-2`) | MB-88 |
+| C2 | Critical | Mật khẩu lưu và so sánh dạng văn bản thường | REQ-AUTH-001, NFR-SEC-01 | Chưa sửa | — |
+| C3 | Critical | Log mật khẩu ra console; giao diện hứa gửi email nhưng không có chức năng gửi | REQ-AUTH-005 | Chưa sửa | — |
+| C4 | Critical | Ghi dữ liệu không cần đăng nhập (giáo viên, nhân viên, trạng thái ứng viên) | REQ-AUTH-006, REQ-TEA-001 đến 008 | Sửa một phần (`baseline-2`: API `giaovien` đã sửa; API `nhanvien` và trạng thái ứng viên chưa sửa) | MB-87, MB-120, MB-121 |
+| C5 | Critical | IPN bị 401; `/callback` và `/manual-update` đổi trạng thái hóa đơn không kiểm chữ ký | REQ-PAY-004, 005, 006 | Chưa sửa | MB-122, MB-142, MB-118 |
+| — | Critical | Form đăng nhập thiếu `method="post"`, đưa email và mật khẩu lên URL khi JS lỗi | REQ-AUTH-001, REQ-AUTH-002 | Đã sửa (`baseline-2`) | MB-89 |
+| H1 | High | Không có test tự động | NFR-TST-01 | Chưa sửa | — |
+| H3 | High | Chưa tách cấu hình test | NFR-CFG-01 | Chưa sửa | — |
+| H4 | High | Chatbot không giới hạn tần suất; có endpoint `/test` | REQ-PUB-006 | Chưa sửa | — |
+| H5 | High | `pending` đăng nhập được (đúng BR-04), nhưng tutor không kiểm vai trò; đăng ký ghi danh ngay | REQ-AUTH-001, 006; REQ-PAY-001 | Chưa sửa | MB-119, MB-130 |
+| H7 | High | Hai entity cùng bảng `CoVan_HocSinh` | Phân công cố vấn (Sprint 3) | Chưa sửa | — |
+| H8 | High | 407 chỗ `innerHTML`, nguy cơ XSS | NFR-SEC-05 | Chưa sửa | — |
+| H9 | High | Sinh ID bằng `count()`, dễ trùng | NFR-REL-02 | Chưa sửa | — |
+| H10 | High | Kiểu điểm bị làm tròn (đã sửa, cần đối chiếu DDL gốc) | REQ-TEA-005, BR-01 | Đã sửa (cần đối chiếu DDL gốc) | — |
+| M2 | Medium | Định dạng lỗi API không thống nhất, lộ thông báo nội bộ | NFR-MNT-02 | Chưa sửa | MB-127, MB-138 |
+| M3 | Medium | Log không thống nhất | NFR-MNT-01 | Chưa sửa | — |
+| M8 | Medium | Upload CV ghi đè file trùng tên | REQ-PUB-005, NFR-SEC-06 | Chưa sửa | — |
+| M11 | Medium | Cột khóa ngoại thiếu độ dài khi sinh schema | Mục 5.1 | Chưa sửa | — |
+| — | Medium | Lịch dạy chỉ hiển thị khi lớp có từ 2 học sinh; dữ liệu mẫu có 1 | REQ-TEA-006 | Chưa sửa | — |
+| — | Medium | `/api/portal/covan/**` trong `SecurityConfig` không khớp đường dẫn thực tế `/api/portal/tutor/**` | REQ-AUTH-006 | Chưa sửa | MB-119 |
+| — | Medium | Lớp `Đang tuyển sinh` không nhận đăng ký; `Dự Kiến` còn được nhận | REQ-PAY-001, BR-03 | Chưa sửa | MB-129, MB-138 |
 
 ---
 
